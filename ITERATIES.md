@@ -86,4 +86,7 @@ Elke ronde bekeek een nieuwe, onafhankelijke beoordelaar (een sub-agent zonder v
 ## Ronde 25: gameontwerper, halverwege
 **Beoordelaar (uniciteit 8/10, meedoen 5/10):** wie netjes meedoet, verandert niets aan het einde. Tussen 130 en 903 lees je alleen. Gewaagd: *houd je klank aan*.
 **Veranderd:** houd je vinger op de open zee en de klank waarin ze leven duurt voort, zolang jij hem aanhoudt. De jaren staan stil, het land zwelt aan, en latere letters krijgen minder eeuwen. In 903 lezen ze "thuuuis" en hun antwoord houdt diezelfde klank even lang aan. Het kan één keer: meer adem zit er niet in een woord. Elke daad (regen, beving, schapen, stelen, fluisteren, adem) weegt nu mee in het antwoord, en een woord dat jij fluisterde klinkt aan het slot nog na.
+## Ronde 26: blinde gebruiker, trillende hand
+**Beoordelaar (8/10, zonder beeld 5):** acht pixels trilling blokkeert tikken en regen, het antwoord wordt nooit voorgelezen, adem heeft geen toets. Gewaagd: *Ogen dicht*.
+**Veranderd:** een knop sluit je ogen. Alles wordt zwart. Je vinger loopt over het donker: land bromt en geeft een tikje, zee zwijgt, en waar je land voelde blijft een puntje staan, zodat je het woord leest zoals braille. In elk dorp zegt iemand iets wat bij licht nooit gezegd wordt. Wie kijkt, krijgt dit nooit te horen (`js/donker.js`). Pijltjes lopen van dorp naar dorp, de spatiebalk houdt de klank aan, het antwoord wordt voorgelezen, en trillen mag.
 

@@ -21,6 +21,10 @@ export function knipper(v, r) {
     : n === 3 ? `Voor de derde keer is er een ogenblik zoek. In ${a} bewaart men sindsdien van alles twee, voor het geval dat.` : `Er was even niets. Kinderen in ${b} hebben er een spel van gemaakt: wie nog hetzelfde denkt als daarvoor, heeft gewonnen.`;
   v.meld('knipper', t, 2, null, later ? {} : { kant: 'U knipperde.' });
 }
+export function geluisterd(v, r) {
+  const n = v.naam(r.kies(v.leef)), p = v.taal.persoon(r), k = v.luisterde = (v.luisterde || 0) + 1;
+  v.meld('luister', v.jaar > 903 ? `Vannacht keek er niemand. Er werd wel geluisterd. "Dat is anders," zegt ${p} uit ${n}. "Zachter."` : k > 1 ? `Weer zo'n nacht. In ${n} blijven de ramen tegenwoordig open als het zo donker is.` : `Een nacht zo donker dat men in ${n} hardop zegt wat men overdag niet zegt. De volgende ochtend kijkt iedereen elkaar iets langer aan.`, 2, null, v.jaar > 903 ? {} : { kant: 'U had uw ogen dicht. U hebt het dus gehoord.' });
+}
 // Wat je een keer deed, wordt een gebruik.
 export function rite(v, j) {
   const eerst = v.eerst = v.eerst || {}; for (const w in eerst) if (j === eerst[w].j + 14) {

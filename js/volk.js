@@ -6,7 +6,7 @@ import { Vormen } from './vorm.js';
 import { Familie } from './familie.js';
 import { boek } from './aard.js';
 import { tijdperken } from './klank.js';
-import { gebaar, rite, onthoud, knipper } from './gebaren.js';
+import { gebaar, rite, onthoud, knipper, geluisterd } from './gebaren.js';
 import { blik, dag, sage, noodlot } from './komeet.js';
 import { ALLEDAAGS, THEORIEEN, DENKBEELDEN } from './verhalen.js';
 
@@ -170,7 +170,7 @@ export class Volk {
   tijdgenoot(r) { const k = this.jaar / 55 | 0; if (!this.nuLeven || this.nuLeven.k !== k) { const g = toeval(`leven|${this.woord}|${k}`); this.nuLeven = { k, p: Array.from({ length: 3 }, () => this.taal.persoon(g)) }; } return r.kans(.75) ? r.kies(this.nuLeven.p) : this.taal.persoon(r); }
   dichtst(x, y) { let b = null, bd = 1e9; for (const d of this.leef) { const a = Math.hypot(d.x - x, d.y - y); if (a < bd) { bd = a; b = d; } } return [b, bd]; }
   verwerk(i, r) {
-    if (i.type === 'adem') return this.adem(i); if (i.type === 'knipper') return knipper(this, r); if (i.type === 'gebaar') return gebaar(this, i, r); if (['regen', 'fluister', 'schapen'].includes(i.type)) onthoud(this, i, this.dichtst(i.x, i.y)[0]); if (i.type === 'beef' || i.type === 'klank' || i.type === 'stil') return noodlot(this, i, r); if (i.type === 'blik') return blik(this, i, r); if (i.type === 'dag') return dag(this, i, r);
+    if (i.type === 'luister') return geluisterd(this, r); if (i.type === 'adem') return this.adem(i); if (i.type === 'knipper') return knipper(this, r); if (i.type === 'gebaar') return gebaar(this, i, r); if (['regen', 'fluister', 'schapen'].includes(i.type)) onthoud(this, i, this.dichtst(i.x, i.y)[0]); if (i.type === 'beef' || i.type === 'klank' || i.type === 'stil') return noodlot(this, i, r); if (i.type === 'blik') return blik(this, i, r); if (i.type === 'dag') return dag(this, i, r);
     if (i.type === 'olie') { this.schaars = this.jaar; this.meld('olie', r.kies([`Lampolie is schaars. Niemand weet waar het aan ligt. De eilanden gaan op rantsoen: één lamp per straat, en verhalen alleen in het donker.`, `De lampen branden laag. Een geleerde meent dat er "ergens een voorraad opraakt, heel groot en heel ver weg".`]), 3); return; }
     if (i.type === 'dageraad') { if (!this.schaars) return; this.schaars = 0; const f = hoofd(this.lexNu().vuur || this.lexNu().maan); this.dageraden = (this.dageraden || 0) + 1; this.meld('dageraad', this.dageraden > 1 ? `Weer een tweede zonsopgang op één dag. Men wekt de kinderen: het is ${f}!` : `Midden op de avond wordt het nog een keer ochtend. Alle lampen branden vanzelf. Sindsdien viert men elk jaar ${f}, het feest van het licht dat terugkwam zonder dat iemand het had aangestoken.`, 3); return; }
     if (i.type === 'schapen') {
