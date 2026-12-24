@@ -18,3 +18,7 @@ Elke ronde bekeek een nieuwe, onafhankelijke beoordelaar (een sub-agent zonder v
 **Beoordelaar (8/10):** na 600 vallen de verhalen stil, de stichtingen dreunen, de climax legt te veel uit.
 **Veranderd:** 31 nieuwe verhalen waarin het land steeds meer gaat wringen, zestien manieren om een dorp te beginnen zonder herhaling, een kortere climax. Nieuw: na de lezing neemt de kroniekschrijver alles opnieuw door en zet er *kanttekeningen in rood potlood* bij. Je herleest dezelfde duizend jaar als een ander verhaal.
 
+## Ronde 5: geluidsontwerper
+**Beoordelaar (geluid 5/10, concept 9):** na herladen blijft het stil terwijl de knop "aan" zegt, het woord is onverstaanbaar, niets reageert op wat er gebeurt.
+**Veranderd:** een nieuwe kunstmatige keel met Nederlandse klanken (oe, ui, ij, eu, ch, stomme e, plofklanken). *Zoom is tijd*: van boven is het woord een eindeloze drone, lager gaat het sneller, op straat mompelen mensen plaatsnamen. Bij de lezing zegt het hele land één keer verstaanbaar jouw woord, en daarna is zelfs de zee stil. De vloot zingt het antwoord. Krekels in de nacht.
+

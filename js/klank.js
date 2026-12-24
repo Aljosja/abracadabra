@@ -1,40 +1,89 @@
-// Het eiland zingt zijn eigen woord, duizenden keren vertraagd.
+// Het eiland spreekt zijn eigen woord uit. Van ver weg duizenden keren vertraagd, van dichtbij hoor je de mensen.
 import { hash } from './toeval.js';
 import { kaal } from './taal.js';
-const FORM = { a: [800, 1250, 2600], e: [460, 1900, 2550], i: [290, 2250, 2950], o: [430, 820, 2500], u: [320, 1500, 2300], y: [300, 1900, 2500] };
-const SIS = { s: 6200, z: 5000, f: 3800, v: 3000, c: 5200, x: 4200, h: 1500, g: 1100, k: 1900, t: 4200, p: 900, b: 500, d: 2600, j: 2300, q: 1500, w: 700 };
+
+// Nederlandse klanken als formanten: [F1,F2,F3], eventueel glijdend naar een tweede stand
+const V = { aa: [[760, 1320, 2550]], a: [[700, 1080, 2500]], ee: [[420, 2080, 2650], [330, 2250, 2800]], e: [[560, 1800, 2520]], '@': [[480, 1480, 2450]], ie: [[280, 2260, 2950]], i: [[390, 2020, 2600]], oo: [[460, 860, 2400], [350, 740, 2300]], o: [[510, 860, 2500]], oe: [[310, 760, 2250]], uu: [[280, 1780, 2200]], u: [[430, 1460, 2350]], eu: [[410, 1560, 2300], [320, 1650, 2250]], ui: [[620, 1480, 2400], [340, 1820, 2300]], ij: [[590, 1800, 2520], [330, 2200, 2800]], ou: [[660, 1060, 2400], [340, 780, 2250]] };
+const M = { m: ['n', [250, 1000, 2200]], n: ['n', [250, 1500, 2500]], ng: ['n', [250, 2000, 2700]], l: ['n', [350, 1100, 2700]], r: ['r', [450, 1300, 1700]], j: ['n', [280, 2250, 3000]], w: ['n', [300, 700, 2200]],
+  s: ['s', 6500, 3, .9], z: ['s', 5600, 3, .5, 1], f: ['s', 4200, .8, .5], v: ['s', 3600, .8, .35, 1], x: ['s', 1700, 2.2, .8], h: ['s', 1300, 1, .4], p: ['p', 700, 1.2, .8], b: ['p', 500, 1.2, .5, 1], t: ['p', 4300, 1.4, .7], d: ['p', 3300, 1.4, .4, 1], k: ['p', 1900, 2.5, .8] };
+const KL = 'aeiouy', TWEE = { ij: 'ij', ei: 'ij', ou: 'ou', au: 'ou', ui: 'ui', eu: 'eu', ie: 'ie', oe: 'oe', aa: 'aa', ee: 'ee', oo: 'oo', uu: 'uu' };
+export function fonemen(tekst) {
+  const u = [];
+  for (const w0 of tekst.toLowerCase().split(/\s+/)) {
+    const w = kaal(w0), laatste = [...w].reduce((s, c, i) => KL.includes(c) ? i : s, -1); let eerder = 0;
+    for (let i = 0; i < w.length; i++) {
+      const c = w[i], d = w.slice(i, i + 2);
+      if (TWEE[d]) { u.push({ v: V[TWEE[d]], lang: 1.5, l: d }); eerder++; i++; continue; }
+      if (d === 'ch') { u.push({ m: M.x, l: d }); i++; continue; } if (d === 'ng') { u.push({ m: M.ng, l: d }); i++; continue; }
+      if (KL.includes(c)) { const open = w[i + 1] === undefined || (!KL.includes(w[i + 1]) && KL.includes(w[i + 2] || '')); let k = c === 'y' ? 'ie' : c; if (c === 'e' && eerder && i === laatste) k = '@'; else if (open && c !== 'y') k = c === 'i' ? 'ie' : c + c; u.push({ v: V[k] || V[c], lang: k === '@' ? .8 : k.length > 1 ? 1.4 : 1, l: c }); eerder++; }
+      else { const q = { c: 'k', q: 'k', x: 'k', g: 'x' }[c] || c; if (w[i - 1] === c) continue; u.push({ m: M[q] || M.h, l: c }); if (c === 'x') u.push({ m: M.s, l: 's' }); }
+    } u.push({ stil: 1 });
+  } return u;
+}
+
 export class Klank {
-  constructor() { this.aan = false; }
+  constructor() { this.aan = false; this.stand = { zoom: 0, nacht: 0, jaar: 0, namen: [] }; }
+  get loopt() { return this.aan && this.ac && this.ac.state === 'running'; }
   start() {
-    if (this.ac) { this.ac.resume(); this.m.gain.setTargetAtTime(.8, this.ac.currentTime, .6); this.aan = true; return; }
-    const ac = this.ac = new (window.AudioContext || window.webkitAudioContext)(), m = this.m = ac.createGain(); m.gain.value = 0; m.gain.setTargetAtTime(.8, ac.currentTime, 1.2);
-    const comp = ac.createDynamicsCompressor(); m.connect(comp).connect(ac.destination); this.aan = true;
-    const n = ac.createBuffer(1, ac.sampleRate * 4, ac.sampleRate), d = n.getChannelData(0); let l = 0; for (let i = 0; i < d.length; i++) { d[i] = Math.random() * 2 - 1; } this.ruis = n;
-    // galm
-    const ir = ac.createBuffer(2, ac.sampleRate * 3.5, ac.sampleRate); for (let k = 0; k < 2; k++) { const c = ir.getChannelData(k); for (let i = 0; i < c.length; i++) c[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / c.length, 2.6); }
-    const galm = this.galm = ac.createConvolver(); galm.buffer = ir; const gg = ac.createGain(); gg.gain.value = .5; galm.connect(gg).connect(m);
-    const bron = (f, type, q) => { const s = ac.createBufferSource(); s.buffer = n; s.loop = true; const b = ac.createBiquadFilter(); b.type = type; b.frequency.value = f; b.Q.value = q; const g = ac.createGain(); g.gain.value = 0; s.connect(b).connect(g).connect(m); s.start(Math.random()); return { b, g }; };
-    const zee = bron(420, 'lowpass', .3); zee.g.gain.value = .07; const lfo = ac.createOscillator(), lg = ac.createGain(); lfo.frequency.value = .09; lg.gain.value = .045; lfo.connect(lg).connect(zee.g.gain); lfo.start();
-    this.regen = bron(3200, 'highpass', .4); this.sis = bron(4000, 'bandpass', 2.5); this.sis.g.connect(galm);
-    this.koor = ac.createGain(); this.koor.gain.value = 0; this.koor.connect(galm); const dr = ac.createGain(); dr.gain.value = .35; this.koor.connect(dr).connect(m);
-    this.filters = [0, 1, 2].map(i => { const f = ac.createBiquadFilter(); f.type = 'bandpass'; f.Q.value = [7, 11, 13][i]; const g = ac.createGain(); g.gain.value = [1, .6, .28][i]; f.connect(g).connect(this.koor); return f; });
-    this.stemmen = [1, 1.004, .5, 1.498].map((v, i) => { const o = ac.createOscillator(); o.type = 'sawtooth'; const g = ac.createGain(); g.gain.value = [.16, .14, .2, .07][i]; const vib = ac.createOscillator(), vg = ac.createGain(); vib.frequency.value = 4.2 + i * .37; vg.gain.value = 1.1; vib.connect(vg).connect(o.detune); vg.gain.value = 9; vib.start(); o.connect(g); this.filters.forEach(f => g.connect(f)); o.start(); return { o, v }; });
-    this.woord && this.zing(this.woord);
+    this.aan = true; if (this.ac) { this.ac.resume(); this.m.gain.cancelScheduledValues(0); this.m.gain.setTargetAtTime(.9, this.ac.currentTime, .6); return; }
+    const ac = this.ac = new (window.AudioContext || window.webkitAudioContext)(); this.bouw(ac); this.woord && this.zing(this.woord); this.mompel();
+  }
+  bouw(ac) {
+    this.ac = ac; const m = this.m = ac.createGain(); m.gain.value = 0; m.gain.setTargetAtTime(.9, ac.currentTime, 1.2); const comp = ac.createDynamicsCompressor(); m.connect(comp).connect(ac.destination);
+    const n = this.ruis = ac.createBuffer(1, ac.sampleRate * 4, ac.sampleRate), d = n.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    const ir = ac.createBuffer(2, ac.sampleRate * 3.5, ac.sampleRate); for (let k = 0; k < 2; k++) { const c = ir.getChannelData(k); for (let i = 0; i < c.length; i++) c[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / c.length, 2.8); }
+    this.galm = ac.createConvolver(); this.galm.buffer = ir; const gg = ac.createGain(); gg.gain.value = .55; this.galm.connect(gg).connect(m);
+    const bron = (f, type, q) => { const s = ac.createBufferSource(); s.buffer = n; s.loop = true; const b = ac.createBiquadFilter(); b.type = type; b.frequency.value = f; b.Q.value = q; const g = ac.createGain(); g.gain.value = 0; s.connect(b).connect(g).connect(m); s.start(0, Math.random() * 3); return { b, g }; };
+    this.zee = bron(380, 'lowpass', .3); this.zee.g.gain.value = .02; const lfo = ac.createOscillator(), lg = this.golf = ac.createGain(); lfo.frequency.value = .09; lg.gain.value = .012; lfo.connect(lg).connect(this.zee.g.gain); lfo.start(); this.regen = bron(3200, 'highpass', .4);
+    this.krekel = ac.createGain(); this.krekel.gain.value = 0; const ko = ac.createOscillator(), kt = ac.createOscillator(), kg = ac.createGain(); ko.frequency.value = 4300; kt.type = 'square'; kt.frequency.value = 17; kg.gain.value = 0; kt.connect(kg.gain); ko.connect(kg).connect(this.krekel).connect(this.galm); ko.start(); kt.start();
+    this.koor = this.stem([1, 1.004, .5, 1.498], [.16, .14, .22, .06], .5); this.koor.uit.gain.value = 5;
+  }
+  // Eén keel: stembanden, ruis en drie formanten
+  stem(ver, sterk, droog = .7, pan = 0) {
+    const ac = this.ac, uit = ac.createGain(), v = ac.createGain(), s = ac.createGain(), sf = ac.createBiquadFilter(); v.gain.value = s.gain.value = 0; sf.type = 'bandpass';
+    const F = [0, 1, 2].map(i => { const f = ac.createBiquadFilter(); f.type = 'bandpass'; f.Q.value = [6, 11, 13][i]; const g = ac.createGain(); g.gain.value = [1, .65, .3][i]; f.connect(g).connect(v); return f; });
+    const O = ver.map((k, i) => { const o = ac.createOscillator(); o.type = 'sawtooth'; const g = ac.createGain(); g.gain.value = sterk[i]; const vib = ac.createOscillator(), vg = ac.createGain(); vib.frequency.value = 4.2 + i * .37; vg.gain.value = 9; vib.connect(vg).connect(o.detune); vib.start(); o.connect(g); F.forEach(f => g.connect(f)); o.start(); return { o, k, vib }; });
+    const rn = ac.createBufferSource(); rn.buffer = this.ruis; rn.loop = true; rn.connect(sf).connect(s); rn.start(0, Math.random() * 3); v.connect(uit); s.connect(uit); const p = ac.createStereoPanner ? ac.createStereoPanner() : ac.createGain(); if (p.pan) p.pan.value = pan; const dr = ac.createGain(); dr.gain.value = droog; uit.connect(p); p.connect(dr).connect(this.m); p.connect(this.galm);
+    return { uit, v, s, sf, F, O, eind: t => { O.forEach(q => { q.o.stop(t); q.vib.stop(t); }); rn.stop(t); setTimeout(() => uit.disconnect(), Math.max(0, (t - ac.currentTime) * 1000 + 200)); } };
+  }
+  // Zet klanken uit op een keel. rek 1 = gewone spraak. Geeft het eindtijdstip.
+  spreek(k, f, t, rek, toon, vol = 1, wijs = null) {
+    const g = Math.min(1.4, .018 * Math.sqrt(rek) * 2); let i = 0;
+    for (const p of f) {
+      if (p.stil) { k.v.gain.setTargetAtTime(0, t, g); k.s.gain.setTargetAtTime(0, t, g); t += .09 * rek; continue; }
+      if (wijs) k.O.forEach(o => o.o.frequency.setTargetAtTime(toon * o.k * Math.pow(2, wijs(i) / 12), t, g * 1.5)); else k.O.forEach(o => o.o.frequency.setTargetAtTime(toon * o.k * (1.12 - .2 * i / f.length), t, .05)); i++;
+      const zet = F => k.F.forEach((b, j) => b.frequency.setTargetAtTime(F[j], t, g)); let d;
+      if (p.v) { d = .15 * p.lang * rek; zet(p.v[0]); k.v.gain.setTargetAtTime(vol, t, g); k.s.gain.setTargetAtTime(0, t, g * .5); if (p.v[1]) k.F.forEach((b, j) => b.frequency.setTargetAtTime(p.v[1][j], t + d * .45, d * .2)); }
+      else if (p.m[0] === 'n' || p.m[0] === 'r') { d = .085 * (1 + (rek - 1) * .6); zet(p.m[1]); k.v.gain.setTargetAtTime(vol * .5, t, g * .7); k.s.gain.setTargetAtTime(0, t, g * .5); if (p.m[0] === 'r') for (let q = 0; q < 3 * Math.min(6, Math.sqrt(rek)); q++) { k.v.gain.setTargetAtTime(vol * .1, t + q * .04, .006); k.v.gain.setTargetAtTime(vol * .55, t + q * .04 + .02, .006); } }
+      else if (p.m[0] === 's') { d = .1 * (1 + (rek - 1) * .3); k.sf.frequency.setValueAtTime(p.m[1], t); k.sf.Q.setValueAtTime(p.m[2], t); k.s.gain.setTargetAtTime(vol * p.m[3] * (rek > 3 ? .1 : .3), t, g * .8); k.v.gain.setTargetAtTime(p.m[4] ? vol * .18 : 0, t, g * .5); }
+      else { const st = .055 + Math.min(.5, .03 * rek); d = st + .05; k.v.gain.setTargetAtTime(p.m[4] ? vol * .05 : 0, t, .012); k.s.gain.setTargetAtTime(0, t, .008); k.sf.frequency.setValueAtTime(p.m[1], t + st - .01); k.sf.Q.setValueAtTime(p.m[2], t + st - .01); k.s.gain.setTargetAtTime(vol * p.m[3] * .5, t + st, .002); k.s.gain.setTargetAtTime(0, t + st + .012, .018); }
+      t += d;
+    } k.v.gain.setTargetAtTime(0, t, g); k.s.gain.setTargetAtTime(0, t, g); return t;
   }
   stop() { if (this.ac) this.m.gain.setTargetAtTime(0, this.ac.currentTime, .3); this.aan = false; }
-  zing(woord) {
-    this.woord = woord; clearTimeout(this.t); if (!this.ac) return; const k = kaal(woord) || 'a', grond = 98 * Math.pow(2, [0, 2, 3, 5, 7, 8, 10][hash(k) % 7] / 12), schaal = [0, 0, 3, 5, 7, 3, 0, -2]; let i = 0;
-    const volg = () => {
-      const l = k[i % k.length], t = this.ac.currentTime, f = FORM[l]; let duur = 5200;
-      if (f) { this.filters.forEach((b, j) => b.frequency.setTargetAtTime(f[j], t, 1.1)); this.koor.gain.setTargetAtTime(.34, t, 1.3); this.sis.g.gain.setTargetAtTime(0, t, .4); }
-      else { duur = 1900; const nas = 'mnlr'.includes(l); if (nas) this.filters.forEach((b, j) => b.frequency.setTargetAtTime([250, 1100, 2300][j], t, .5)); this.koor.gain.setTargetAtTime(nas ? .22 : .05, t, .6); if (SIS[l]) { this.sis.b.frequency.setValueAtTime(SIS[l], t); this.sis.g.gain.setTargetAtTime(.022, t, .35); this.sis.g.gain.setTargetAtTime(0, t + .8, .4); } }
-      const no = schaal[(i + hash(k)) % schaal.length]; this.stemmen.forEach(s => s.o.frequency.setTargetAtTime(grond * s.v * Math.pow(2, no / 12), t, .5));
-      i++; if (i % k.length === 0) duur += 2600; this.t = setTimeout(volg, duur);
-    }; volg();
+  grond(w) { return 98 * Math.pow(2, [0, 2, 3, 5, 7, 8, 10][hash(kaal(w) || 'a') % 7] / 12); }
+  zing(woord) { // de eindeloos gerekte uitspraak
+    this.woord = woord; clearTimeout(this.t); if (!this.ac) return; const h = hash(kaal(woord) || 'a'), sch = [0, 0, 3, 5, 7, 3, 0, -2]; let i = 0; const f = fonemen(woord);
+    const volg = () => { if (this.stilte) { this.t = setTimeout(volg, 800); return; } const z = this.stand.zoom, rek = 26 * Math.pow(.16, z), p = f[i % f.length], n = i++, t = this.ac.currentTime + .05, e = this.spreek(this.koor, [p], t, rek, this.grond(woord), .5 * (1 - z * .75), () => sch[(n + h) % sch.length]); this.t = setTimeout(volg, Math.max(120, (e - t) * 1000 + (p.stil ? 1500 : -40))); }; volg();
   }
+  mompel() { // dichtbij: mensen die plaatsnamen noemen
+    clearTimeout(this.mt); const s = this.stand; let w = 900; if (this.aan && this.ac && !this.stilte && s.zoom > .55 && s.namen.length && !document.hidden) { const r = Math.random, k = this.stem([1], [.5], .8, r() * 1.4 - .7), t = this.ac.currentTime + .05; k.uit.gain.value = (s.zoom - .5) * 2.6 * (s.nacht ? .5 : 1); const z = s.namen[Math.floor(r() * s.namen.length)]; k.eind(this.spreek(k, fonemen(r() < .3 && s.woorden ? s.woorden[Math.floor(r() * s.woorden.length)] : z), t, 1.15 + r() * .5, 105 + r() * 150, .6) + .4); w = 900 + r() * 3200; } this.mt = setTimeout(() => this.mompel(), w);
+  }
+  zet(st) { Object.assign(this.stand, st); if (!this.ac) return; const t = this.ac.currentTime, z = this.stand.zoom, q = this.stilte ? 0 : 1; this.zee.g.gain.setTargetAtTime((.012 + z * .03) * q, t, .8); this.golf.gain.setTargetAtTime((.006 + z * .02) * q, t, .8); this.krekel.gain.setTargetAtTime(this.stand.nacht && z > .45 ? .006 * z * q : 0, t, 1); }
   bui(v) { if (this.ac) this.regen.g.gain.setTargetAtTime(v * .11, this.ac.currentTime, .15); }
-  tik(g = 1) { // gebeurtenis
-    if (!this.ac || !this.aan) return; const t = this.ac.currentTime, k = hash(this.woord || 'a'), f = 196 * Math.pow(2, [0, 3, 5, 7, 10, 12, 15][(this.n = (this.n || k) * 7 + 3 >>> 0) % 7] / 12);
+  // De lezing: heel het land zegt één keer, verstaanbaar, het woord. Daarna is zelfs de zee stil.
+  lezing(woord) {
+    if (!this.ac || !this.aan) return; this.stilte = true; this.zet({}); const t = this.ac.currentTime; this.koor.v.gain.cancelScheduledValues(t); this.koor.v.gain.setTargetAtTime(0, t, .5); this.koor.s.gain.setTargetAtTime(0, t, .2);
+    const f = fonemen(woord); for (let i = 0; i < 11; i++) { const k = this.stem([1, 1.007], [.3, .25], .7, (i / 10 - .5) * 1.6); k.uit.gain.value = 1.5; k.eind(this.spreek(k, f, t + 2.2 + (i ? .02 + Math.random() * .09 : 0), 2.1, [98, 110, 131, 147, 165, 196, 208, 220, 247, 262, 123][i], .8) + .6); }
+    setTimeout(() => { this.stilte = false; }, 13000);
+  }
+  antwoord(tekst) { // de vloot zingt terug
+    clearTimeout(this.t); clearTimeout(this.at); if (!this.ac || !this.aan) return; const f = fonemen(tekst), t = this.ac.currentTime; this.koor.v.gain.cancelScheduledValues(t); this.koor.v.gain.setTargetAtTime(0, t, 1.2); const g = this.grond(this.woord || tekst) * 2; let e = 0;
+    [0, 4, 7, 12, -12].forEach((n, i) => { const k = this.stem([1, 1.005, .997], [.16, .13, .13], .5, (i - 2) * .35); k.uit.gain.value = 2.2; e = this.spreek(k, f, t + .4 + i * .35, 5.5, g * Math.pow(2, n / 12), .7, q => [0, 2, 3, 2, 0, -2, 0][q % 7]); k.eind(e + 2.5); }); this.at = setTimeout(() => this.antwoord(tekst), (e - t + 9) * 1000);
+  }
+  zwijg() { clearTimeout(this.at); clearTimeout(this.t); }
+  tik(g = 1) {
+    if (!this.ac || !this.aan || this.stilte) return; const t = this.ac.currentTime, k = hash(this.woord || 'a'), f = 2 * this.grond(this.woord || 'a') * Math.pow(2, [0, 3, 5, 7, 10, 12, 15][(this.n = (this.n || k) * 7 + 3 >>> 0) % 7] / 12);
     for (const [m, a, d] of [[1, .05, 1.8], [2.76, .018, .7], [5.4, .007, .3]]) { const o = this.ac.createOscillator(), e = this.ac.createGain(); o.frequency.value = f * m; e.gain.setValueAtTime(0, t); e.gain.linearRampToValueAtTime(a * (.6 + g * .35), t + .006); e.gain.exponentialRampToValueAtTime(1e-4, t + d * (1 + g * .4)); o.connect(e); e.connect(this.galm); e.connect(this.m); o.start(t); o.stop(t + d * 3); }
   }
 }

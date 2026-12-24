@@ -73,7 +73,7 @@ $('#niemand').onclick = () => { $('#kaartje').hidden = true; };
 function nieuws() {
   while (teller < volk.kroniek.length) {
     const k = volk.kroniek[teller++]; if (snel ? k.g >= 2 : true) if (regelTijd < 1.2 || k.g > regelG || (k.g === regelG && regelTijd < 3)) { toonRegel(k); klank.tik(k.g); }
-    if (k.soort === 'lezing') { laatLos(); vlieg({ x: land.W / 2, z: land.H / 2, zoom: 0, draai: 0 }, rustig ? .1 : 6); }
+    if (k.soort === 'lezing') { laatLos(); klank.lezing(volk.woord); vlieg({ x: land.W / 2, z: land.H / 2, zoom: 0, draai: 0 }, rustig ? .1 : 6); }
     if (k.soort === 'oversteek' && !snel && beeld.cam.zoom > .5) { const d = volk.dorpen[k.dorp]; vlieg({ x: d.x, z: d.y }, 4); }
     if (k.soort === 'dorst' && !snel) { const d = volk.dorpen[k.dorp]; vlieg({ x: d.x, z: d.y, zoom: Math.max(.6, beeld.cam.zoom) }, 3); wenk('Houd je vinger op het dorp.'); }
     if (k.soort === 'fles') vraagFles();
@@ -94,12 +94,12 @@ tk.addEventListener('keydown', e => { if ((e.key === ' ' || e.key === 'Enter') &
 
 // ---------- antwoord ----------
 function eindig(direct) {
-  if (antw) return; laatLos(); sluit(); regel(''); antw = { ...vloot(land, volk, volk.antwoord.tekst, zetWoord), t0: tijd - (direct ? 60 : 0) }; zonHand = null; $('#zon').hidden = true; $('#tijdhint').textContent = 'het gesprek is begonnen';
+  if (antw) return; laatLos(); sluit(); regel(''); klank.zwijg(); setTimeout(() => antw && klank.antwoord(volk.antwoord.tekst), direct ? 800 : 9000); antw = { ...vloot(land, volk, volk.antwoord.tekst, zetWoord), t0: tijd - (direct ? 60 : 0) }; zonHand = null; $('#zon').hidden = true; $('#tijdhint').textContent = 'het gesprek is begonnen';
   const e = land.H, onder = antw.y0 + antw.hoog + land.haal * .4; vlieg({ x: land.W / 2, z: onder / 2, zoom: 0, draai: 0, extra: onder - e }, direct || rustig ? .1 : 7);
   if (!staat.gesprek.some(g => g.woord === volk.woord && g.antwoord === volk.antwoord.tekst)) { staat.gesprek.push({ woord: volk.woord, antwoord: volk.antwoord.tekst, op: Date.now(), dorpen: volk.dorpen.length }); bewaarNu(); }
   setTimeout(() => { if (!antw) return; $('#slottekst').textContent = volk.antwoord.echo ? 'Meer letters hebben ze niet. Dus zingen ze het terug.' : `Ze hebben er duizend jaar over nagedacht. Ze hadden alleen de letters van "${volk.woord}".`; if (volk.fles) $('#slottekst').textContent += ` Of je het wilt doorgeven aan ${volk.fles.naam}.`; $('#ansicht').textContent = volk.fles ? `Stuur het naar ${volk.fles.naam}` : 'Bewaar als ansichtkaart'; $('#slot').hidden = false; }, direct ? 300 : TEST ? 9000 : 14500);
 }
-$('#terugzeggen').onclick = () => { staat.nu = null; bewaar(); $('#zon').hidden = false; $('#tijdhint').textContent = 'houd vast voor eeuwen'; begin(); };
+$('#terugzeggen').onclick = () => { staat.nu = null; bewaar(); $('#zon').hidden = false; $('#tijdhint').textContent = 'houd vast voor eeuwen'; klank.zwijg(); begin(); };
 $('#ansicht').onclick = ansicht;
 async function ansicht() {
   beeld.teken(tijd); const W = 1080, H = 1350, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'), m = 44, bw = W - 2 * m, bh = 1090; g.fillStyle = '#f4f1f6'; g.fillRect(0, 0, W, H);
@@ -118,7 +118,7 @@ $('#geluid').onclick = () => { klank.aan ? klank.stop() : klank.start(); staat.g
 // ---------- vingers ----------
 const vingers = new Map(); let knijp = null, druk = null, bui = null, bewogen = 0;
 canvas.addEventListener('pointerdown', e => {
-  if (fase !== 'leven') return; canvas.setPointerCapture(e.pointerId); vingers.set(e.pointerId, [e.clientX, e.clientY]); vlucht = null; bewogen = 0; if (staat.geluid && !klank.aan) { klank.start(); geluidknop(); }
+  if (fase !== 'leven') return; canvas.setPointerCapture(e.pointerId); vingers.set(e.pointerId, [e.clientX, e.clientY]); vlucht = null; bewogen = 0; if (staat.geluid && !klank.loopt) { klank.start(); geluidknop(); }
   if (vingers.size === 1) { const p = [e.clientX, e.clientY]; druk = setTimeout(() => { if (vingers.size === 1 && bewogen < 8 && volk.jaar < 975) { const q = beeld.raak(...p); if (q) { bui = { p: q, t: tijd, sp: p }; klank.bui(1); navigator.vibrate && navigator.vibrate(12); } } }, 380); } else { clearTimeout(druk); stopBui(); knijp = null; }
 });
 canvas.addEventListener('pointermove', e => {
@@ -216,6 +216,7 @@ function beeldje(nu) {
     nachtschrift(boten, vk);
     if (antw) { const t = tijd - antw.t0; for (const b of antw.boten) { const q = klem((t - b.t - 1.5) / b.d, 0, 1), e = zacht(q), n = Math.sin(e * 3.14159) * b.k; if (t < b.t + 1.5) continue; const x = b.x + (b.X - b.x) * e + n, y = b.y + (b.Y - b.y) * e + Math.sin(tijd * .8 + b.f) * .25, h = Math.max(0, beeld.hoogte(x, y)) + land.haal * .06; boten.push(x, y, land.haal * .05, b.f, 1, 1, 1, 2); vk.push(x, h, y, land.haal * (.34 + .05 * Math.sin(tijd * 5 + b.f * 9)), 1, .66, .28, .85); } }
     beeld.zet('boot', boten); beeld.zetVonken(vk);
+    if (tijd > (loop.k || 0)) { loop.k = tijd + .4; const c = beeld.cam, D = volk.dorpen.map(d => [Math.hypot(d.x - c.x, d.y - c.z), d]).sort((a, b) => a[0] - b[0]).slice(0, 3).map(a => volk.naam(a[1])); klank.zet({ zoom: c.zoom, nacht: beeld.nacht > .5, namen: D, woorden: Object.values(volk.taal.lex).slice(-22) }); }
     if (regelTijd > 0 && (regelTijd -= dt) <= 0) regel('');
   }
   voetDoel = fase === 'begin' || fase === 'laden' ? 0 : antw && !$('#slot').hidden ? $('#slot').offsetHeight + 118 : $('#balk').offsetHeight + (innerWidth < 820 ? 60 : 0); beeld.voetPx = (beeld.voetPx || 0) + (voetDoel - (beeld.voetPx || 0)) * Math.min(1, dt * 2);
