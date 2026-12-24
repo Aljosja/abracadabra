@@ -11,6 +11,7 @@ import { TREK, aard } from './vorm.js';
 import { welkeDag } from './komeet.js';
 import { LES } from './gebaren.js';
 import { Donker } from './donker.js';
+import { NOOD } from './antwoord.js';
 import * as Brief from './brief.js';
 import { Kudde, leesSpoor, vind } from './geheimen.js';
 
@@ -48,13 +49,13 @@ let rijs = 1;
 const beurt = () => { const a = staat.gesprek.map(g => g.antwoord || '').join(''); return a ? new Set(kaal(a)) : null; };
 function zeef(w) { const b = beurt(); if (!b) return w; let vreemd = null, u = ''; for (const c of w) { const k = kaal(c); if ([...k].every(l => b.has(l) || l === vreemd)) u += c; else if (!vreemd && k.length === 1) { vreemd = k; u += c; } } return u; }
 function typ() {
-  const ruw = schoon(invoer.value, true), w = zeef(ruw), b = beurt(); if (ruw !== w) { invoer.value = w; klank.plop && klank.plop(); navigator.vibrate && navigator.vibrate(8); if ($('#hint').dataset.w === w) return; } $('#hint').dataset.w = w; const s = schets(w); beeld.land(s); beeld.cultuur(null); beeld.cam.x = s.W / 2; beeld.cam.z = s.H / 2; rijs = .25; $('#vraag').style.opacity = w ? 0 : 1; $('#spreek').disabled = kaal(w).length < 2; $('#hint').textContent = w ? kaal(w).length < 2 ? 'Eén letter is een zandbank. Typ door.' : b ? letterlijn(b, w) : '' : b ? letterlijn(b, w) : 'Tik op het water en typ.';
+  const ruw = schoon(invoer.value, true), w = zeef(ruw), b = beurt(); if (ruw !== w) { invoer.value = w; klank.plop && klank.plop(); navigator.vibrate && navigator.vibrate(8); if ($('#hint').dataset.w === w) return; } $('#hint').dataset.w = w; const s = schets(w); beeld.land(s); beeld.cultuur(null); beeld.cam.x = s.W / 2; beeld.cam.z = s.H / 2; rijs = .25; $('#vraag').style.opacity = w ? 0 : 1; $('#spreek').disabled = kaal(w).length < 2; $('#nood').hidden = true; $('#spreek').hidden = false; $('#hint').textContent = w ? kaal(w).length < 2 ? 'Eén letter is een zandbank. Typ door.' : b ? letterlijn(b, w) : '' : b ? letterlijn(b, w) : 'Tik op het water en typ.';
 }
 const letterlijn = (b, w) => { const v = [...kaal(w)].find(l => !b.has(l)), l = [...b].sort(); return `Je hebt alleen de letters die zij teruggaven: ${l.join(' ')}${v ? `, en de ${v} die je meesmokkelde.` : '. En je mag er één meesmokkelen.'}`; };
 $('#opnieuw').onclick = () => { (staat.oud = staat.oud || []).push(staat.gesprek); staat.oud = staat.oud.slice(-12); staat.gesprek = []; staat.nu = null; bewaar(); begin(); };
 const schoon = (w, los) => { w = w.toLowerCase().replace(/[^\p{L}]/gu, '').slice(0, 14); return los ? w : w; };
 invoer.addEventListener('input', typ);
-$('#begin').addEventListener('submit', e => { e.preventDefault(); const w = schoon(invoer.value); if (kaal(w).length < 2) return; invoer.blur(); schep(w); });
+$('#begin').addEventListener('submit', e => { e.preventDefault(); const w = schoon(invoer.value); if (kaal(w).length < 2) return; if (NOOD.test(kaal(w))) { $('#nood').hidden = false; beeld.land(schets('')); $('#spreek').hidden = true; return; } invoer.blur(); schep(w); });
 
 function zetFase(f) { fase = f; body.dataset.fase = f; $('#begin').inert = f !== 'begin'; maat(); }
 

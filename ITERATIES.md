@@ -89,4 +89,7 @@ Elke ronde bekeek een nieuwe, onafhankelijke beoordelaar (een sub-agent zonder v
 ## Ronde 26: blinde gebruiker, trillende hand
 **Beoordelaar (8/10, zonder beeld 5):** acht pixels trilling blokkeert tikken en regen, het antwoord wordt nooit voorgelezen, adem heeft geen toets. Gewaagd: *Ogen dicht*.
 **Veranderd:** een knop sluit je ogen. Alles wordt zwart. Je vinger loopt over het donker: land bromt en geeft een tikje, zee zwijgt, en waar je land voelde blijft een puntje staan, zodat je het woord leest zoals braille. In elk dorp zegt iemand iets wat bij licht nooit gezegd wordt. Wie kijkt, krijgt dit nooit te horen (`js/donker.js`). Pijltjes lopen van dorp naar dorp, de spatiebalk houdt de klank aan, het antwoord wordt voorgelezen, en trillen mag.
+## Ronde 27: iemand die rare woorden invoert
+**Beoordelaar (8/10):** "god" kreeg als antwoord "dood", "xx" gaf louter dorpen die X heten, "zelfmoord" kreeg een grappenboek. Gewaagd: *de aangespoelde letter*.
+**Veranderd:** bij enkele beladen woorden spoelt een letter aan die niemand bracht. Ze bewaren hem eeuwen, zonder grap en zonder verklaring. Pas in het antwoord blijkt waarvoor: god wordt goed, dood wordt door, rouw wordt trouw. Die woorden brokkelen niet af en kunnen niet verdrinken. Bij woorden over zelfdoding stopt het spel en staat er het nummer van 113. Een woord met één klank krijgt dorpen met steeds langere namen.
 

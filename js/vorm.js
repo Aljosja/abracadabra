@@ -70,7 +70,7 @@ export class Vormen {
     }
   }
   // Verandert een klank, dan kalft het eiland van die letter af. Het teken op papier verandert niet mee: zo ontstaat spelling.
-  kalf(l) {
+  kalf(l) { if (this.v.strand) return; // dit woord brokkelt niet
     const v = this.v, L = v.land, { W, H, tex, gewest, haal } = L, k = v.gewesten.findIndex((g, i) => kaal(g.letter)[0] === l && !(v.zonk && v.zonk.k === i)); if (k < 0 || this.kalfde && this.kalfde.has(k)) return; const G = L.letters[k]; let b = -1, bs = -1;
     for (let i = 0; i < W * H; i++) if (gewest[i] === k && tex[i * 4] > 0 && !(gewest[i - 1] === k && gewest[i + 1] === k && gewest[i - W] === k && gewest[i + W] === k)) { const x = i % W, y = i / W | 0, d = Math.hypot(x - G.cx, y - G.cy); if (d <= bs || this.punt && this.punt.cel.includes(i)) continue; if (v.dorpen.some(q => Math.hypot(q.x - x, q.y - y) < haal * .62) || v.familie.steen && Math.hypot(v.familie.steen.x - x, v.familie.steen.y - y) < haal * .6) continue; bs = d; b = i; }
     if (b < 0) return; const X = b % W, Y = b / W | 0, R = haal * .42; for (let y = -Math.ceil(R); y <= R; y++) for (let x = -Math.ceil(R); x <= R; x++) { const d = Math.hypot(x, y) / R * (.86 + .14 * Math.sin(Math.atan2(y, x) * 5 + k)), i = (Y + y) * W + X + x; if (d > 1 || i < 0 || i >= W * H || X + x < 0 || X + x >= W) continue; const h = -haal * .09 * (1 - d * .8); tex[i * 4] = Math.min(tex[i * 4], h); tex[i * 4 + 1] = Math.min(tex[i * 4 + 1], h); tex[i * 4 + 2] = 0; gewest[i] = -1; }

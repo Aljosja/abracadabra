@@ -2,7 +2,7 @@
 import { kaal } from './taal.js';
 const s = (f, o = {}) => ({ f, van: 0, tot: 1e4, eigen: 1, ...o }), eerst = p => p.split(' ')[0];
 const LIJST = {
-  stil: 'stilte rust slaap nacht dood einde sneeuw winter mist verlies rouw afscheid alleen heimwee herinnering wachten leegte schaduw maan avond opa verdriet zacht stil ziek graf vroeger as mis',
+  stil: 'god jezus heer bijbel psalm kerk gebed bidden sterven kanker graf rouwen psst sst stilte rust slaap nacht dood einde sneeuw winter mist verlies rouw afscheid alleen heimwee herinnering wachten leegte schaduw maan avond opa verdriet zacht stil ziek graf vroeger as mis',
   warm: 'liefde moeder mama papa vader vriend vriendin vrienden thuis kus hart samen brood oma baby kind dank dankbaar hoop trouw huwelijk broer zus familie zon zomer omhelzing warmte schat lief wij genade geloof vrede troost gezin huis welkom',
   ruw: 'storm oorlog boos woede vuur angst ruzie haat strijd donder bliksem pijn bloed berg kracht moed wolf dorst honger haast geld macht steen nee vrijheid wraak brand ijzer staal',
   licht: 'feest dans lach spel zomaar abracadabra boterham koekje pannenkoek kaas taart circus vakantie clown grap ballon ijs fiets konijn aap hond poes kikker muziek ja hoera kerst sinterklaas verjaardag banaan pindakaas',
