@@ -29,9 +29,9 @@ export class Bebouwing {
     g.globalCompositeOperation = 'source-over'; g.fillStyle = '#000'; g.fillRect(0, 0, W, H); g2.fillStyle = '#000'; g2.fillRect(0, 0, W, H); g.globalCompositeOperation = g2.globalCompositeOperation = 'lighter'; g.lineCap = g.lineJoin = 'round';
     const bol = (c, x, y, r, k, a) => { const q = c.createRadialGradient(x, y, 0, x, y, r); q.addColorStop(0, `rgba(${k},${a})`); q.addColorStop(.5, `rgba(${k},${a * .45})`); q.addColorStop(1, `rgba(${k},0)`); c.fillStyle = q; c.fillRect(x - r, y - r, r * 2, r * 2); };
     for (const n of v.nat) { const a = 1 - (v.jaar - n.jaar) / 160; if (a > 0) bol(g, n.x, n.y, haal * 1.3, '0,0,255', a * .9); }
-    for (const d of v.jaar < 1 ? [] : v.leef) {
+    const S = v.familie.steen; for (const d of v.jaar < 1 ? [] : v.leef) {
       const n = Math.max(3, Math.min(64, Math.round(3 + d.inw / 34))), P = this.plekken(d), r = toeval('dorp' + d.id + v.woord), dk = DAK[(d.letter + r.int(2)) % DAK.length];
-      P.slice(0, n).forEach((p, i) => { const f = .85 + (i * 37 % 10) / 33; huis.push(p[0], p[1], p[2], p[3], dk[0] * f, dk[1] * f, dk[2] * f, 0); });
+      P.slice(0, n).forEach((p, i) => { if (S && Math.hypot(p[0] - S.x, p[1] - S.y) < haal * .16) return; const f = .85 + (i * 37 % 10) / 33; huis.push(p[0], p[1], p[2], p[3], dk[0] * f, dk[1] * f, dk[2] * f, 0); });
       if (v.jaar > 170 && (d.id % 3 === 0 || d.inw > 900)) toren.push(d.x, d.y, haal * .06, d.id, dk[0], dk[1], dk[2], 0);
       const opp = Math.min(1, d.inw / 900), R = haal * (.32 + .5 * opp);
       for (let i = 0; i < 5 + opp * 9; i++) { const a = r() * 6.28, q = R * (.35 + r() * .75), x = d.x + Math.cos(a) * q, y = d.y + Math.sin(a) * q, h = this.h(x, y), s = haal * (.1 + r() * .1), t = r() * 3; if (h < .5 || h > haal * .3) continue; g.save(); g.translate(x, y); g.rotate(t); g.fillStyle = `rgb(0,${150 + r.int(100)},0)`; g.fillRect(-s, -s * .55, s * 2, s * 1.1); g.restore(); if (r.kans(.6)) schaap.push(x, y, haal * .034, a * 3, 1, 1, 1, 0), schaap.push(x + 1.1, y + .7, haal * .032, a * 5, 1, 1, 1, 0); }
@@ -43,7 +43,7 @@ export class Bebouwing {
     }
     const A = g.getImageData(0, 0, W, H), B = g2.getImageData(0, 0, W, H).data; for (let i = 0; i < W * H; i++) A.data[i * 4 + 3] = B[i * 4];
     // land dat onder akkers ligt is geen bos meer
-    const boom = []; for (const [x, y, s] of this.L.bomen) { const k = ((y | 0) * W + (x | 0)) * 4; if (A.data[k + 1] > 40 || A.data[k] > 60 || A.data[k + 3] > 120) continue; const f = .8 + s * .5; boom.push(x, y, haal * (.05 + s * .035), s * 6, .30 * f, .46 * f, .36 * f, 1); }
+    const boom = []; for (const [x, y, s] of this.L.bomen) { const k = ((y | 0) * W + (x | 0)) * 4; if (S && Math.hypot(x - S.x, y - S.y) < haal * .13 ||A.data[k + 1] > 40 || A.data[k] > 60 || A.data[k + 3] > 120) continue; const f = .8 + s * .5; boom.push(x, y, haal * (.05 + s * .035), s * 6, .30 * f, .46 * f, .36 * f, 1); }
     beeld.cultuur({ W, H, data: new Uint8Array(A.data.buffer) }); beeld.zet('huis', huis); beeld.zet('toren', toren); this.schapen = schaap; beeld.zet('boom', boom);
   }
   // veerboten pendelen, elke route een eigen tempo

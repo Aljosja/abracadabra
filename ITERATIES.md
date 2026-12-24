@@ -55,4 +55,7 @@ Elke ronde bekeek een nieuwe, onafhankelijke beoordelaar (een sub-agent zonder v
 ## Ronde 15: laptopgebruiker
 **Beoordelaar (uniek 8, desktop 5):** het blad bedekt het woord, de muis is een stomme vinger, pijltjes werken tijdens lezen of juist niet. Gewaagd: *het toetsenbord is hun noodlot*.
 **Veranderd:** druk een letter in en dat eiland beeft; een letter die ze niet hebben rolt als onbekende klank over zee; typ hun hele woord en iedereen staat vier tellen stil. Een telefoon schudden schudt het land. Het blad schuift het land opzij in plaats van eroverheen. Een kroniekregel aanwijzen laat het dorp oplichten, erop tikken brengt je erheen. Op brede schermen loopt de tijd door naast de open kroniek. Muiscursors, rechts slepen en shift met pijltjes draait en kantelt.
+## Ronde 16: romanschrijver
+**Beoordelaar (7/10):** namen komen niet terug, het zijn verwisselbare grappen; "ver" en "boven" konden hetzelfde woord zijn; een afloop kon zonder begin verschijnen. Gewaagd: *laat iemand antwoorden, niet "de eilanden"*.
+**Veranderd:** één familie loopt door de hele duizend jaar (`js/familie.js`): een steen met een gat, een stok die erin past, twee mensen die ernaast zitten. Negen regels zonder grap. De steen staat echt in het landschap en je kunt erop tikken; hun achternaam slijt mee met de klankwetten. De laatste van de familie kiest jouw antwoord. Verder leven mensen nu een mensenleven lang en duiken ze in die tijd vaker op.
 

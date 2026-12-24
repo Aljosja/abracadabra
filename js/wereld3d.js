@@ -122,7 +122,8 @@ function bouwsel() {
   blok(mens, .24, .13, 0, .66, dak); blok(mens, .14, .15, .66, .86, huid); blok(mens, .17, .10, .86, 1, haar);
   const gezicht = [], rond = (x, y, r, z, k) => { for (let i = 0; i < 10; i++) { const a = i * .6283, b = a + .6283; vlak(gezicht, [[x, y, z], [x + Math.cos(a) * r, y + Math.sin(a) * r, z], [x + Math.cos(b) * r, y + Math.sin(b) * r, z]], k); } };
   rond(0, .12, 1.12, 0, haar); rond(0, 0, .96, .05, [.99, .83, .70]); rond(-.34, .12, .13, .1, haar); rond(.34, .12, .13, .1, haar); rond(0, -.38, .17, .1, [.62, .28, .28]);
-  return { huis, toren, boom, boot, schaap, mens, gezicht };
+  const steen = [], grijs = [.62, .60, .66], stok = [.45, .30, .20]; blok(steen, .62, .5, 0, .34, grijs, [.72, .70, .74]); blok(steen, .13, .13, .345, .35, [.2, .18, .28]); const staf = []; blok(staf, .06, .045, .3, 1.75, stok);
+  return { huis, toren, boom, boot, schaap, mens, gezicht, steen, staf };
 }
 
 export class Beeld {

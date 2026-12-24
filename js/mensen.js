@@ -31,6 +31,8 @@ export class Mensen {
       }
     }
     if (this.aan) { const a = this.aan, t = tijd - a.t, f = 1 - Math.pow(1 - Math.min(1, t / 8.6), 2.2), weg = glad((v.jaar - 6) / 12); if (weg < 1) boot.push(a.ver[0] + (a.boot[0] - a.ver[0]) * f, a.ver[1] + (a.boot[1] - a.ver[1]) * f, h * .13 * (1 - weg), -a.hoek, 1, 1, 1, 2); else this.aan = null; }
+    const S = v.familie.steen; beeld.zet('steen', S ? [S.x, S.y, h * .055, 1, 1, 1, 1, 0] : []); beeld.zet('staf', S && S.stok ? [S.x, S.y, h * .055, 0, 1, 1, 1, 0] : []);
+    if (S && z > .38 && (v.jaar < 107 || v.jaar >= 873)) for (const q of v.jaar < 107 ? [-1, 1] : [1]) mens.push(S.x + q * h * .018, S.y + h * .008, h * .031, 0, ...(q < 0 ? JAS[1] : JAS[2]), .16);
     beeld.zet('mens', mens); beeld.zet('gezicht', kop); return boot;
   }
   // Alle gezichten, van heel hoog: lichtpuntjes op de halen van de letter.
