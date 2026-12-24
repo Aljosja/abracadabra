@@ -44,11 +44,11 @@ export class Bebouwing {
     const A = g.getImageData(0, 0, W, H), B = g2.getImageData(0, 0, W, H).data; for (let i = 0; i < W * H; i++) A.data[i * 4 + 3] = B[i * 4];
     // land dat onder akkers ligt is geen bos meer
     const boom = []; for (const [x, y, s] of this.L.bomen) { const k = ((y | 0) * W + (x | 0)) * 4; if (A.data[k + 1] > 40 || A.data[k] > 60 || A.data[k + 3] > 120) continue; const f = .8 + s * .5; boom.push(x, y, haal * (.05 + s * .035), s * 6, .30 * f, .46 * f, .36 * f, 1); }
-    beeld.cultuur({ W, H, data: new Uint8Array(A.data.buffer) }); beeld.zet('huis', huis); beeld.zet('toren', toren); beeld.zet('schaap', schaap); beeld.zet('boom', boom);
+    beeld.cultuur({ W, H, data: new Uint8Array(A.data.buffer) }); beeld.zet('huis', huis); beeld.zet('toren', toren); this.schapen = schaap; beeld.zet('boom', boom);
   }
   // veerboten pendelen, elke route een eigen tempo
   varen(tijd, beeld) {
-    const u = [], v = [], h = this.L.haal; this.boten.slice(0, 40).forEach((p, i) => { const l = p.length - 1, t = (tijd * .035 * 26 / Math.max(8, l) + i * .37) % 2, f = (t > 1 ? 2 - t : t), q = f * l, k = Math.min(l - 1, q | 0), a = q - k, x = p[k][0] * (1 - a) + p[k + 1][0] * a, y = p[k][1] * (1 - a) + p[k + 1][1] * a, dx = (p[k + 1][0] - p[k][0]) * (t > 1 ? -1 : 1), dy = (p[k + 1][1] - p[k][1]) * (t > 1 ? -1 : 1); u.push(x, y, h * .075, Math.atan2(dy, dx), 1, 1, 1, 2); v.push(x, h * .1, y, h * .35, 1, .65, .3, .8); });
+    const u = [], v = [], h = this.L.haal; this.boten.slice(0, 40).forEach((p, i) => { const l = p.length - 1, t = (tijd * .035 * 26 / Math.max(8, l) + i * .37) % 2, om = this.keer && this.keer.get(i), f = om ? 1 - (t > 1 ? 2 - t : t) : (t > 1 ? 2 - t : t), q = f * l, k = Math.min(l - 1, q | 0), a = q - k, x = p[k][0] * (1 - a) + p[k + 1][0] * a, y = p[k][1] * (1 - a) + p[k + 1][1] * a, dx = (p[k + 1][0] - p[k][0]) * ((t > 1) !== !!om ? -1 : 1), dy = (p[k + 1][1] - p[k][1]) * ((t > 1) !== !!om ? -1 : 1); u.push(x, y, h * .075, Math.atan2(dy, dx), 1, 1, 1, 2); v.push(x, h * .1, y, h * .35, 1, .65, .3, .8); });
     return { boten: u, lichten: v };
   }
 }

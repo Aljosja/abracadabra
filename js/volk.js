@@ -146,6 +146,10 @@ export class Volk {
   verwerk(i, r) {
     if (i.type === 'olie') { this.schaars = this.jaar; this.meld('olie', r.kies([`Lampolie is schaars. Niemand weet waar het aan ligt. De eilanden gaan op rantsoen: één lamp per straat, en verhalen alleen in het donker.`, `De lampen branden laag. Een geleerde meent dat er "ergens een voorraad opraakt, heel groot en heel ver weg".`]), 3); return; }
     if (i.type === 'dageraad') { if (!this.schaars) return; this.schaars = 0; const f = hoofd(this.lexNu().vuur || this.lexNu().maan); this.dageraden = (this.dageraden || 0) + 1; this.meld('dageraad', this.dageraden > 1 ? `Weer een tweede zonsopgang op één dag. Men wekt de kinderen: het is ${f}!` : `Midden op de avond wordt het nog een keer ochtend. Alle lampen branden vanzelf. Sindsdien viert men elk jaar ${f}, het feest van het licht dat iemand ergens in een stopcontact deed. Wat een stopcontact is, weet niemand.`, 3); return; }
+    if (i.type === 'schapen') {
+      const [d] = this.dichtst(i.x, i.y), n = this.naam(d), kan = i.l && this.taal.letters.includes(i.l); this.schapenschrift = this.jaar;
+      this.meld('schapen', !i.l ? `De schapen van ${n} staan vandaag raar. Ze willen niet zeggen waarom.` : kan ? `De schapen van ${n} staan vandaag raar. Van boven gezien misschien een ${i.l}, maar er is niemand boven.` : `De schapen van ${n} gaan in een vorm staan die niemand kent. Dan eten ze de rest van de vorm op.`, 2, d, { kant: i.l ? `De schapen wisten het. ${kan ? `Een ${i.l}.` : 'Ze probeerden zelfs een nieuwe letter.'}` : 'De schapen wisten het.' }); return;
+    }
     if (i.type === 'steel') {
       const p = this.dief = { stuk: i.stuk, jaar: this.jaar, p: this.taal.persoon(r) }; this.meld('diefstal', `Uit het museum is een topstuk verdwenen: "${i.stuk}". Geen braak, geen sporen, wel een vage geur van buiten. ${p.p} wordt aangehouden, want die stond het dichtst bij.`, 3, null, { kant: `Wij weten nu wie het was. Wij zeggen niets.` }); return;
     }

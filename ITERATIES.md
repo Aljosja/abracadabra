@@ -40,4 +40,7 @@ Elke ronde bekeek een nieuwe, onafhankelijke beoordelaar (een sub-agent zonder v
 ## Ronde 10: dichter en dramaturg van het slot
 **Beoordelaar (8/10, als gesprek 5):** antwoorden zijn vaak anagramresten, tussen twee landen groeit niets, en na herladen verandert het antwoord.
 **Veranderd:** ze rijgen nu zelf zinnetjes en antwoorden op wat je zei ("winter": "we weten niet", "god": "goed", "vrede": "verder"). Nieuw: *het alfabet reist mee*. Elke nieuwe groep landers smokkelt één letter uit het vorige land mee als erfstuk dat niemand kan uitspreken, en gebruikt die in het antwoord. Oude woorden en antwoorden liggen als stille eilanden noordelijker in dezelfde zee; zoom ver uit en je leest het hele gesprek.
+## Ronde 11: kind van 9
+**Beoordelaar (als speelgoed 4/10):** alles behalve dorpen zwijgt als je erop tikt, en een trage tik wordt een regenbui.
+**Veranderd:** schapen springen en blaten met een klinker uit jouw woord, boten keren om, torens luiden per eiland een eigen toon, bergen echoën hun naam telkens een letter korter, uit de binnenzee komt een steentje terug. Nieuw: *schapenschrift*. Sleep een schaap en de kudde loopt je vinger na. Schrijf je een letter, dan blijven ze zo staan en vinden de mensen dat raar.
 

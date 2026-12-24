@@ -6,9 +6,11 @@ import { Klank } from './klank.js';
 import { hunKaart, hunTeken } from './kaart.js';
 import { vondsten, tekenStuk, uitleg, bordjes, sokkel, tekenSokkel } from './museum.js';
 import { hoofd, kaal } from './taal.js';
+import { Kudde, leesSpoor, vind } from './geheimen.js';
 
 const $ = s => document.querySelector(s), body = document.body, SLEUTEL = 'abracadabra.v1';
 const lees = () => { try { return JSON.parse(localStorage.getItem(SLEUTEL)) || {}; } catch { return {}; } };
+const kudde = new Kudde(); let bootNu = [];
 let staat = { gesprek: [], nu: null, geluid: true, ...lees() };
 const bewaar = () => { try { localStorage.setItem(SLEUTEL, JSON.stringify(staat)); } catch { /* privévenster */ } };
 const rustig = matchMedia('(prefers-reduced-motion:reduce)').matches, param = new URLSearchParams(location.search), TEST = param.has('test');
@@ -132,17 +134,19 @@ $('#geluid').onclick = () => { klank.aan ? klank.stop() : klank.start(); staat.g
 const vingers = new Map(); let knijp = null, druk = null, bui = null, bewogen = 0;
 canvas.addEventListener('pointerdown', e => {
   if (fase !== 'leven') return; canvas.setPointerCapture(e.pointerId); vingers.set(e.pointerId, [e.clientX, e.clientY]); vlucht = null; bewogen = 0; if (staat.geluid && !klank.loopt) { klank.start(); geluidknop(); }
+  if (vingers.size === 1 && beeld.cam.zoom > .42 && volk.jaar < 958) { const q = beeld.raak(e.clientX, e.clientY), s = q && kudde.dichtst(q[0], q[1], land.haal * .16); if (s) { kudde.begin(s); return; } }
   if (vingers.size === 1) { const p = [e.clientX, e.clientY]; druk = setTimeout(() => { if (vingers.size === 1 && bewogen < 8 && volk.jaar < 975) { const q = beeld.raak(...p); if (q) { bui = { p: q, t: tijd, sp: p }; klank.bui(1); navigator.vibrate && navigator.vibrate(12); } } }, 380); } else { clearTimeout(druk); stopBui(); knijp = null; }
 });
 canvas.addEventListener('pointermove', e => {
   const o = vingers.get(e.pointerId); if (!o) return; const n = [e.clientX, e.clientY], dx = n[0] - o[0], dy = n[1] - o[1]; bewogen += Math.hypot(dx, dy);
   if (bui) { bui.sp = n; vingers.set(e.pointerId, n); return; }
+  if (kudde.spoor) { if (vingers.size > 1) kudde.klaar(); else { vingers.set(e.pointerId, n); if (bewogen > 8) { kudde.scherm.push(n); const q = beeld.raak(...n); if (q) kudde.volg(...q); } return; } }
   if (vingers.size === 1) { if (bewogen > 8) clearTimeout(druk); if (e.buttons === 2 || e.shiftKey) { beeld.cam.draai -= dx * .006; zoomNaar(beeld.cam.zoom - dy * .003); } else { const a = beeld.raak(...o, true), b = beeld.raak(...n, true); if (a && b) { const m = Math.hypot(a[0] - b[0], a[1] - b[1]), max = beeld.afst * .35, f = m > max ? max / m : 1; schuif((a[0] - b[0]) * f, (a[1] - b[1]) * f); } } }
   vingers.set(e.pointerId, n);
   if (vingers.size === 2) { const [p, q] = [...vingers.values()], k = { d: Math.hypot(p[0] - q[0], p[1] - q[1]), a: Math.atan2(q[1] - p[1], q[0] - p[0]), x: (p[0] + q[0]) / 2, y: (p[1] + q[1]) / 2 }; if (knijp) { zoomNaar(beeld.cam.zoom + Math.log(k.d / knijp.d) * .42); let da = k.a - knijp.a; if (da > 3.14) da -= 6.283; if (da < -3.14) da += 6.283; beeld.cam.draai += da; const a = beeld.raak(knijp.x, knijp.y, true), b = beeld.raak(k.x, k.y, true); if (a && b && Math.hypot(a[0] - b[0], a[1] - b[1]) < beeld.afst * .4) schuif(a[0] - b[0], a[1] - b[1]); } knijp = k; }
 });
 const klem = (v, a, b) => Math.max(a, Math.min(b, v)), schuif = (x, z) => { const c = beeld.cam; c.x = klem(c.x + x, -20, land.W + 20); c.z = klem(c.z + z, noord - 20, land.H + (c.extra || 0) + 20); }, zoomMin = () => noord < 0 ? -Math.log(Math.max(1.02, (land.H - noord) / land.H * 1.05)) / Math.log(beeld.W * 2.2 / land.haal) : 0, zoomNaar = z => { const c = beeld.cam, a = c.zoom; c.zoom = klem(z, zoomMin(), 1); if (c.zoom < 0 && c.zoom < a) c.z += ((land.H + noord) / 2 - c.z) * Math.min(1, (a - c.zoom) * 9); };
-function los(e) { if (!vingers.delete(e.pointerId)) return; clearTimeout(druk); knijp = null; if (bui) stopBui(); else if (e.type === 'pointerup' && bewogen < 8 && !vingers.size) tik(e.clientX, e.clientY); }
+function los(e) { if (!vingers.delete(e.pointerId)) return; clearTimeout(druk); knijp = null; if (kudde.spoor && bewogen >= 8) { const sp = kudde.klaar(); if (sp.length > 5) { kudde.tot = volk.jaar + 70; const l = leesSpoor(kudde.scherm); if (l) klank.blaat(volk.taal.V[0] || 'e'); ingreep({ type: 'schapen', l, x: Math.round(sp[0][0]), y: Math.round(sp[0][1]) }); } return; } kudde.klaar(); if (bui && tijd - bui.t < .5) { bui = null; klank.bui(0); tik(e.clientX, e.clientY); } else if (bui) stopBui(); else if (e.type === 'pointerup' && bewogen < 8 && !vingers.size) tik(e.clientX, e.clientY); }
 canvas.addEventListener('pointerup', los); canvas.addEventListener('pointercancel', los); canvas.addEventListener('contextmenu', e => e.preventDefault());
 canvas.addEventListener('wheel', e => { e.preventDefault(); if (fase !== 'leven') return; vlucht = null; const v = beeld.raak(e.clientX, e.clientY, true); zoomNaar(beeld.cam.zoom - e.deltaY * (e.ctrlKey ? .006 : .0009)); beeld.camera(); const n = beeld.raak(e.clientX, e.clientY, true); if (v && n && Math.hypot(v[0] - n[0], v[1] - n[1]) < beeld.afst * .4) schuif(v[0] - n[0], v[1] - n[1]); }, { passive: false });
 addEventListener('keydown', e => { if (e.key === 'Escape') sluit(); if (fase !== 'leven' || e.target.tagName === 'INPUT' || e.target === tk) return; const s = beeld.afst * .06, d = beeld.cam.draai, m = { ArrowLeft: [-s, 0], ArrowRight: [s, 0], ArrowUp: [0, -s], ArrowDown: [0, s] }[e.key]; if (m) schuif(m[0] * Math.cos(d) + m[1] * Math.sin(d), -m[0] * Math.sin(d) + m[1] * Math.cos(d)); if (e.key === '+' || e.key === '=') zoomNaar(beeld.cam.zoom + .06); if (e.key === '-') zoomNaar(beeld.cam.zoom - .06); });
@@ -158,7 +162,8 @@ function zwaar() {
 function stopBui() { if (!bui) return; const b = bui; bui = null; klank.bui(0); if (volk && volk.jaar < 975) ingreep({ type: 'regen', x: Math.round(b.p[0]), y: Math.round(b.p[1]), duur: +(tijd - b.t).toFixed(1) }); }
 function tik(x, y) {
   if (open && open !== 'dorp') { sluit(); return; } let b = null, bd = 44; for (const d of volk.leef) { const p = beeld.projecteer(d.x, beeld.hoogte(d.x, d.y), d.y); if (!p) continue; const a = Math.min(Math.hypot(p[0] - x, p[1] - y), Math.hypot(p[0] - x, p[1] - 22 - y)); if (a < bd) { bd = a; b = d; } }
-  if (b) { toonDorp(b); vlieg({ x: b.x, z: b.y, zoom: Math.max(beeld.cam.zoom, .66) }, 2.2); } else if (open) sluit(); else if (beeld.cam.zoom < .2 && !antw) { const p = beeld.raak(x, y); if (p) vlieg({ x: p[0], z: p[1], zoom: .6 }, 3); }
+  const grond = !antw && beeld.cam.zoom > .35 && beeld.raak(x, y), vondst = grond && vind(grond, { volk, beeld, bouw, kudde, klank, boten: bootNu }); if (vondst && (!b || bd > 26)) { toonRegel({ jaar: volk.jaar, tekst: vondst.tekst, g: 2 }); return; }
+  if (b) { klank.klok(b.letter); toonDorp(b); vlieg({ x: b.x, z: b.y, zoom: Math.max(beeld.cam.zoom, .66) }, 2.2); } else if (open) sluit(); else if (beeld.cam.zoom < .2 && !antw) { const p = beeld.raak(x, y); if (p) vlieg({ x: p[0], z: p[1], zoom: .6 }, 3); }
 }
 
 // ---------- bladen ----------
@@ -256,7 +261,7 @@ function beeldje(nu) {
     const { boten, lichten } = bouw.varen(tijd, beeld), vk = beeld.nacht > .3 ? lichten.map((v, i) => i % 8 === 7 ? v * beeld.nacht : v) : [];
     nachtschrift(boten, vk);
     if (antw) { const t = tijd - antw.t0; for (const b of antw.boten) { const q = klem((t - b.t - 1.5) / b.d, 0, 1), e = zacht(q), n = Math.sin(e * 3.14159) * b.k; if (t < b.t + 1.5) continue; const x = b.x + (b.X - b.x) * e + n, y = b.y + (b.Y - b.y) * e + Math.sin(tijd * .8 + b.f) * .25, h = Math.max(0, beeld.hoogte(x, y)) + land.haal * .06; boten.push(x, y, land.haal * .05, b.f, 1, 1, 1, 2); vk.push(x, h, y, land.haal * (.34 + .05 * Math.sin(tijd * 5 + b.f * 9)), 1, .66, .28, .85); } }
-    if (volk.schaars && !antw) for (let i = 7; i < vk.length; i += 8) vk[i] *= .3; beeld.zet('boot', boten); beeld.zetVonken(vk);
+    if (volk.schaars && !antw) for (let i = 7; i < vk.length; i += 8) vk[i] *= .3; beeld.zet('boot', boten); beeld.zetVonken(vk); bootNu = boten; if (bouw.schapen !== kudde.bron) { kudde.bron = bouw.schapen; kudde.zet(bouw.schapen); } if (beeld.cam.zoom > .3) beeld.zet('schaap', kudde.data(tijd, dt, (x, y) => beeld.hoogte(x, y))); if (beeld.plons && (beeld.plons[2] += dt * .5) > 1) beeld.plons = null; if (kudde.tot && volk.jaar > kudde.tot) { kudde.tot = 0; kudde.vrij(); }
     if (tijd > (loop.k || 0)) { loop.k = tijd + .4; const c = beeld.cam, D = volk.leef.map(d => [Math.hypot(d.x - c.x, d.y - c.z), d]).sort((a, b) => a[0] - b[0]).slice(0, 3).map(a => volk.naam(a[1])); klank.zet({ zoom: c.zoom, nacht: beeld.nacht > .5, namen: D, woorden: Object.values(volk.taal.lex).slice(-22) }); }
     if (regelTijd > 0 && (regelTijd -= dt) <= 0) regel('');
   }
@@ -279,4 +284,4 @@ if (navigator.getBattery) navigator.getBattery().then(b => {
   geluidknop(); const w = param.get('woord'); if (staat.nu && staat.nu.jaar >= 0 && !w) { typ(); requestAnimationFrame(beeldje); await schep(staat.nu.woord, staat.nu); } else { begin(w ? schoon(w) : ''); requestAnimationFrame(beeldje); }
   if ('serviceWorker' in navigator && !TEST) navigator.serviceWorker.register('sw.js').catch(() => {});
 })();
-if (TEST) window.__app = { get volk() { return volk; }, get land() { return land; }, get antw() { return antw; }, beeld, vlieg, toonBlad, toonDorp, ingreep, sluit, spring(j) { volk.tot(j); teller = volk.kroniek.length; regel(''); bouw.werkBij(beeld); jaartal(); if (volk.jaar >= EINDE) eindig(false); }, nacht(v) { zonHand = v; zonneschijn(); beeld.nacht = v; }, staat };
+if (TEST) window.__app = { kudde, get volk() { return volk; }, get land() { return land; }, get antw() { return antw; }, beeld, vlieg, toonBlad, toonDorp, ingreep, sluit, spring(j) { volk.tot(j); teller = volk.kroniek.length; regel(''); bouw.werkBij(beeld); jaartal(); if (volk.jaar >= EINDE) eindig(false); }, nacht(v) { zonHand = v; zonneschijn(); beeld.nacht = v; }, staat };
