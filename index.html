@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-visual">
+<title>Abracadabra</title>
+<meta name="description" content="Zeg één woord. Het wordt een land.">
+<meta name="theme-color" content="#5b94ad">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta property="og:title" content="Abracadabra">
+<meta property="og:description" content="Zeg één woord. Het wordt een land.">
+<link rel="stylesheet" href="stijl.css">
+</head>
+<body data-fase="laden">
+<canvas id="wereld" aria-label="Het land, van bovenaf gezien"></canvas>
+<canvas id="namen" aria-hidden="true"></canvas>
+
+<form id="begin" autocomplete="off">
+  <label for="woord" id="vraag">Zeg één woord.</label>
+  <input id="woord" type="text" maxlength="14" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="go" aria-describedby="hint">
+  <p id="hint"></p>
+  <button id="spreek" type="submit" disabled>Laat het bestaan</button>
+</form>
+
+<p id="regel" role="status" aria-live="polite"></p>
+
+<section id="slot" hidden>
+  <p id="slottekst"></p>
+  <div class="rij"><button id="terugzeggen" class="vol" type="button">Zeg iets terug</button><button id="ansicht" type="button">Bewaar als ansichtkaart</button></div>
+</section>
+
+<nav id="balk" hidden>
+  <button id="tijd" type="button" aria-label="Houd vast om de eeuwen sneller te laten gaan"><span id="jaar">jaar 0</span><span id="tijdhint">houd vast voor eeuwen</span></button>
+  <div class="knoppen">
+    <button type="button" data-blad="kroniek">Kroniek</button>
+    <button type="button" data-blad="kaart">Hun kaart</button>
+    <button type="button" data-blad="taal">Taal</button>
+    <button type="button" data-blad="museum">Museum</button>
+    <button type="button" data-blad="gesprek">Gesprek</button>
+  </div>
+</nav>
+<div id="boven" hidden>
+  <button id="zon" type="button" aria-label="Wissel dag en nacht"></button>
+  <button id="geluid" type="button" aria-label="Geluid aan of uit" aria-pressed="false"></button>
+</div>
+
+<aside id="blad" hidden aria-label="Blad"><button id="dicht" type="button" aria-label="Sluiten">Sluit</button><div id="inhoud" tabindex="-1"></div></aside>
+<script type="module" src="js/hoofd.js"></script>
+</body>
+</html>

@@ -1,0 +1,79 @@
+// De taal van het eiland. IJzeren regel: er bestaan alleen letters uit het woord zelf.
+import { toeval } from './toeval.js';
+const KL = 'aeiouy';
+export const kaal = w => w.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ø/g, 'o').replace(/æ/g, 'ae').replace(/[^a-z]/g, '');
+export const hoofd = s => s ? s[0].toUpperCase() + s.slice(1) : s;
+const VERWANT = ['pbfvw', 'tdszc', 'kgqcxh', 'lrnm', 'ieyj', 'aeo', 'ouw'];
+
+// [betekenis, als eerste lid]
+const EERST = ['oude', 'nieuwe', 'natte', 'stille', 'scheve', 'zoute', 'blinde', 'lange', 'halve', 'koude', 'verloren', 'tweede', 'bijna', 'laatste', 'dove', 'ronde', 'late', 'geleende', 'verkeerde', 'dichte'];
+const TWEEDE = ['haven', 'hoek', 'akker', 'bocht', 'kaap', 'put', 'dal', 'markt', 'heuvel', 'oever', 'stal', 'kuil', 'trap', 'plank', 'drempel', 'zandbank', 'schuur', 'ketel', 'muur', 'steiger'];
+export const DINGEN = ['regen', 'vis', 'brood', 'berg', 'zee', 'schaap', 'steen', 'vuur', 'moeder', 'maan', 'ruzie', 'boot', 'slaap', 'zout', 'kaart', 'letter', 'boven', 'ver', 'ja', 'nee', 'morgen', 'soep'];
+
+export class Taal {
+  constructor(woord) {
+    this.woord = kaal(woord); this.r = toeval('taal:' + this.woord);
+    this.letters = [...new Set(this.woord)].sort();
+    this.V = this.letters.filter(l => KL.includes(l)); this.C = this.letters.filter(l => !KL.includes(l));
+    this.gebruikt = new Set([this.woord]);
+    this.lex = {};
+    for (const g of [...EERST, ...TWEEDE, ...DINGEN]) this.lex[g] = this.wortel();
+    this.wetten = this.maakWetten();
+  }
+  greep(r) {
+    const { V, C } = this;
+    if (!V.length) return r.kies(C) + r.kies(C);
+    if (!C.length) return r.kies(V) + (r.kans(.5) ? r.kies(V) : '');
+    const p = r();
+    return p < .66 ? r.kies(C) + r.kies(V) : p < .84 ? r.kies(C) + r.kies(V) + r.kies(C) : p < .96 ? r.kies(V) + r.kies(C) : r.kies(V);
+  }
+  wortel(r = this.r, min = 2, max = 4) {
+    let w;
+    for (let i = 0; i < 40; i++) { w = this.greep(r); if (w.length < min || r.kans(.35)) w += this.greep(r); w = net(w).slice(0, max + (i >> 3)); if (w.length >= min && !this.gebruikt.has(w)) break; }
+    this.gebruikt.add(w); return w;
+  }
+  persoon(r) { let a = net(this.greep(r) + this.greep(r) + (r.kans(.3) ? this.greep(r) : '')); if (a.length < 3) a += this.greep(r); let b = net(this.greep(r) + this.greep(r)); return hoofd(a) + (r.kans(.55) ? ' ' + hoofd(b.length < 3 ? net(b + this.greep(r)) : b) : ''); }
+  maakWetten() {
+    const { V, C } = this, r = this.r, l = [];
+    const kl = V.length ? `[${V.join('')}]` : '(?!)', me = C.length ? `[${C.join('')}]` : '(?!)';
+    if (C.length > 1) { const [a, b] = r.schud(C); l.push({ n: `De verzachting van de ${a}`, u: `Tussen klinkers wordt ${a} een ${b}. Niemand gaf toestemming.`, f: w => w.replace(new RegExp(`(?<=${kl})${a}(?=${kl})`, 'g'), b) }); }
+    if (V.length > 1) { const [a, b] = r.schud(V); l.push({ n: 'De grote klinkerverhuizing', u: `De eerste ${a} van een woord schuift op naar ${b}.`, f: w => w.replace(a, b) }); }
+    if (V.length) l.push({ n: 'De wet van de vermoeide tong', u: 'Een klinker aan het eind van een lang woord valt weg.', f: w => w.length > 4 ? w.replace(new RegExp(kl + '$'), '') : w });
+    if (V.length && C.length) l.push({ n: 'De omkering', u: 'Aan het begin ruilen medeklinker en klinker van plaats. De ouderen doen niet mee.', f: w => w.length > 3 ? w.replace(new RegExp(`^(${me})(${kl})(?=${me})`), '$2$1') : w });
+    if (V.length) { const a = r.kies(V); l.push({ n: `De lange ${a}`, u: `Een ${a} vlak voor de laatste letter wordt uitgerekt, vermoedelijk uit verveling.`, f: w => w.replace(new RegExp(`(?<!${a})${a}(?=.$)`), a + a) }); }
+    if (C.length) { const a = r.kies(C); l.push({ n: `De stomme ${a}`, u: `Aan het woordeinde wordt de ${a} nog geschreven in brieven aan de belasting, maar niet meer uitgesproken.`, f: w => w.length > 3 ? w.replace(new RegExp(a + '$'), '') : w }); }
+    if (V.length && C.length) l.push({ n: 'De samentrekking', u: 'De klinker in het midden van lange namen verdwijnt. Sommige dorpen verdwijnen bijna mee.', f: w => w.length > 6 ? w.slice(0, 3) + w.slice(3).replace(new RegExp(kl), '') : w });
+    if (V.length) { const a = r.kies(V); l.push({ n: `De beleefde ${a}`, u: `Woorden op een medeklinker krijgen er een ${a} bij. Het begon als grap.`, f: w => new RegExp(me + '$').test(w) ? w + a : w }); }
+    let j = 96 + r.int(40); const uit = [];
+    for (const w of r.schud(l)) { uit.push({ ...w, jaar: j, gewest: r.kans(.35) ? r.int(2) : -1 }); j += 78 + r.int(62); if (j > 900) break; }
+    return uit;
+  }
+  // Laat een vorm oud worden van jaar a tot jaar b; geeft alle tussenvormen.
+  verloop(w, a, b, gewest = 0) {
+    const keten = [{ v: w, jaar: a }];
+    for (const wet of this.wetten) if (wet.jaar > a && wet.jaar <= b && (wet.gewest < 0 || wet.gewest === gewest % 2)) {
+      const nu = keten[keten.length - 1].v; let n = net(wet.f(nu));
+      if (n.length >= 2 && n !== nu && n !== this.woord) keten.push({ v: n, jaar: wet.jaar, wet: wet.n });
+    }
+    return keten;
+  }
+  nu(w, a, b, g) { const k = this.verloop(w, a, b, g); return k[k.length - 1].v; }
+  naam(r) { const a = r.kies(EERST), b = r.kies(TWEEDE); return { a, b, bron: this.lijm(this.lex[a], this.lex[b]) }; }
+  lijm(a, b) { // geen onuitspreekbare naden
+    const kl = c => KL.includes(c);
+    if (this.V.length && !kl(a[a.length - 1]) && !kl(b[0]) && a.length > 2) a = a.slice(0, -1);
+    return net(a + b).slice(0, 8);
+  }
+  // Een vreemd woord inburgeren: wat ze niet kunnen schrijven, horen ze anders.
+  leen(vreemd) {
+    let u = '';
+    for (const l of kaal(vreemd)) {
+      if (this.letters.includes(l)) { u += l; continue; }
+      const groep = VERWANT.filter(g => g.includes(l)).join(''), kan = this.letters.filter(x => groep.includes(x));
+      if (kan.length) u += kan[0]; else if (KL.includes(l) && this.V.length) u += this.V[l.charCodeAt(0) % this.V.length];
+    }
+    u = u.replace(/(.)\1+/g, '$1'); if (u.length < 2) u = this.wortel(toeval('leen:' + vreemd + this.woord));
+    return u;
+  }
+}
+export function net(w) { return w.replace(/(.)\1\1+/g, '$1$1').replace(/([^aeiou])\1(?=[^aeiou]|$)/g, '$1'); }

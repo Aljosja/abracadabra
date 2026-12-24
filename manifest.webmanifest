@@ -1,0 +1,18 @@
+{
+  "id": "./",
+  "name": "Abracadabra",
+  "short_name": "Abracadabra",
+  "description": "Zeg één woord. Het wordt een land, met een volk dat duizend jaar nodig heeft om het te lezen.",
+  "lang": "nl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#5b94ad",
+  "theme_color": "#5b94ad",
+  "categories": ["entertainment", "games", "education"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
