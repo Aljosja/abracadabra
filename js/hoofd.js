@@ -147,8 +147,8 @@ $('#dicht').onclick = sluit;
 document.querySelectorAll('.knoppen button').forEach(b => b.onclick = () => open === b.dataset.blad ? sluit() : toonBlad(b.dataset.blad));
 function vel(naam, ...k) { const i = $('#inhoud'), s = open === naam ? i.scrollTop : 0; open = naam; regel(''); i.replaceChildren(...k.filter(x => x != null)); $('#blad').hidden = false; i.scrollTop = s; document.querySelectorAll('.knoppen button').forEach(b => b.dataset.blad === naam ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current')); }
 function toonBlad(n) { ({ kroniek: bladKroniek, kaart: bladKaart, taal: bladTaal, museum: bladMuseum, gesprek: bladGesprek })[n](); }
-const lijst = k => el('ol', { class: 'kroniek' }, ...k.map(e => el('li', { class: 'g' + e.g }, el('b', {}, String(e.jaar)), el('span', {}, e.tekst))));
-function bladKroniek() { vel('kroniek', el('h2', {}, 'Wat er tot nu toe gebeurde'), lijst(volk.kroniek.slice().reverse())); }
+const lijst = k => el('ol', { class: 'kroniek' }, ...k.map(e => el('li', { class: 'g' + e.g }, el('b', {}, String(e.jaar)), el('span', {}, e.tekst, e.kant && volk.gelezen ? el('em', { class: 'kant' }, e.kant) : null))));
+function bladKroniek() { vel('kroniek', el('h2', {}, 'Wat er tot nu toe gebeurde'), volk.gelezen ? el('p', { class: 'klein' }, 'Sinds ze kunnen lezen waar ze wonen, heeft iemand de hele kroniek opnieuw doorgenomen. Met een rood potlood.') : null, lijst(volk.kroniek.slice().reverse())); }
 function terugkomst(w) { const b = w.nieuw.filter(k => k.g >= 2).slice(-6).reverse(), s = b.length ? b : w.nieuw.slice(-3); vel('terug', el('h2', {}, `Je was ${w.jaren} jaar weg.`), el('p', {}, s.length ? 'Dit heb je gemist.' : 'Er gebeurde niets. Ze hebben het je niet kwalijk genomen.'), lijst(s)); }
 function bladKaart() {
   const j = volk.jaar; if (j < 318) return vel('kaart', el('h2', {}, 'Er is nog geen kaart'), el('p', {}, 'Niemand op de eilanden heeft bedacht dat je land ook plat kunt opschrijven. Vraag het over een paar eeuwen nog eens.'));

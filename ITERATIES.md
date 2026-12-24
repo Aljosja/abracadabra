@@ -14,3 +14,7 @@ Elke ronde bekeek een nieuwe, onafhankelijke beoordelaar (een sub-agent zonder v
 **Beoordelaar (8/10):** ramen zijn overdag groen, bergen werpen geen schaduw op zee, gekanteld kijk je steeds tegen de donkere kant, dichtbij is alles plooistof.
 **Veranderd:** de zon loopt mee met de kijker zodra je kantelt, schaduw valt nu ook over water en huizen, rotsbanden en puin van dichtbij, nieuwe golven. Nieuw: *nachtschrift*. De nachtvissers denken dat ze de vis volgen, maar van recht boven spellen hun lantaarns een woord.
 
+## Ronde 4: schrijver en eindredacteur
+**Beoordelaar (8/10):** na 600 vallen de verhalen stil, de stichtingen dreunen, de climax legt te veel uit.
+**Veranderd:** 31 nieuwe verhalen waarin het land steeds meer gaat wringen, zestien manieren om een dorp te beginnen zonder herhaling, een kortere climax. Nieuw: na de lezing neemt de kroniekschrijver alles opnieuw door en zet er *kanttekeningen in rood potlood* bij. Je herleest dezelfde duizend jaar als een ander verhaal.
+
