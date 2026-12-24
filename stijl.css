@@ -81,3 +81,4 @@ body:not([data-fase=begin]) #begin{opacity:0;pointer-events:none}body:not([data-
 .toneel #balk,.toneel #boven{opacity:.25;transition:opacity 1.5s}.toneel #balk *,.toneel #zon{pointer-events:none}
 .geef{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:340px;margin:0 auto}.geef button{width:54px;height:54px;padding:0;font:700 27px/1 var(--serif);background:var(--amber,#e9a64f);color:var(--inkt)}
 .wie{display:flex;gap:8px;justify-content:center}.wie input{width:180px;font:400 20px var(--serif);background:none;border:0;border-bottom:2px solid var(--licht);color:var(--licht);border-radius:0}body[data-fase=brief] #slot{bottom:calc(var(--v) + 34px)}
+#opnieuw{background:none;color:var(--licht);text-decoration:underline;text-underline-offset:4px;font:400 16px var(--sans);opacity:.85;padding:12px}#hint{max-width:30ch;margin-inline:auto;text-wrap:balance}.dialoog .wacht2{font-style:italic;font-size:19px}

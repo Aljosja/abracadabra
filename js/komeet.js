@@ -4,7 +4,7 @@ import { hoofd } from './taal.js';
 const dorp = (v, r) => r.kies(v.leef);
 // i = { u: uren weggeweest, uur: hoe laat het bij jou is }
 export function blik(v, i, r) {
-  const K = v.komeet = v.komeet || { gezien: [], p: v.taal.persoon(r) }, j = v.jaar, d = dorp(v, r), n = v.naam(d), naam = hoofd(v.taal.stip(v.lexNu().boven)), t = K.gezien.length, vorig = K.gezien[t - 1], uur = i.uur < 6 ? 'Het licht is klein en moe, en zou eigenlijk moeten slapen.' : i.uur < 11 ? 'Het licht is fris en ruikt vaag naar koffie.' : i.uur < 18 ? 'Het licht kijkt haastig, tussen twee dingen door.' : 'Het licht heeft de tijd, dat zie je meteen.';
+  const K = v.komeet = v.komeet || { gezien: [], p: v.taal.persoon(r) }, j = v.jaar, d = dorp(v, r), n = v.naam(d), naam = hoofd(v.taal.stip(v.lexNu().boven)), t = K.gezien.length, vorig = K.gezien[t - 1], uur = i.uur < 6 ? 'Het staat laag en is flets.' : i.uur < 11 ? 'Het is fris en helder.' : i.uur < 18 ? 'Het flikkert, alsof het maar even kan.' : 'Het is een rustig, warm licht.';
   K.gezien.push(j); K.naam = naam; let tekst, kant;
   if (!t) { tekst = `Boven de eilanden staat een licht dat er gisteren niet was. Het beweegt een beetje heen en weer, alsof het iets zoekt. ${uur} Men noemt het de ${naam}, en ${K.p} begint een schriftje.`; kant = 'Dag.'; }
   else {
@@ -26,19 +26,18 @@ export function blik(v, i, r) {
 const pasen = y => { const a = y % 19, b = y / 100 | 0, c = y % 100, d = b >> 2, e = b % 4, f = (b + 8) / 25 | 0, g = (b - f + 1) / 3 | 0, h = (19 * a + b - d - g + 15) % 30, i = c >> 2, k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = (a + 11 * h + 22 * l) / 451 | 0, n = h + l - 7 * m + 114; return new Date(y, (n / 31 | 0) - 1, n % 31 + 1); };
 export function welkeDag(nu = new Date()) {
   const md = (nu.getMonth() + 1) * 100 + nu.getDate(), P = pasen(nu.getFullYear()), x = Math.round((new Date(nu.getFullYear(), nu.getMonth(), nu.getDate()) - P) / 864e5);
-  if (md >= 1224 && md <= 1226) return 'kerst'; if (md === 1231 || md === 101) return 'jaarwisseling'; if (md === 106) return 'driekoningen'; if (md === 1205) return 'pakjes'; if (md === 1111) return 'lampion'; if (md === 427) return 'zolder'; if (md === 504) return 'stil'; if (md === 505) return 'vrij'; if (md === 401) return 'grap'; if (md === 229) return 'schrikkel';
+  if (md >= 1224 && md <= 1226) return 'kerst'; if (md === 1231 || md === 101) return 'jaarwisseling'; if (md === 106) return 'driekoningen'; if (md === 1111) return 'lampion'; if (md === 504) return 'stil'; if (md === 229) return 'schrikkel';
   if (x === 0 || x === 1) return 'pasen'; if (x === -2) return 'goedevrijdag'; if (x === 49) return 'pinksteren'; if (md === 621) return 'langste'; if (md === 1221) return 'kortste'; return '';
 }
 const DAGEN = {
   kerst: n => `Het wordt stil in ${n}, en dan overal. Mensen zetten een lamp voor het raam en leggen een bord extra neer. Niemand heeft dit afgesproken. Een kind vraagt wie er komt. "Dat weten we pas als er geklopt wordt."`,
   jaarwisseling: n => `Precies om middernacht telt heel ${n} hardop terug van tien naar één. Bij nul gebeurt er niets. Men omhelst elkaar toch.`,
   driekoningen: n => `Drie reizigers vragen in ${n} de weg. Ze volgen een licht, zeggen ze. Ze krijgen soep en een kaart die niet klopt, en vertrekken via een andere route.`,
-  pakjes: n => `In ${n} vindt iedereen iets in zijn schoen. Meestal een steentje. Maar wel een uitgezocht steentje.`,
+
   lampion: n => `Kinderen uit ${n} lopen in het donker met lampjes van deur tot deur en zingen voor een appel. Er zijn te weinig appels en genoeg liedjes.`,
-  zolder: n => `Heel ${n} legt op één ochtend zijn zolder op een kleedje voor de deur. 's Avonds heeft iedereen de zolder van de buren.`,
+
   stil: n => `In ${n} houdt men om acht uur op met praten. De boten liggen stil, zelfs de schapen. Twee minuten lang hoort men alleen de zee.`,
-  vrij: n => `${n} hangt alles buiten wat wapperen kan. Er wordt gedanst op een manier die op de eilanden nog niet bestond.`,
-  grap: n => `De burgemeester van ${n} verklaart dat het land op een woord lijkt. Er wordt hard om gelachen. "Een woord! Van wie dan?"`,
+
   schrikkel: n => `In ${n} is er vandaag een dag die niet in de almanak staat. Niemand is jarig, iedereen heeft vrij. Hij telt niet mee, dus alles mag.`,
   pasen: n => `Heel vroeg, nog voor het licht wordt, luiden de klokken van ${n}. Niemand staat aan het touw. Mensen lopen in hun nachthemd de heuvel op en weten niet waarom ze zo blij zijn.`,
   goedevrijdag: n => `In ${n} gaat men vandaag zachter lopen. De luiken blijven halfdicht. Iemand zet een stoel buiten en laat hem leeg.`,
@@ -53,7 +52,7 @@ export function noodlot(v, i, r) {
   const n = v.bevingen = (v.bevingen || 0) + 1, p = v.taal.persoon(r);
   if (i.type === 'beef') {
     const k = i.k < 0 ? null : v.gewesten[i.k], d = v.leef.filter(d => i.k < 0 || d.letter === i.k)[0], g = k ? k.naam : 'Het hele land', al = k ? k.naam : 'overal';
-    const t = i.k < 0 ? `Het hele land wordt heen en weer geschud, alsof iemand wil horen of er iets in zit. ${p} telt na afloop de schapen. Het klopt.` : [`${g} beeft, kort en precies één keer. Alle borden vallen, behalve één. ${p} noteert: "Het voelde alsof er op ons gedrukt werd."`, `Ook ${g} krijgt nu een schok. Men begint het patroon te zoeken. ${p} vermoedt een patroon van zesentwintig.`, `${g} schudt. De klok slaat vanzelf, de soep staat op de muur. In de andere eilanden heeft niemand iets gemerkt.`, `Een beving op ${g}. ${p} tekent alle bevingen op een rij en leest de rij per ongeluk hardop. Het klinkt bijna als iets.`][Math.min(3, n - 1)];
+    const t = i.k < 0 ? `Het hele land wordt heen en weer geschud, en ligt dan weer precies zoals het lag. ${p} telt na afloop de schapen. Het klopt.` : [`${g} beeft, kort en precies één keer. Alle borden vallen, behalve één. ${p} noteert: "Eén tik. Daarna niets."`, `Ook ${g} krijgt nu een schok. Men begint het patroon te zoeken. ${p} vermoedt een patroon van zesentwintig.`, `${g} schudt. De klok slaat vanzelf, de soep staat op de muur. In de andere eilanden heeft niemand iets gemerkt.`, `Een beving op ${g}. ${p} tekent alle bevingen op een rij en leest de rij per ongeluk hardop. Het klinkt bijna als iets.`][Math.min(3, n - 1)];
     v.meld('beving', t, 2, d || null, { kant: k ? 'Eén toets.' : `Het was dus een zak, of een hand.` });
   } else if (i.type === 'klank') v.meld('beving', r.kies([`Ver op zee klinkt een geluid dat op de eilanden niet bestaat. Een paar mensen proberen het na te doen en moeten ervan niezen.`, `Er rolt een golf aan zonder wind, met een klank erin die niemand kan opschrijven. ${p} laat er in het verslag een gaatje voor open.`, `De honden luisteren naar het westen. De mensen horen niets, maar hun eigen alfabet voelt die dag wat krap.`]), 2, null, { kant: `Het was een ${i.l}. Hadden wij die maar gehad.` });
   else v.meld('stil', `Op een gewone middag staat iedereen op alle eilanden tegelijk stil. Een halve hap, een halve zin, een halve stap. Het duurt vier tellen. Daarna wil niemand het erover hebben, maar men groet elkaar de rest van de week iets vriendelijker.`, 3, null, { kant: 'Toen zei u het dus nog een keer. Wij hebben het wel gehoord.' });

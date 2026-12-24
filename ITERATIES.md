@@ -67,4 +67,7 @@ Elke ronde bekeek een nieuwe, onafhankelijke beoordelaar (een sub-agent zonder v
 ## Ronde 19: gebruiker van 72
 **Beoordelaar (8/10):** "houd vast voor eeuwen" klopt niet als je tikt, inzoomen en fluisteren ontdek je nooit, "Hun kaart" is vaag. Gewaagd: *zij leren jou de gebaren als bijgeloof*.
 **Veranderd:** geen uitleg, wel folklore (`js/gebaren.js`). Alles wat jij nog nooit deed, bespreken zij als dwaling: iemand spreidt duim en wijsvinger, een kind zwaait met een lantaarn tot je op het dorp tikt. Wat je wel deed, wordt een gebruik: een steen met een kuiltje ter grootte van een vingertop. De tijdknop zegt nu wat hij doet, en de knoppen heten Verhaal, Kaart, Taal, Museum, Gesprek.
+## Ronde 20: conceptueel kunstenaar
+**Beoordelaar (8/10):** de kern is: wie spreekt, maakt een plek waar anderen moeten wonen, met te weinig letters. Knipogen naar een kijker verklappen 903 te vroeg. Een woord is te makkelijk herroepbaar. Gewaagd: *jij woont op hún antwoord*.
+**Veranderd:** bij "Zeg iets terug" heb jij alleen de letters die zij teruggaven, en je mag er één meesmokkelen. Zij deden hetzelfde. Weggaan mag, terugnemen niet: een verlaten land blijft in de zee en in het gesprek liggen ("Hier wacht nog iemand") en je kunt terug. Geschrapt: alle regels vóór 903 waarin ze een kijker vermoeden, vier kalenderdagen, het stopcontact.
 
