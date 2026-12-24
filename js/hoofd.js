@@ -11,6 +11,7 @@ import { TREK, aard } from './vorm.js';
 import { welkeDag } from './komeet.js';
 import { LES } from './gebaren.js';
 import { Donker } from './donker.js';
+import * as Depot from './depot.js';
 import { strand, steen, maakSteen } from './schil.js';
 import { NOOD } from './antwoord.js';
 import * as Brief from './brief.js';
@@ -312,12 +313,16 @@ function bladTaal() {
 const keten = l => { const d = el('div', { class: 'keten' }); l.forEach((s, i) => { if (i) d.append(el('span', { 'aria-hidden': 'true' }, '→')); d.append(el('span', {}, el(i === l.length - 1 ? 'b' : 'span', {}, s.v), ' ', el('small', {}, String(s.jaar)))); }); return d; };
 function bladMuseum() {
   const j = volk.jaar, l = vondsten(volk).reverse(), z = el('div', { class: 'zaal' }), D = volk.dief, sok = sokkel(j);
-  if (sok) { const c = el('canvas', { 'aria-hidden': 'true' }); tekenSokkel(c, j); z.append(el('figure', {}, c, el('figcaption', {}, el('b', {}, 'Zonder titel'), el('span', { class: 'klein' }, sok)))); }
+  // de plank met alles wat jij aanraakte
+  const A = Depot.aanrakingen(volk), plank = el('div', { class: 'plank', tabindex: 0, role: 'group', 'aria-label': 'Weerkamer' }), spoor = volk._veeg = volk._veeg || []; let aanw = null, veegT = 0;
+  if (sok) { const c = el('canvas', { 'aria-hidden': 'true' }), b = el('b', {}, j >= 903 ? 'Nieuwste aanwinst' : 'Zonder titel'); if (j >= 903) { aanw = c; Depot.veeg(c, spoor); } else tekenSokkel(c, j); plank.append(el('figure', {}, c, el('figcaption', {}, b, el('span', { class: 'klein' }, j >= 903 ? spoor.length > 2 ? 'Vandaag gevonden op deze plank. Nog warm.' : 'Wordt vandaag verwacht. Ga gerust met uw vinger langs de plank.' : sok)))); }
+  A.forEach(s => { const c = el('canvas', { 'aria-hidden': 'true' }); Depot.teken(c, s); plank.append(el('figure', {}, c, el('figcaption', {}, el('b', {}, s.n), el('span', { class: 'klein' }, `Jaar ${s.jaar}. ${s.f}`)))); });
+  const raakt = e => { if (e.type === 'touchstart' || e.type === 'pointerdown') spoor.length = 0; const p = e.touches ? e.touches[0] : e; if (e.type === 'pointermove' && !e.buttons) return; spoor.push([p.clientX, p.clientY]); if (spoor.length > 160) spoor.shift(); if (aanw && spoor.length > 3 && performance.now() > veegT) { veegT = performance.now() + 60; Depot.veeg(aanw, spoor); aanw.nextSibling.lastChild.textContent = 'Vandaag gevonden op deze plank. Nog warm.'; } }; for (const t of ['touchstart', 'touchmove']) plank.addEventListener(t, raakt, { passive: true }); for (const t of ['pointerdown', 'pointermove']) plank.addEventListener(t, e => e.pointerType === 'mouse' && raakt(e));
   l.forEach(s => {
-    const weg = D && D.stuk === s.n && !D.terug, c = el('canvas', { 'aria-hidden': 'true' }); if (weg) { tekenSokkel(c, 450); } else tekenStuk(c, s, volk); const oud = bordjes(s, volk), cap = el('figcaption', {}, el('b', {}, ...oud.slice(0, -1).concat(oud.length ? [s.n] : []).map(t => el('s', {}, t + ' ')), weg ? 'Hier lag: ' + s.n : oud.length ? oud[oud.length - 1] : s.n), el('span', { class: 'klein' }, weg ? 'Tijdelijk afwezig, zegt het bordje. Dat zegt het al even.' : `Jaar ${s.j}, ${s.m}. ${uitleg(s, volk)}`));
+    const weg = D && D.stuk === s.n && !D.terug, c = el('canvas', { 'aria-hidden': 'true' }); if (weg) { tekenSokkel(c, 450); } else tekenStuk(c, s, volk); const oud = bordjes(s, volk), cap = el('figcaption', {}, el('b', {}, ...oud.slice(0, -1).concat(oud.length ? [s.n] : []).map(t => el('s', {}, t + ' ')), weg ? 'Hier lag: ' + s.n : oud.length ? oud[oud.length - 1] : s.n), el('span', { class: 'klein' }, weg ? 'Tijdelijk afwezig, zegt het bordje. Dat zegt het al even.' : `Jaar ${s.j}, ${s.m}${s.plek ? `, gevonden bij ${s.plek}` : ''}. ${uitleg(s, volk)}`));
     if (weg && j < 975) cap.append(el('button', { type: 'button', class: 'steel', onclick: () => { sluit(); ingreep({ type: 'terug', x: 0, y: 0 }); } }, 'Leg terug')); else if (!D && j < 960 && j > 200) cap.append(el('button', { type: 'button', class: 'steel', onclick: () => { sluit(); ingreep({ type: 'steel', stuk: s.n, x: 0, y: 0 }); } }, 'Neem mee'));
     z.append(el('figure', {}, c, cap)); });
-  vel('museum', el('h2', {}, l.length ? `Museum met ${tel(l.length)} ${l.length === 1 ? 'vondst' : 'vondsten'}` : 'Het museum is nog leeg'), l.length ? null : el('p', {}, 'Er is nog niets oud genoeg.'), z);
+  vel('museum', el('h2', {}, l.length ? `Museum met ${tel(l.length)} ${l.length === 1 ? 'vondst' : 'vondsten'}` : 'Het museum is nog leeg'), l.length ? null : el('p', {}, 'Er is nog niets oud genoeg.'), plank.children.length ? el('h3', {}, 'Weerkamer') : null, plank.children.length ? el('p', { class: 'klein' }, j >= 903 ? 'Vroeger: verschijnselen zonder oorzaak. De bordjes blijven hangen, uit piëteit.' : 'Verschijnselen zonder oorzaak.') : null, plank.children.length ? plank : null, l.length ? el('h3', {}, 'Grote zaal') : null, z);
 }
 // Wat gezegd is, is gezegd. Je kunt weggaan, maar het land blijft liggen.
 function parkeer() { bewaarNu(); if (staat.nu && volk && volk.jaar < EINDE) staat.gesprek.push({ id: staat.nu.sinds, woord: volk.woord, antwoord: '', op: Date.now(), nu: staat.nu }); staat.nu = null; bewaar(); }

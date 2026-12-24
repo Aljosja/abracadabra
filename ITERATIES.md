@@ -95,4 +95,7 @@ Elke ronde bekeek een nieuwe, onafhankelijke beoordelaar (een sub-agent zonder v
 ## Ronde 28: ontwerper van de schil
 **Beoordelaar (schil 4/10):** de tabbalk verraadt de app, alle bladen zijn hetzelfde lila paneel. Gewaagd: *de balk is hun kust*.
 **Veranderd:** onderaan ligt een strand. De vijf knoppen zijn stenen met hun eigen woord in hun eigen schrift erop, met klein het Nederlands eronder. Het zand is nat tot waar de jaren gekomen zijn. Bladen hebben een kustlijn als bovenrand en zijn van bast, dan riet, dan drukwerk (`js/schil.js`). In 911 vinden zij de stenen, en die zijn warm van iemands vinger.
+## Ronde 29: museumconservator
+**Beoordelaar (museum 5/10):** een vaste lijst voorwerpen in een webwinkelraster; wat jij deed laat geen voorwerp na. Gewaagd: *het Depot van Aanrakingen*.
+**Veranderd:** bovenaan loopt een plank, de Weerkamer, met alles wat jij deed als natuurverschijnsel: regen op fles (zo hoog als jij drukte), een ontbrekend ogenblik in een pot, een doos met donker. Elk bordje zit er stellig naast. Wie niets deed, krijgt gelabelde potten lucht. Na 903 is de nieuwste aanwinst jouw eigen vingerveeg over deze plank: "Nog warm" (`js/depot.js`). Voorwerpen hebben een vindplaats en de regenmeter klopt.
 
