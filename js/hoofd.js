@@ -194,6 +194,14 @@ function namen() {
   ng.globalAlpha = 1;
 }
 
+// 's Nachts volgen de vissers de vis. Alleen van recht boven zie je dat de vis kan spellen.
+let schrift = null;
+function nachtschrift(boten, vk) {
+  const mag = beeld.nacht > .5 && !antw && volk.jaar > 230 && volk.jaar < 958; if (!mag) { schrift = null; return; }
+  if (!schrift) { const k = volk.antwoord.kandidaten, t = k.length ? k[Math.floor(volk.jaar / 40) % k.length] : volk.taal.lexNu().maan; schrift = { ...vloot(land, volk, t, zetWoord, .5), t0: tijd }; }
+  const t = tijd - schrift.t0; for (const b of schrift.boten) { const q = klem((t - b.t * 2) / 14, 0, 1), e = zacht(q); if (!q) continue; const x = b.x + (b.X - b.x) * e + Math.sin(tijd * .3 + b.f) * .8, y = b.y + (b.Y - b.y) * e + Math.cos(tijd * .27 + b.f) * .8; if (beeld.hoogte(x, y) > 0) continue; boten.push(x, y, land.haal * .06, b.f, 1, 1, 1, 2); vk.push(x, land.haal * .06, y, land.haal * .26, 1, .7, .36, .6 * beeld.nacht); }
+}
+
 // ---------- beeldlus ----------
 const zacht = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 let traagheid = [];
@@ -205,6 +213,7 @@ function beeldje(nu) {
     loop(dt); beeld.oud = klem(volk.jaar / 1100, 0, .92); beeld.zonhoek = .55 + Math.sin(tijd * .02) * .3; if (volk.jaar >= 972 && !nachtDoel) zonneschijn();
     if (bui) { const p = beeld.raak(...bui.sp); if (p) { bui.p[0] += (p[0] - bui.p[0]) * .12; bui.p[1] += (p[1] - bui.p[1]) * .12; } } const st = beeld.bui; if (bui) { st[0] = bui.p[0]; st[1] = bui.p[1]; } st[2] = land.haal * .95; st[3] += ((bui ? 1 : 0) - st[3]) * Math.min(1, dt * 5);
     const { boten, lichten } = bouw.varen(tijd, beeld), vk = beeld.nacht > .3 ? lichten.map((v, i) => i % 8 === 7 ? v * beeld.nacht : v) : [];
+    nachtschrift(boten, vk);
     if (antw) { const t = tijd - antw.t0; for (const b of antw.boten) { const q = klem((t - b.t - 1.5) / b.d, 0, 1), e = zacht(q), n = Math.sin(e * 3.14159) * b.k; if (t < b.t + 1.5) continue; const x = b.x + (b.X - b.x) * e + n, y = b.y + (b.Y - b.y) * e + Math.sin(tijd * .8 + b.f) * .25, h = Math.max(0, beeld.hoogte(x, y)) + land.haal * .06; boten.push(x, y, land.haal * .05, b.f, 1, 1, 1, 2); vk.push(x, h, y, land.haal * (.34 + .05 * Math.sin(tijd * 5 + b.f * 9)), 1, .66, .28, .85); } }
     beeld.zet('boot', boten); beeld.zetVonken(vk);
     if (regelTijd > 0 && (regelTijd -= dt) <= 0) regel('');

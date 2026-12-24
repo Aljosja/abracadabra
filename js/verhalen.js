@@ -27,6 +27,8 @@ export const DENKBEELDEN = [
 ];
 const s = (f, o = {}) => ({ f, van: 0, tot: 975, ...o });
 export const ALLEDAAGS = [
+  s(c => `De nachtvissers van ${c.d} klagen over een onverklaarbaar rechte vangst. "De vis zwemt vannacht in rijtjes."`, { van: 240, g: 2 }),
+  s(c => `Een visser uit ${c.d} merkt dat alle lantaarns op zee elke nacht op bijna dezelfde plek liggen. "Alsof we ergens aan toe zijn." Hij vangt drie schollen.`, { van: 420, g: 2 }),
   s(c => `${c.p} uit ${c.d} vindt het wiel uit. De buren hadden er al een, maar zeiden niets.`, { van: 20, tot: 200 }),
   s(c => `${c.d} verklaart ${c.e} de oorlog. Halverwege blijkt er maar één boot te zijn. Men besluit om beurten te vechten en daarna niet meer.`, { twee: 1, van: 60 }),
   s(c => `Een schaap wordt met ruime meerderheid tot burgemeester van ${c.d} gekozen. Het bestuur is rustig.`, { van: 80 }),

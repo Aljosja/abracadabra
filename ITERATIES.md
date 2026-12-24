@@ -10,3 +10,7 @@ Elke ronde bekeek een nieuwe, onafhankelijke beoordelaar (een sub-agent zonder v
 **Beoordelaar (8/10):** jonge dorpen spreken oertaal, dialectwetten worden als algemeen gepresenteerd, sommige wetten doen niets, verwantschappen zijn verzonnen.
 **Veranderd:** nieuwe namen worden gevormd uit al versleten woorden, dialecten staan bij hun eilanden, dode wetten vallen af. Dorpsnamen worden ontleed, met een foute volksetymologie van de bewoners erbij. Woorden die gelijk gaan klinken veroorzaken ongelukken. Nieuw: geleerden reconstrueren vanaf 700 de *Oervorm*, en dat is jouw woord. Wat jij fluistert bederft hun berekening.
 
+## Ronde 3: art director en cartograaf
+**Beoordelaar (8/10):** ramen zijn overdag groen, bergen werpen geen schaduw op zee, gekanteld kijk je steeds tegen de donkere kant, dichtbij is alles plooistof.
+**Veranderd:** de zon loopt mee met de kijker zodra je kantelt, schaduw valt nu ook over water en huizen, rotsbanden en puin van dichtbij, nieuwe golven. Nieuw: *nachtschrift*. De nachtvissers denken dat ze de vis volgen, maar van recht boven spellen hun lantaarns een woord.
+

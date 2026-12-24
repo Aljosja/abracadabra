@@ -35,6 +35,7 @@ void main(){
   float bui=uBui.w*smoothstep(uBui.z*1.15,uBui.z*.5,length(vP-uBui.xy)*(1.+.25*fbm(vP*.12)));
   if(h>0.){
     float r=h/uHaal; float land=vn(vP*.9)*.6+vn(vP*2.7)*.4;
+    float fijn=smoothstep(.45,.08,uDetail); if(fijn>0.){ float hl=length(g); vec2 q=vP*3.1; float k=vn(q); vec2 fg=vec2(vn(q+vec2(.35,0))-k,vn(q+vec2(0,.35))-k); q=vP*9.; k=vn(q); fg+=.6*vec2(vn(q+vec2(.35,0))-k,vn(q+vec2(0,.35))-k); float laagje=sin(h*7.+vn(vP*1.3)*4.); g+=fijn*(fg*(.55+hl*.9)+normalize(g+1e-4)*laagje*.28*smoothstep(.45,1.,hl)); }
     vec3 n=normalize(vec3(-g.x*1.25,1.,-g.y*1.25)); float dif=dot(n,L);
     vec3 laag=vec3(.66,.76,.55), mid=vec3(.89,.83,.60), hoog=vec3(.93,.84,.74), top=vec3(.99,.97,.95);
     vec3 b=mix(laag,mid,smoothstep(.04,.24,r+land*.05)); b=mix(b,hoog,smoothstep(.22,.5,r)); b=mix(b,top,smoothstep(.62,.86,r+land*.12));
@@ -44,6 +45,7 @@ void main(){
     b=mix(b,vec3(.95,.90,.74),smoothstep(.55,.15,h)*.9);
     b=mix(b,vec3(.50,.70,.40),cu.b*.6);                       // groen na regen
     b=mix(b,mix(vec3(.93,.80,.42),vec3(.79,.80,.46),step(.5,vn(vP*.55))),cu.g*.75);  // akkers
+    b*=1.+fijn*((vn(vP*14.)-.5)*.22+(vn(vP*5.)-.5)*.16);
     float s=mix(1.,schaduw(vP,h),.85); float zonk=smoothstep(-.05,.85,dif)*s*(1.-wolkS*1.6);
     vec3 warm=vec3(1.10,1.0,.80), koel=vec3(.50,.50,.74);
     c=b*mix(koel,warm,zonk)*(.62+.42*t.a);
@@ -63,12 +65,13 @@ void main(){
     float k=d/(uHaal*.115); float gl=k-uTijd*.10; float w=fwidth(k)+1e-4; float ring=1.-smoothstep(0.,1.4,abs(fract(gl)-.5)/w); float af=exp(-u*2.1);
     c=mix(c,vec3(.90,.97,.94),ring*af*.55*smoothstep(1.,.35,w));
     c=mix(c,vec3(.97,.99,.96),smoothstep(.9+.5*sin(uTijd*.9+vP.x*.2),.0,d)*.8);
-    vec2 q=vP*.55; vec2 gw=vec2(vn(q+uTijd*.35)-vn(q+vec2(.4,0)+uTijd*.35),vn(q*1.1-uTijd*.3)-vn(q*1.1+vec2(0,.4)-uTijd*.3));
+    vec2 gw=vec2(0); { float am=.34, f=.42; vec2 r=vec2(.8,.6); for(int i=0;i<6;i++){ float fz=dot(vP,r)*f+uTijd*(.7+f*.55)+vn(vP*.07+float(i)*3.7)*7.; gw+=r*cos(fz)*am; f*=1.52; am*=.80; r=vec2(r.x*-.29-r.y*.957,r.x*.957+r.y*-.29); } gw*=smoothstep(2.2,.25,uDetail)*.8+.08; }
+    float zs=u<2.2?mix(1.,schaduw(vP,0.),.42*smoothstep(2.2,.8,u)):1.;
     vec3 n=normalize(vec3(gw.x,2.4,gw.y)); vec3 K=normalize(uOog-vW); vec3 R=reflect(-K,n); R.y=abs(R.y);
     float fr=pow(1.-max(dot(n,K),0.),4.); vec3 dag=mix(c,lucht(R),fr*.8)+vec3(1.,.9,.7)*pow(max(dot(R,L),0.),110.)*.38;
-    dag*=1.-wolkS*.7; dag*=1.-bui*.35;
+    dag*=mix(vec3(.62,.66,.84),vec3(1),zs); dag*=1.-wolkS*.7; dag*=1.-bui*.35;
     vec3 na=c*vec3(.10,.14,.30); na=mix(na,lucht(R),fr*.8)+vec3(.5,.6,.9)*pow(max(dot(R,normalize(vec3(-.5,.45,.45))),0.),60.)*.22; c=mix(dag,na,uNacht);
-    c+=vec3(1.,.6,.25)*cu.a*cu.a*.22*uNacht;
+    c+=vec3(1.,.55,.22)*cu.a*cu.a*cu.a*.10*uNacht;
   }
   c=nevel(c,vW); kleur=vec4(c,1.);
 }`;
@@ -76,12 +79,13 @@ void main(){
 const DING_VS = `#version 300 es
 precision highp float; precision highp sampler2D;
 layout(location=0) in vec3 a; layout(location=1) in vec3 n; layout(location=2) in vec3 k; layout(location=3) in vec4 i; layout(location=4) in vec4 j; // i: x z schaal draai, j: rgb + soort
-uniform mat4 uVP; uniform vec2 uMaat; uniform sampler2D uH; uniform float uOud,uRijs,uTijd,uGroei; out vec3 vN,vK,vW; out float vL;
+uniform mat4 uVP; uniform vec2 uMaat; uniform sampler2D uH; uniform float uOud,uRijs,uTijd,uGroei; out vec3 vN,vK,vW; out float vL,vS; uniform vec3 uZon; uniform float uHaal;
 void main(){ float c=cos(i.w),s=sin(i.w); vec3 p=a*i.z*uGroei; p.xz=mat2(c,s,-s,c)*p.xz; vec4 t=textureLod(uH,i.xy/uMaat,0.); float h=mix(t.x,t.y,uOud)*uRijs; float y=max(h,0.);
+ vS=1.; { vec2 d=normalize(uZon.xz); float tn=uZon.y/length(uZon.xz), st=uHaal*.08; for(int q=0;q<9;q++){ vec4 u=textureLod(uH,(i.xy+d*st)/uMaat,0.); float hh=mix(u.x,u.y,uOud)*uRijs; vS=min(vS,1.-clamp((hh-y-.5-st*tn)/(st*.2+.3),0.,1.)); st*=1.45; } }
  if(j.w>1.5){ y=.05+sin(uTijd*1.6+i.x)*.05; } vW=vec3(i.x+p.x,y+p.y,i.y+p.z); vN=vec3(mat2(c,s,-s,c)*n.xz,n.y).xzy; vK=k.x<0.?j.rgb*(-k.x):k; vL=k.x<0.?0.:k.y>2.?1.:0.; gl_Position=uVP*vec4(vW,1.); }`;
 const DING_FS = `#version 300 es
-precision highp float; in vec3 vN,vK,vW; in float vL; out vec4 kleur; ${LICHT}
-void main(){ vec3 n=normalize(vN); float d=smoothstep(-.3,.9,dot(n,normalize(uZon))); vec3 b=min(vK,1.); vec3 c=b*mix(vec3(.52,.5,.72),vec3(1.1,1.02,.86),d); vec3 na=b*vec3(.16,.18,.36)*(.6+.6*n.y); na+=b*vec3(.55,.30,.12)*(.5+.5*max(n.y,0.)); na=mix(na,vec3(1.,.78,.40),vL); c=mix(c,na,uNacht); kleur=vec4(nevel(c,vW),1.); }`;
+precision highp float; in vec3 vN,vK,vW; in float vL,vS; out vec4 kleur; ${LICHT}
+void main(){ vec3 n=normalize(vN); float d=smoothstep(-.3,.9,dot(n,normalize(uZon))); vec3 b=mix(min(vK,1.),vec3(.22,.20,.32),vL); vec3 c=b*mix(vec3(.52,.5,.72),vec3(1.1,1.02,.86),d*vS); vec3 na=b*vec3(.16,.18,.36)*(.6+.6*n.y); na+=b*vec3(.55,.30,.12)*(.5+.5*max(n.y,0.)); na=mix(na,vec3(1.,.78,.40),vL); c=mix(c,na,uNacht); kleur=vec4(nevel(c,vW),1.); }`;
 
 const VONK_VS = `#version 300 es
 precision highp float; layout(location=0) in vec4 a; layout(location=1) in vec4 k; uniform mat4 uVP; uniform float uPx; out vec4 vK; void main(){ gl_Position=uVP*vec4(a.xyz,1.); gl_PointSize=clamp(a.w*uPx/gl_Position.w,1.5,90.); vK=k; }`;
@@ -180,7 +184,8 @@ export class Beeld {
   }
   teken(tijd) {
     const gl = this.gl, c = this.canvas; if (!this.tex) return; this.camera(); gl.viewport(0, 0, c.width, c.height);
-    const h = this.zonhoek, zon = V3.norm([-Math.cos(h) * .9, .62 + .22 * Math.sin(h * .7), -Math.sin(h + .75) * .85]);
+    const h = this.zonhoek, kt = 1 - this.kantel, az = Math.atan2(-Math.sin(h + .75) * .85, -Math.cos(h) * .9), wil = Math.PI / 2 - this.cam.draai + 1.0; let da = wil - az; while (da > Math.PI) da -= 2 * Math.PI; while (da < -Math.PI) da += 2 * Math.PI;
+    const hz = az + da * kt * .92, zon = V3.norm([Math.cos(hz), .72 - .1 * kt, Math.sin(hz)]);
     const na = this.nacht, l = [.55 * (1 - na) + .035 * na, .71 * (1 - na) + .045 * na, .83 * (1 - na) + .14 * na], ho = [.98 * (1 - na) + .16 * na, .9 * (1 - na) + .17 * na, .8 * (1 - na) + .36 * na], m = .75; gl.clearColor(...l.map((v, i) => v * (1 - m) + ho[i] * m), 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     const alg = p => { gl.useProgram(p.p); const u = p.u, f = (n, v) => u[n] && gl.uniform1f(u[n], v); if (u.uVP) gl.uniformMatrix4fv(u.uVP, false, this.VP); if (u.uMaat) gl.uniform2f(u.uMaat, this.W, this.H); if (u.uZon) gl.uniform3fv(u.uZon, zon); if (u.uOog) gl.uniform3fv(u.uOog, this.oog); if (u.uBui) gl.uniform4fv(u.uBui, this.bui);
       f('uNacht', na); f('uTijd', tijd); f('uKantel', this.kantel); f('uMist', this.afst * 1.7 + this.W * 1.3 * this.kantel + this.haal * 9); f('uOud', this.oud); f('uRijs', this.rijs); f('uHaal', this.haal); f('uDetail', this.afst * Math.tan(this.fov / 2) * 2 / c.height); f('uSchets', this.schets ? 1 : 0); f('uGroei', this.groei); f('uPx', c.height / (2 * Math.tan(this.fov / 2)));

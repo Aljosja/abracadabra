@@ -54,9 +54,9 @@ export class Bebouwing {
 }
 
 // Het antwoord, in lantaarns op het water.
-export function vloot(land, volk, tekst, zet) {
-  const m = zet(tekst, 512, .02), { W, H } = land, br = Math.min(W * .94, W * 1.2), s = br / m.W, hoog = m.H * s, y0 = H - land.haal * .3, x0 = (W - br) / 2, p = [], r = toeval('vloot' + tekst);
-  let opp = 0; for (let i = 0; i < m.masker.length; i++) if (m.masker[i] > .5) opp++; const stap = Math.max(3, Math.sqrt(opp / 420));
+export function vloot(land, volk, tekst, zet, maat = .94) {
+  const m = zet(tekst, 512, .02), { W, H } = land, br = W * maat, s = br / m.W, hoog = m.H * s, y0 = H - land.haal * .3, x0 = (W - br) / 2, p = [], r = toeval('vloot' + tekst);
+  let opp = 0; for (let i = 0; i < m.masker.length; i++) if (m.masker[i] > .5) opp++; const stap = Math.max(3, Math.sqrt(opp / (maat > .6 ? 420 : 130)));
   for (let y = stap / 2; y < m.H; y += stap) for (let x = stap / 2 + ((y / stap | 0) % 2) * stap / 2; x < m.W; x += stap) if (m.masker[(y | 0) * m.W + (x | 0)] > .5) p.push([x0 + (x + r() * 1.5) * s, y0 + (y + r() * 1.5) * s]);
   const D = volk.dorpen; return { hoog, y0, x0, br, boten: r.schud(p).map((q, i) => { const d = r.kies(D); return { x: d.x, y: d.y, X: q[0], Y: q[1], t: r() * 5 + i / p.length * 2.5, d: 4 + r() * 3, k: (r() - .5) * land.haal * 3, f: r() * 6 }; }) };
 }
