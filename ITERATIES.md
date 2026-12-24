@@ -77,4 +77,7 @@ Elke ronde bekeek een nieuwe, onafhankelijke beoordelaar (een sub-agent zonder v
 ## Ronde 22: literair redacteur
 **Beoordelaar (8/10):** "moeder" en "stilte" zijn bijna hetzelfde boek met andere namen, elke zin eindigt op dezelfde droge pointe, en niets doet pijn. Gewaagd: *de grap was rouw*.
 **Veranderd:** elk woord heeft een aard (stil, warm, ruw, licht), naar betekenis of anders naar klank; verhalen die niet passen vallen weg en veertig nieuwe, vaak ernstige, komen erbij (`js/aard.js`). Een weduwnaar of weduwe loopt in 108 achteruit weg van een graf, om het zo lang mogelijk te zien. In 163 spelen kinderen het na, in 419 sterft de laatste die weet waarom, in 702 is het een sport met reglement. In 944 loopt iemand achteruit weg van jou. Een reeks pointes geschrapt.
+## Ronde 23: componist
+**Beoordelaar (klank 5/10):** geen boog, jaar 10 klinkt als jaar 900; "oorlog" is 15 dB luider dan "zee"; de dreun is op een telefoon weg; na het zinken zingt de verkeerde letter; iOS-muteknop. Gewaagd: *duizend jaar is één uitspraak*.
+**Veranderd:** het woord wordt niet meer herhaald maar één keer gezegd, in duizend jaar. Elke klank is een tijdperk: de s een ruisende eeuw, de t een windstille met aan het eind één klap. Van binnenuit heet dat het weer. Laat je de jaren gaan, dan hoor je het woord in een minuut voorbijkomen. In 922 rekent iemand uit in welke letter ze wonen, en dat zij in het jaar duizend aan de beurt zijn. Klinkers zijn genormaliseerd, iOS hersteld.
 

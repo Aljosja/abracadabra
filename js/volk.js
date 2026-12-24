@@ -5,6 +5,7 @@ import { kiesAntwoord } from './antwoord.js';
 import { Vormen } from './vorm.js';
 import { Familie } from './familie.js';
 import { boek } from './aard.js';
+import { tijdperken } from './klank.js';
 import { gebaar, rite, onthoud } from './gebaren.js';
 import { blik, dag, sage, noodlot } from './komeet.js';
 import { ALLEDAAGS, THEORIEEN, DENKBEELDEN } from './verhalen.js';
@@ -107,6 +108,17 @@ export class Volk {
   get kennis() { return Math.max(0, Math.min(1, (this.jaar - 180) / 720)); } // hoe goed zij hun eigen land kennen
   get gelezen() { return this.kroniek.some(k => k.soort === 'lezing'); }
 
+  // Het land is een woord dat duizend jaar lang wordt uitgesproken. Van binnenuit heet dat een tijdperk.
+  tijdperk(j) {
+    const T = this.perken = this.perken || tijdperken(this.woord), i = T.findIndex(e => e.van === j), n = this.leef[0] && this.naam(this.leef[0]), weg = e => this.zonk && this.zonk.k === e.i0; if (!n) return;
+    if (i > 0 && j < 1000) { const e = T[i], voor = T[i - 1], k = T.slice(0, i).filter(x => x.soort === e.soort).length, plof = voor.soort === 'p' && !weg(voor) ? 'Eén klap, overal tegelijk. ' : ''; const t = weg(e) ? 'Er had nu iets moeten beginnen. Dat voelt iedereen. Er begint niets.' : {
+      open: ['Er staat een andere wind, en hij houdt aan. Alles gaat er een beetje van open: ramen, schuren, monden.', 'De lucht zingt weer, op een toon die de grootouders niet kennen.', 'Opnieuw zo\'n lange, open eeuw. Men laat de deuren maar staan.', 'De wind draait en krijgt weer klank.'],
+      s: ['Sinds dit voorjaar ruist het. Dag en nacht, overal. Men went eraan harder te praten.', 'Het ruisen is terug. Ouders sussen hun kinderen en weten niet meer wie begon.'],
+      p: ['Het is opeens stil. Geen wind, geen galm. Er worden kinderen geboren die niet beter weten.', 'Weer een windstille tijd. De oude mensen houden hun adem in en kunnen niet zeggen waarom.'],
+      n: ['Er hangt een brom over de eilanden. Wie een hand op tafel legt, voelt hem ook.', 'Het bromt weer, zacht en met dichte mond.'],
+      r: ['Alles trilt een beetje. In elke kast rinkelt het servies, een mensenleven lang.', 'De kopjes rinkelen weer. Men zet er vilt onder.'] }[e.soort]; const z = typeof t === 'string' ? t : t[k % t.length]; this.meld('tijdperk', plof + z, 2, null, { kant: weg(e) ? `Dat was de plek van de ${e.l}.` : `Dat was de ${e.l}.`, perk: 1 }); }
+    if (j === 922) { const e = T.find(x => j < x.tot) || T[T.length - 1], l = T.indexOf(e), over = T.slice(l + 1).map(x => x.l); this.meld('uitspraak', `Een klankmeester uit ${n} legt oude weerberichten naast de kaart. "Het woord wordt nog gezegd," fluistert die. "Al ruim negenhonderd jaar. Wij wonen in de ${e.l}.${over.length ? ` Daarna nog de ${over.join(', de ')}.` : ' Dat is de laatste.'} In het jaar duizend is het uit." Iemand vraagt wat er daarna komt. "Dan zijn wij aan de beurt."`, 3); }
+  }
   stap() {
     const j = ++this.jaar, r = toeval(`${this.woord}|${j}`);
     if (j > EINDE) { this.jaar = EINDE; return false; }
@@ -123,7 +135,7 @@ export class Volk {
     if (j === 21 && !this.regens) { const d = this.leef[0]; this.meld('dorst', `De put van ${this.naam(d)} staat droog. ${this.taal.persoon(r)} kijkt omhoog en zegt, tegen niemand in het bijzonder: "Als het nu eens regende."`, 3, d, { kant: 'Er stond dus wél iemand.' }); }
     if (j === 47) this.meld('fles', `Voor de kust drijft iets van glas. Het is leeg. Nog wel.`, 2, this.leef[0], { kant: 'Wij dachten dat hij leeg was.' });
     if (this.erf && (j === 145 || j === 505 || j === 952)) this.meld('erfstuk', { 145: `De oudsten van ${this.naam(this.leef[0])} halen het erfstuk uit de doeken: ${[...this.erf].join(', ')}. Iedereen mag even kijken. Niemand weet hoe je het uitspreekt.`, 505: `Een geleerde likt aan het erfstuk uit het vorige land en noteert: "Vermoedelijk een klank."`, 952: `Het erfstuk wordt van de zolder gehaald. "Als we het ooit nodig hebben," zegt de oudste, "dan nu."` }[j], 2);
-    if (this.fles) this.flesVerhaal(j); if (this.zonk) this.zonkVerhaal(j); this.vormen.stap(j, toeval(`vorm|${this.woord}|${j}`)); this.familie.stap(j); rite(this, j); sage(this, j, toeval(`sage|${this.woord}|${j}`));
+    if (this.fles) this.flesVerhaal(j); if (this.zonk) this.zonkVerhaal(j); this.vormen.stap(j, toeval(`vorm|${this.woord}|${j}`)); this.familie.stap(j); this.tijdperk(j); rite(this, j); sage(this, j, toeval(`sage|${this.woord}|${j}`));
     if (this.dief && !this.dief.terug) { const f = this.dief, op = { 9: `${f.p} wordt vrijgesproken van diefstal wegens te korte armen. De rechter kijkt daarna een tijdje naar het plafond.`, 48: `De lege plek van "${f.stuk}" trekt meer bezoekers dan het stuk ooit deed. Er komt een lege plek bij.`, 160: `Er verschijnt een boek over de verdwijning. Conclusie: het is niet gestolen, het is geleend door iemand zonder adres.`, 340: `Kinderen leggen soms iets kleins op de lege plek. Een knoop, een schelp. "Voor als het terugkomt," zeggen ze, "dan is het niet alleen."` }[j - f.jaar]; if (op) this.meld('dief2', op, 2); }
     if (j === 957) this.antwoord = kiesAntwoord(this.rest, this.vorige ? this.vorige.al || [this.vorige.antwoord] : [], this.stemming(), this.erf); if (j === 957 && this.vormen.los) this.antwoord = { ...this.antwoord, tekst: this.taal.stip(this.antwoord.tekst) };
     const wet = this.taal.wetten[this.wetI];
