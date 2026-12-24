@@ -101,4 +101,7 @@ Elke ronde bekeek een nieuwe, onafhankelijke beoordelaar (een sub-agent zonder v
 ## Ronde 30: iemand die voor de vijfde keer opent
 **Beoordelaar (als lang gesprek 5/10):** de kist met erfletters krimpt in plaats van groeit, het startscherm vergeet het gesprek, elk volgend land heeft dezelfde Lezers. Gewaagd: *hetzelfde water*.
 **Veranderd:** zeg je een woord dat je al eens zei, dan komt er geen nieuw land. Je landt op hetzelfde, afgekalfde eiland, tussen de muren van de vorigen. Ze vinden jouw oude antwoord op een plank en houden het voor een plaatsnaam. In 908 begrijpen ze het: "Dan was het geen vergissing. Dan meende u het." De app meldt niets, je ontdekt het door jezelf te herhalen (`js/eerder.js`). Woorden in zee slijten door op jouw kalender. Zolang je niets zegt, ligt op het startscherm nog wat zij het laatst zeiden. De Lezers zijn om de beurt sekte, wetenschap en spijt.
+## Ronde 31: foutenjager, tweede keer
+**Beoordelaar (9/10):** zes nagespeelde fouten: een geparkeerd land kon het jaartal van een ander land krijgen, "Ze wachten hier op je" was niet altijd waar, oude toestand lekte naar het volgende land, in het donker sloeg je dorpen over, de kalender liep door achter het zwart, en verweerde eilanden konden onbewoonbaar worden. Gewaagd: *het woord is bezet*.
+**Veranderd:** alle zes hersteld. Zeg je een woord waar nog iemand op je wacht, ook uit een ouder gesprek, dan komt er geen nieuw land: je vaart het oude weer binnen. In de kroniek staat: "Het werd nog eens gezegd."
 

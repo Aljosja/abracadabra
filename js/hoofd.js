@@ -44,7 +44,7 @@ addEventListener('resize', maat); window.visualViewport && visualViewport.addEve
 // ---------- begin ----------
 const invoer = $('#woord'), HINTS = [[1, ''], [2, 'Nog een letter.'], [3, '']];
 function begin(woord = '') {
-  zetFase('begin'); volk = bouw = land = null; antw = null; $('#slot').hidden = true; $('#balk').hidden = true; $('#boven').hidden = true; sluit(); regel(''); invoer.value = woord; $('#vraag').textContent = beurt() ? 'Zeg iets terug.' : 'Zeg één woord.'; $('#opnieuw').hidden = !beurt();
+  vlucht = null; snel = false; zetFase('begin'); volk = bouw = land = null; antw = null; $('#slot').hidden = true; $('#balk').hidden = true; $('#boven').hidden = true; sluit(); regel(''); invoer.value = woord; $('#vraag').textContent = beurt() ? 'Zeg iets terug.' : 'Zeg één woord.'; $('#opnieuw').hidden = !beurt();
   noord = 0; beeld.zetVerre([]); beeld.cam = { x: 0, z: 0, zoom: 0, draai: 0, extra: 0 }; beeld.oud = 0; beeld.zetVonken([]); for (const k in beeld.dingen) beeld.dingen[k].aantal = 0; typ(); if (matchMedia('(hover:hover)').matches) invoer.focus();
 }
 let rijs = 1;
@@ -60,7 +60,11 @@ const letterlijn = (b, w) => { const v = [...kaal(w)].find(l => !b.has(l)), l = 
 $('#opnieuw').onclick = () => { (staat.oud = staat.oud || []).push(staat.gesprek); staat.oud = staat.oud.slice(-12); staat.gesprek = []; staat.nu = null; bewaar(); begin(); };
 const schoon = (w, los) => { w = w.toLowerCase().replace(/[^\p{L}]/gu, '').slice(0, 14); return los ? w : w; };
 invoer.addEventListener('input', typ);
-$('#begin').addEventListener('submit', e => { e.preventDefault(); const w = schoon(invoer.value); if (kaal(w).length < 2) return; if (NOOD.test(kaal(w))) { $('#nood').hidden = false; beeld.land(schets('')); $('#spreek').hidden = true; return; } invoer.blur(); schep(w); });
+$('#begin').addEventListener('submit', e => { e.preventDefault(); const w = schoon(invoer.value); if (kaal(w).length < 2) return; if (NOOD.test(kaal(w))) { $('#nood').hidden = false; beeld.land(schets('')); $('#spreek').hidden = true; return; } invoer.blur(); const b = bezet(w); if (b) schep(b.woord, b.nu); else schep(w); });
+// Zeg je een woord waar nog iemand op je wacht, dan is het bezet. Je vaart er gewoon weer binnen.
+function bezet(w) {
+  for (const G of [staat.gesprek, ...(staat.oud || [])]) { const i = G.findIndex(g => !g.antwoord && g.nu && g.nu.jaar >= 0 && kaal(g.woord) === kaal(w)); if (i < 0) continue; const [g] = G.splice(i, 1); g.nu.ingrepen.push({ type: 'herhaal', jaar: g.nu.jaar + 1 }); staat.nu = g.nu; bewaar(); return g; } return null;
+}
 
 function zetFase(f) { fase = f; body.dataset.fase = f; $('#begin').inert = f !== 'begin'; maat(); }
 
@@ -75,11 +79,11 @@ function leg(l) {
   noord = G.length ? z : 0; beeld.zetVerre(V);
 }
 async function schep(woord, oud = null) {
-  zetFase('schepping'); antw = null; schrift = null; zinkT = null; $('#slot').hidden = true; if (staat.geluid) klank.start(); klank.zing(woord); geluidknop();
+  volk = null; vlucht = null; lesJaar = 0; lamp = null; snel = false; zetFase('schepping'); antw = null; schrift = null; zinkT = null; $('#slot').hidden = true; if (staat.geluid) klank.start(); klank.zing(woord); geluidknop();
   const vorige = oud ? oud.vorige || null : erf(woord), l = await maakLand(woord).catch(async () => { const m = await import('./land.js'), z = zetWoord(woord); return { ...z, ...m.vorm(z, woord) }; }); const eerder = oud ? oud.eerder || null : zoek([...staat.gesprek, ...(staat.oud || [])], woord); verweer(l, eerder, woord); land = l; beeld.land(l); beeld.rijs = oud ? 1 : .15; rijs = beeld.rijs;
   beeld.cam = { x: l.W / 2, z: l.H / 2, zoom: 0, draai: 0, extra: 0 };
   staat.nu = oud || { woord, jaar: -1, ingrepen: [], sinds: Date.now(), vorige, eerder }; volk = new Volk(woord, l, staat.nu.ingrepen, vorige, eerder); bouw = new Bebouwing(volk); mensen = new Mensen(volk, bouw); toneel = null; klank.stilte = false; body.classList.remove('toneel'); teller = 0;
-  let weg = 0; if (oud) { volk.tot(oud.jaar); const u = (Date.now() - (oud.laatst || Date.now())) / 36e5; if (oud.jaar < 880 && u > .08) { weg = Math.min(880 - oud.jaar, Math.round(u * 12)); const n = volk.kroniek.length; volk.tot(oud.jaar + weg); oud.ingrepen.push({ type: 'blik', jaar: volk.jaar + 1, u: +u.toFixed(1), uur: new Date().getHours() }); volk.stap(); if (weg > 3) weg = { jaren: weg, nieuw: volk.kroniek.slice(n) }; } }
+  laatLos(); let weg = 0; if (oud) { volk.tot(oud.jaar); const u = (Date.now() - (oud.laatst || Date.now())) / 36e5; if (oud.jaar < 880 && u > .08) { weg = Math.min(880 - oud.jaar, Math.round(u * 12)); const n = volk.kroniek.length; volk.tot(oud.jaar + weg); oud.ingrepen.push({ type: 'blik', jaar: volk.jaar + 1, u: +u.toFixed(1), uur: new Date().getHours() }); volk.stap(); if (weg > 3) weg = { jaren: weg, nieuw: volk.kroniek.slice(n) }; } }
   else { volk.tot(0); }
   leg(l); if (volk.zonk || volk.vormen.anders) beeld.land(l);
   teller = volk.kroniek.length; bouw.werkBij(beeld); laatsteBouw = volk.jaar; bewaarNu(); $('#balk').hidden = $('#boven').hidden = false; jaartal(); zonneschijn(); zetFase('leven');
@@ -135,7 +139,7 @@ function les() {
   if (w === 'tik' || w === 'fluister') { lamp = d; vlieg({ x: d.x, z: d.y, zoom: klem(c.zoom, .6, .8) }, 3); } return true;
 }
 function kalender() { // één keer per dag, als er iets te vieren valt
-  if (tijd < dagNog || volk.jaar < 26 || volk.jaar > 940 || snel || open || vlucht) return; dagNog = tijd + 14; if (flesNog) { flesNog = false; vraagFles(); return; } if (les()) return;
+  if (tijd < dagNog || volk.jaar < 26 || volk.jaar > 940 || snel || open || vlucht || donker.aan) return; dagNog = tijd + 14; if (flesNog) { flesNog = false; vraagFles(); return; } if (les()) return;
   const d = param.get('dag') ?? (TEST ? '' : welkeDag()); if (d && !staat.nu.ingrepen.some(i => i.type === 'dag' && i.d === d)) ingreep({ type: 'dag', d });
 }
 function bewaarNu() { if (!brief && staat.nu && volk) { staat.nu.jaar = volk.jaar; staat.nu.laatst = Date.now(); bewaar(); } }
