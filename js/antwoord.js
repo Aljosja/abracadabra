@@ -29,15 +29,22 @@ const STEMMING = {
   vloed: 'niet doen|wees niet bang|waarom wij|waarom dit woord|genade|dood|diep|diepte|eb|bodem|onder|rouw|traan|au|stil maar|tranen|nooit|leeg|leegte|weer|zee',
   stil: 'ben je er nog|wie is daar|waar ben je|alleen|ben je alleen|stil|stilte|we wachten|dat duurde lang|iemand|niemand|we missen je|hallo|ergens|kijk',
   fluister: 'zeg nog iets|meer letters graag|nog een|nog eens|leer ons meer|we horen je|taal|stem|luister|echo|lees verder|zing mee|lied',
+  beef: 'niet bang zijn|wees niet bang|we waren al bang|rustig aan|stil maar|was dat alles|is dat alles|nog een|au|oei|wat nu|bodem|onder|samen|we zijn er nog|er is nog tijd|ons|toch',
+  schapen: 'lam|schaap|wol|kudde|mee|kom mee|ach|gras|melk|hoed|samen|we komen|kom maar|weide|terug|alle',
+  adem: 'adem|nog even|blijf nog even|voor even|zucht|lied|zing|zing mee|stem|lucht|wind|dat duurde lang|er is nog tijd|lang|luid|uur|eeuw|altijd|tijd|duur|en toen',
+  steel: 'geef het terug|terug|dief|waar is de rest|weg|mis|leeg|neem mee|neem ons mee|wat wil je|nee jij',
 };
+// Wat je aanhield, houden zij ook aan.
+export const rek = (t, l, s) => { const kl = 'aeiou'.includes(l) ? [...t].findIndex(c => kaal(c) === l) : -1, i = kl >= 0 ? kl : [...t].findIndex(c => 'aeiou'.includes(kaal(c))); return i < 0 ? t : t.slice(0, i) + t[i].repeat(1 + s) + t.slice(i + 1); };
+const plat = t => t.replace(/(.)\1+/g, '$1');
 export function antwoorden(woord, stemming = '', erf = '') {
   const k = kaal(woord), set = new Set(k + erf), gezien = new Set(), paar = PAAR[k] || [];
   return LIJST.filter(a => { const q = kaal(a.t); if (q === k || gezien.has(a.t) || [...q].some(l => !set.has(l))) return false; gezien.add(a.t); return true; })
-    .map(a => { const q = kaal(a.t), n = new Set(q).size; return { ...a, s: (a.rang === 0 ? 5 : a.rang === .6 ? 4.4 - Math.abs(q.length - 9) * .25 : a.rang === 1 ? 2.8 : 0) + (paar.includes(a.t) ? 9 : 0) + (erf && [...q].some(l => erf.includes(l) && !k.includes(l)) ? 1.8 : 0) + n * 1.1 + Math.min(8, q.length) * .35 - (k.includes(q) ? 3 : 0) + (hash(k + a.t) % 100) / 60 + (STEMMING[stemming] && ('|' + STEMMING[stemming] + '|').includes('|' + a.t + '|') ? 7 : 0) }; })
+    .map(a => { const q = kaal(a.t), n = new Set(q).size; return { ...a, s: (a.rang === 0 ? 5 : a.rang === .6 ? 4.4 - Math.abs(q.length - 9) * .25 : a.rang === 1 ? 2.8 : 0) + (paar.includes(a.t) ? 9 : 0) + (erf && [...q].some(l => erf.includes(l) && !k.includes(l)) ? 1.8 : 0) + n * 1.1 + Math.min(8, q.length) * .35 - (k.includes(q) ? 3 : 0) + (hash(k + a.t) % 100) / 60 + stemming.split('+').reduce((s, m, i) => s + (STEMMING[m] && ('|' + STEMMING[m] + '|').includes('|' + a.t + '|') ? i ? 4 : 7 : 0), 0) }; })
     .sort((a, b) => b.s - a.s);
 }
 export function kiesAntwoord(woord, eerder = [], stemming = '', erf = '') {
-  const l = antwoorden(woord, stemming, erf).filter(a => !eerder.includes(a.t));
+  const l = antwoorden(woord, stemming, erf).filter(a => !eerder.some(e => plat(e || '') === plat(a.t)));
   if (l.length && kaal(l[0].t).length > 1) return { tekst: l[0].t, echo: false, kandidaten: l.slice(1, 5).map(a => a.t) };
   const k = kaal(woord), kl = [...k].reverse().find(c => 'aeiouy'.includes(c)) || k[k.length - 1];
   const i = k.lastIndexOf(kl); return { tekst: k.slice(0, i) + kl.repeat(4) + k.slice(i + 1), echo: true, kandidaten: [] };

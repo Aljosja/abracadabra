@@ -83,4 +83,7 @@ Elke ronde bekeek een nieuwe, onafhankelijke beoordelaar (een sub-agent zonder v
 ## Ronde 24: oude telefoons
 **Beoordelaar (8/10):** op een toestel dat op 30 beelden draait wordt het beeld stap voor stap wazig en nooit meer scherp; het slot tekent eindeloos op volle snelheid; de lucht wordt getekend achter land dat hem afdekt. Gewaagd: *de Knippering*.
 **Veranderd:** dat is allemaal hersteld, en namen blijven altijd scherp. En als je scherm uitgaat of je kijkt even in een andere app, is er bij hen een ogenblik niets. Bij terugkomst gaan er oogleden open. Twee klokken missen hetzelfde ogenblik. Pas na 903 weten ze het: u knipperde.
+## Ronde 25: gameontwerper, halverwege
+**Beoordelaar (uniciteit 8/10, meedoen 5/10):** wie netjes meedoet, verandert niets aan het einde. Tussen 130 en 903 lees je alleen. Gewaagd: *houd je klank aan*.
+**Veranderd:** houd je vinger op de open zee en de klank waarin ze leven duurt voort, zolang jij hem aanhoudt. De jaren staan stil, het land zwelt aan, en latere letters krijgen minder eeuwen. In 903 lezen ze "thuuuis" en hun antwoord houdt diezelfde klank even lang aan. Het kan één keer: meer adem zit er niet in een woord. Elke daad (regen, beving, schapen, stelen, fluisteren, adem) weegt nu mee in het antwoord, en een woord dat jij fluisterde klinkt aan het slot nog na.
 

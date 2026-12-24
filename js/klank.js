@@ -22,8 +22,9 @@ export function fonemen(tekst) { tekst = tekst.replace(/ı/g, 'i').replace(/ȷ/g
 }
 
 // Duizend jaar is één uitspraak. Elke klank is een tijdperk; zij weten niet beter dan dat het weer zo is.
-export function tijdperken(woord) {
+export function tijdperken(woord, adem) {
   const f = fonemen(woord).filter(p => !p.stil), m = f.map(p => p.v ? 1.5 + (p.lang > 1.2 ? .4 : 0) : p.m[0] === 'p' ? .8 : 1), som = m.reduce((a, b) => a + b, 0); let t = 0;
+  if (adem) { const T = tijdperken(woord), a = T.findIndex(e => adem.j < e.tot); if (a >= 0) { const rest = m.map((x, i) => i < a ? 0 : i === a ? x * (1 + adem.s * .8) : x), s2 = rest.reduce((p, q) => p + q, 0); let q = T[a].van; const lengte = 1000 - q; for (let i = a; i < T.length; i++) { T[i].van = Math.round(q); q += rest[i] / s2 * lengte; T[i].tot = Math.round(q); } T[a].tot = Math.max(T[a].tot, Math.min(996, adem.j + 6)); if (T[a + 1]) T[a + 1].van = T[a].tot; } return T; }
   return f.map((p, i) => { const van = Math.round(t); t += m[i] / som * 1000; return { p, i0: p.i0 ?? (f[i - 1] || {}).i0 ?? 0, l: p.l, soort: p.v ? 'open' : p.m[0], van, tot: Math.round(t) }; });
 }
 // Hoe hard klinkt een klinker bij deze toonhoogte? Zo is "oorlog" niet zes keer zo luid als "zee".
@@ -71,9 +72,9 @@ export class Klank {
   stop() { this.aan = false; if (this.ac) { this.m.gain.setTargetAtTime(0, this.ac.currentTime, .3); setTimeout(() => { if (!this.aan) this.ac.suspend(); }, 1500); } }
   grond(w) { return 98 * Math.pow(2, [0, 2, 3, 5, 7, 8, 10][hash(kaal(w) || 'a') % 7] / 12); }
   zing(woord) { // het land zegt zijn woord één keer, in duizend jaar; het water rimpelt ook zonder geluid mee
-    this.woord = woord; clearTimeout(this.t); this.weg = -1; const T = tijdperken(woord), toon = this.grond(woord), wijs = [0, 0, 2, 3, 5, 3, 2, 0]; let nu = -1, adem = 0, uit = false;
+    this.woord = woord; clearTimeout(this.t); this.weg = -1; this.T = tijdperken(woord); const toon = this.grond(woord), wijs = [0, 0, 2, 3, 5, 3, 2, 0]; let nu = -1, adem = 0, uit = false;
     const volg = () => {
-      this.t = setTimeout(volg, 90); const j = this.stand.jaar, k = this.koor, ac = this.ac; if (this.stilte || document.hidden || j < 0) { nu = -1; return; }
+      this.t = setTimeout(volg, 90); const T = this.T, j = this.stand.jaar, k = this.koor, ac = this.ac; if (this.stilte || document.hidden || j < 0) { nu = -1; return; }
       const i = j >= 1000 ? -1 : T.findIndex(e => j < e.tot), e = T[i]; if (i < 0) { if (this.loopt && !uit) { uit = true; k.v.gain.setTargetAtTime(0, ac.currentTime, .4); k.s.gain.setTargetAtTime(0, ac.currentTime, .4); } return; } uit = false;
       const nieuw = i !== nu, snel = this.stand.snel, stom = e.i0 === this.weg; if (nieuw && nu >= 0 && T[nu].soort === 'p' && this.loopt && T[nu].i0 !== this.weg) this.plof(T[nu].p, ac.currentTime + .02); if (nieuw) { nu = i; adem = 0; }
       if ((adem -= .09) > 0) return; adem = snel ? .6 : 13; if (this.opLetter && !stom) this.opLetter(e.i0, snel ? 1.2 : 6); if (!this.loopt) return;
@@ -84,6 +85,7 @@ export class Klank {
       if (!snel) { k.v.gain.setTargetAtTime(vol * .04, t + 8.5, 1.2); k.s.gain.setTargetAtTime(0, t + 8.5, 1.4); } // adem, en laat ook eens een poos met rust
     }; volg();
   }
+  adem(aan) { const k = this.koor; if (!this.loopt || !k) return; const t = this.ac.currentTime; k.uit.gain.cancelScheduledValues(t); k.uit.gain.setTargetAtTime(aan ? 13 : 5, t, aan ? .5 : .9); if (aan) for (const x of [k.v.gain, k.s.gain]) { const w = x.value; x.cancelScheduledValues(t); x.setValueAtTime(w, t); } const e = this.T && this.T.find(e => this.stand.jaar < e.tot); if (aan && e) { if (e.soort === 's') k.s.gain.setTargetAtTime(.07, t, .3); else if (e.soort !== 'p') k.v.gain.setTargetAtTime(.32, t, .3); } }
   plof(p, t) { const k = this.stem([1], [.4], .9), sn = this.stand.snel; k.uit.gain.value = sn ? .7 : 1.1; k.sf.frequency.value = p.m[1]; k.sf.Q.value = p.m[2]; k.s.gain.setTargetAtTime(p.m[3] * .5, t, .003); k.s.gain.setTargetAtTime(0, t + .016, sn ? .02 : .06); k.eind(t + 1); if (!sn) this.dreun(.5); }
   tast(hoog) { // de kust onder je vinger: land bromt, zee zwijgt
     if (!this.ac || !this.aan) return; if (!this.tb) { const o = this.ac.createOscillator(), g = this.ac.createGain(); o.type = 'triangle'; g.gain.value = 0; o.connect(g); g.connect(this.m); g.connect(this.galm); o.start(); this.tb = { o, g }; } const t = this.ac.currentTime; if (hoog > 0) this.tb.o.frequency.setTargetAtTime(150 * Math.pow(2, Math.min(2, hoog)), t, .03); this.tb.g.gain.setTargetAtTime(hoog > 0 ? .12 : 0, t, .02);
@@ -94,9 +96,9 @@ export class Klank {
   zet(st) { Object.assign(this.stand, st); if (!this.ac) return; const t = this.ac.currentTime, z = this.stand.zoom, q = this.stilte ? 0 : 1; this.zee.g.gain.setTargetAtTime((.012 + z * .03) * q, t, .8); this.golf.gain.setTargetAtTime((.006 + z * .02) * q, t, .8); this.krekel.gain.setTargetAtTime(this.stand.nacht && z > .45 ? .006 * z * q : 0, t, 1); }
   bui(v) { if (this.ac) this.regen.g.gain.setTargetAtTime(v * .11, this.ac.currentTime, .15); }
   // De lezing: heel het land zegt één keer, verstaanbaar, het woord. Daarna is zelfs de zee stil.
-  lezing(woord) {
+  lezing(woord, lang) {
     if (!this.ac || !this.aan) return; this.stilte = true; this.zet({}); const t = this.ac.currentTime; this.koor.v.gain.cancelScheduledValues(t); this.koor.v.gain.setTargetAtTime(0, t, .5); this.koor.s.gain.setTargetAtTime(0, t, .2);
-    const f = fonemen(woord); for (let i = 0; i < 11; i++) { const k = this.stem([1, 1.007], [.3, .25], .7, (i / 10 - .5) * 1.6); k.uit.gain.value = 1.5; k.eind(this.spreek(k, f, t + 2.2 + (i ? .02 + Math.random() * .09 : 0), 2.1, [98, 110, 131, 147, 165, 196, 208, 220, 247, 262, 123][i], .8) + .6); }
+    const f = fonemen(woord).map(p => lang && p.i0 === lang.i0 ? { ...p, lang: (p.lang || 1) * (1 + lang.s) } : p); for (let i = 0; i < 11; i++) { const k = this.stem([1, 1.007], [.3, .25], .7, (i / 10 - .5) * 1.6); k.uit.gain.value = 1.5; k.eind(this.spreek(k, f, t + 2.2 + (i ? .02 + Math.random() * .09 : 0), 2.1, [98, 110, 131, 147, 165, 196, 208, 220, 247, 262, 123][i], .8) + .6); }
     setTimeout(() => { this.stilte = false; }, 13000);
   }
   antwoord(tekst) { // de vloot zingt terug
