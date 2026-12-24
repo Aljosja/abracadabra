@@ -58,4 +58,7 @@ Elke ronde bekeek een nieuwe, onafhankelijke beoordelaar (een sub-agent zonder v
 ## Ronde 16: romanschrijver
 **Beoordelaar (7/10):** namen komen niet terug, het zijn verwisselbare grappen; "ver" en "boven" konden hetzelfde woord zijn; een afloop kon zonder begin verschijnen. Gewaagd: *laat iemand antwoorden, niet "de eilanden"*.
 **Veranderd:** één familie loopt door de hele duizend jaar (`js/familie.js`): een steen met een gat, een stok die erin past, twee mensen die ernaast zitten. Negen regels zonder grap. De steen staat echt in het landschap en je kunt erop tikken; hun achternaam slijt mee met de klankwetten. De laatste van de familie kiest jouw antwoord. Verder leven mensen nu een mensenleven lang en duiken ze in die tijd vaker op.
+## Ronde 17: bugjager
+**Beoordelaar (9/10):** wie herlaadt in 903 krijgt de lezing nooit; de lezing was te verstoren; na het vertrek van de stip koos de verkeerde het antwoord; het eindscherm kon doodlopen; drie keer hetzelfde woord verloor een beurt. Gewaagd: *ze hebben gewacht met de laatste letter*.
+**Veranderd:** alle vijf opgelost. Sluit je de app tijdens de lezing, dan beginnen ze opnieuw zodra je terug bent. Antwoorden herhalen zich niet meer binnen een gesprek.
 

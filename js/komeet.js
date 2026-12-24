@@ -61,7 +61,7 @@ export function noodlot(v, i, r) {
 
 // Wie van een eerder land komt, heeft iets onthouden. Bijna goed.
 export function sage(v, j, r) {
-  const o = v.vorige; if (!o) return; const w = o._w || (o._w = v.taal.leen(o.woord)), a = o._a || (o._a = v.taal.leen(o.antwoord)), nu = x => v.taal.nu(x, 0, j, 0), d = v.leef[0] && v.naam(v.leef[0]), n = o.n || 1, p = () => v.taal.persoon(r);
+  const o = v.vorige; if (!o) return; const { w, a } = v._sage || (v._sage = { w: v.taal.leen(o.woord), a: v.taal.leen(o.antwoord) }), nu = x => v.taal.nu(x, 0, j, 0), d = v.leef[0] && v.naam(v.leef[0]), n = o.n || 1, p = () => v.taal.persoon(r);
   const op = {
     33: `De ouderen vertellen elke avond hoe het vroeger was: "Wij woonden op ${hoofd(nu(w))}, en iemand riep ons." De jongeren kijken naar buiten en zeggen dat het hier ook gewoon regent.`,
     139: `Bij het in slaap brengen zingt men in ${d}: "${nu(w)}, ${nu(w)}, ${nu(a)}." Niemand weet dat het een vraag was, en een antwoord.`,

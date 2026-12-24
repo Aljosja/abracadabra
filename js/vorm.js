@@ -60,7 +60,7 @@ export class Vormen {
     const P = this.punt; if (P && P.k !== zink) {
       if (j === 476) v.meld('stip', `De stip boven ${G(P.k)} roept de onafhankelijkheid uit. "Wij zitten nergens aan vast," zegt men daar, en dat is zo. Ze wachten nog op een teken van boven. Komt er geen, dan gaan ze.`, 3, null, { op: [P.x, P.y], wenk: 'Regen op de stip houdt hem erbij.', kant: 'Wij waren dus het puntje.' });
       if (j === 512) { if (this.nat(P, 470)) { this.trouw = true; v.meld('stip', `Het regende op de stip, en nergens anders. "Goed, goed," zegt men daar. De stip blijft bij ${G(P.k)}. Er komt een feestdag van één minuut.`, 3); } else {
-        this.dreef(P); this.los = j; t.stiploos = j; for (const o of [...v.gewesten, ...v.toppen, ...v.zeeen]) o.naam = t.stip(o.naam); v.geleerden = v.geleerden.map(n => t.stip(n));
+        this.dreef(P); this.los = j; t.stiploos = j; for (const o of [...v.gewesten, ...v.toppen, ...v.zeeen]) o.naam = t.stip(o.naam); v.geleerden.forEach((n, i) => { v.geleerden[i] = t.stip(n); });
         v.meld('stiplos', `De stip gaat. Hij drijft een eind de zee op en blijft daar beledigd liggen. ${G(P.k)} besluit terug te pesten: vanaf vandaag zet niemand op de eilanden nog een puntje op de i.`, 4, null, { kant: 'Zo klein als het was, het heeft ons driehonderd jaar spelling gekost.' }); } }
       if (this.los && j === 688) v.meld('stip', `De stip stuurt een brief. Er staat: "Alles goed hier. Niet dat jullie ernaar vroegen." Alle i's hebben een puntje. Men leest hem drie keer.`, 2);
     } else if (!this.punt) {

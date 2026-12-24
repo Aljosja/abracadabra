@@ -52,7 +52,7 @@ function zetFase(f) { fase = f; body.dataset.fase = f; $('#begin').inert = f !==
 
 const maakLand = w => new Promise((ok, fout) => { const z = zetWoord(w); const k = new Worker(new URL('./land.worker.js', import.meta.url), { type: 'module' }); k.onmessage = e => { ok({ ...z, ...e.data }); k.terminate(); }; k.onerror = fout; k.postMessage({ z: { ...z }, woord: w }); });
 
-const erf = woord => { const g = staat.gesprek[staat.gesprek.length - 1]; return g ? { woord: g.woord, antwoord: g.antwoord, erfNu: erfenis(g, woord), n: staat.gesprek.length } : null; };
+const erf = woord => { const g = staat.gesprek[staat.gesprek.length - 1]; return g ? { woord: g.woord, antwoord: g.antwoord, erfNu: erfenis(g, woord), n: staat.gesprek.length, al: staat.gesprek.map(g => g.antwoord) } : null; };
 // Het hele gesprek ligt in één zee: hoe noordelijker, hoe langer geleden.
 let noord = 0;
 function leg(l) {
@@ -64,7 +64,7 @@ async function schep(woord, oud = null) {
   zetFase('schepping'); antw = null; schrift = null; zinkT = null; $('#slot').hidden = true; if (staat.geluid) klank.start(); klank.zing(woord); geluidknop();
   const vorige = oud ? oud.vorige || null : erf(woord), l = await maakLand(woord).catch(async () => { const m = await import('./land.js'), z = zetWoord(woord); return { ...z, ...m.vorm(z, woord) }; }); land = l; beeld.land(l); beeld.rijs = oud ? 1 : .15; rijs = beeld.rijs;
   beeld.cam = { x: l.W / 2, z: l.H / 2, zoom: 0, draai: 0, extra: 0 };
-  staat.nu = oud || { woord, jaar: -1, ingrepen: [], sinds: Date.now(), vorige }; volk = new Volk(woord, l, staat.nu.ingrepen, vorige); bouw = new Bebouwing(volk); mensen = new Mensen(volk, bouw); toneel = null; teller = 0;
+  staat.nu = oud || { woord, jaar: -1, ingrepen: [], sinds: Date.now(), vorige }; volk = new Volk(woord, l, staat.nu.ingrepen, vorige); bouw = new Bebouwing(volk); mensen = new Mensen(volk, bouw); toneel = null; klank.stilte = false; body.classList.remove('toneel'); teller = 0;
   let weg = 0; if (oud) { volk.tot(oud.jaar); const u = (Date.now() - (oud.laatst || Date.now())) / 36e5; if (oud.jaar < 880 && u > .08) { weg = Math.min(880 - oud.jaar, Math.round(u * 12)); const n = volk.kroniek.length; volk.tot(oud.jaar + weg); oud.ingrepen.push({ type: 'blik', jaar: volk.jaar + 1, u: +u.toFixed(1), uur: new Date().getHours() }); volk.stap(); if (weg > 3) weg = { jaren: weg, nieuw: volk.kroniek.slice(n) }; } }
   else { volk.tot(0); }
   leg(l); if (volk.zonk || volk.vormen.anders) beeld.land(l);
@@ -72,18 +72,19 @@ async function schep(woord, oud = null) {
   if (volk.jaar >= EINDE) { eindig(true); return; }
   if (!oud) { const d = volk.dorpen[0]; toonRegel(volk.kroniek[0]); const a = d && !rustig && mensen.begin(tijd); if (d) vlieg({ x: a ? (a.wal[0] * 3 + d.x) / 4 : d.x, z: a ? (a.wal[1] * 3 + d.y) / 4 : d.y, zoom: a ? .93 : .62, draai: a ? Math.PI / 2 - a.hoek + 2.2 : .5 }, rustig ? .1 : 7, 1.8); laatsteBouw = -6; }
   else if (weg.jaren) terugkomst(weg); else if (weg) nieuws(teller--);
+  if (oud && volk.jaar < 958 && volk.gelezen && !oud.lezing) { sluit(); lezing({ ...volk.kroniek.find(k => k.soort === 'lezing'), voor: 1 }); toonRegel({ jaar: volk.jaar, tekst: 'Wij waren net begonnen met lezen. Toen ging het licht uit. We hebben met de laatste letter op u gewacht.', g: 3 }); }
   if (oud && volk.jaar > 47 && volk.jaar < 940 && !oud.geenfles) flesNog = true;
 }
 let mensen = null, toneel = null;
 // 903. Eerst staat alles stil. Dan kijken ze op. Dan pas lezen ze.
 function lezing(k) {
-  laatLos(); sluit(); regel(''); regelTijd = 0; const d = volk.leef.slice().sort((a, b) => b.inw - a.inw)[0]; toneel = { k, t: tijd, s: 0 }; klank.stilte = true; klank.zet({}); vlieg({ x: d.x, z: d.y, zoom: .9 }, 3.4);
+  if (bui) { bui = null; klank.bui(0); } clearTimeout(druk); vingers.clear(); knijp = null; kudde.klaar(); $('#kaartje').hidden = true; laatLos(); sluit(); regel(''); regelTijd = 0; const d = volk.leef.slice().sort((a, b) => b.inw - a.inw)[0]; toneel = { k, t: tijd, s: 0 }; body.classList.add('toneel'); klank.stilte = true; klank.zet({}); vlieg({ x: d.x, z: d.y, zoom: .9 }, 3.4);
 }
 function speel() {
   const t = tijd - toneel.t, s = toneel.s; if (s === 0 && t > 4) { toneel.s = 1; mensen.op = tijd; klank.los(volk.taal.V[0] ? volk.taal.V[0] + 'h' : 'mm', 2.2, 150, 1.2); }
   if (s === 1 && t > 7.6) { toneel.s = 2; vlieg({ x: land.W / 2, z: land.H / 2, zoom: 0, draai: 0 }, rustig ? .1 : 6.5); }
-  if (s === 2 && t > 16) { toneel.s = 3; toonRegel(toneel.k); regelTijd = 14; klank.lezing(volk.rest); }
-  if (s === 3 && t > 29) { mensen.op = 0; toneel = null; }
+  if (s === 2 && t > 16) { toneel.s = 3; staat.nu.lezing = 1; bewaarNu(); klank.stilte = false; toonRegel(toneel.k); regelTijd = 14; klank.lezing(volk.rest); }
+  if (s === 3 && t > 29) { mensen.op = 0; toneel = null; body.classList.remove('toneel'); }
 }
 let flesNog = false, dagNog = 0;
 function kalender() { // één keer per dag, als er iets te vieren valt
@@ -127,7 +128,7 @@ function loop(dt) {
   if (n) { jaartal(); if (volk.jaar - laatsteBouw >= (snel ? 24 : 8) || volk.dorpen.length !== bouw.nd) { bouw.nd = volk.dorpen.length; laatsteBouw = volk.jaar; bouw.werkBij(beeld); } nieuws(); if (volk.jaar % 20 === 0) bewaarNu(); }
 }
 const tk = $('#tijd'), laatLos = () => { snel = false; tk.classList.remove('snel'); tk.setAttribute('aria-pressed', 'false'); };
-let tijdDruk = 0; const hard = () => { snel = true; tk.classList.add('snel'); tk.setAttribute('aria-pressed', 'true'); };
+let tijdDruk = 0; const hard = () => { if (toneel) return; snel = true; tk.classList.add('snel'); tk.setAttribute('aria-pressed', 'true'); };
 tk.addEventListener('pointerdown', e => { if (!volk || volk.jaar >= EINDE) return; tk.setPointerCapture(e.pointerId); tijdDruk = snel ? -1 : performance.now(); hard(); });
 tk.addEventListener('pointerup', () => { if (tijdDruk > 0 && performance.now() - tijdDruk < 280) return; laatLos(); }); tk.addEventListener('pointercancel', laatLos); // korte tik blijft aan, vasthouden stopt bij loslaten
 tk.addEventListener('keydown', e => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat && volk && volk.jaar < EINDE) { e.preventDefault(); snel ? laatLos() : hard(); } }); tk.addEventListener('click', e => { if (e.detail === 0 && volk && volk.jaar < EINDE) snel ? laatLos() : hard(); }); tk.addEventListener('contextmenu', e => e.preventDefault());
@@ -136,8 +137,8 @@ tk.addEventListener('keydown', e => { if ((e.key === ' ' || e.key === 'Enter') &
 function eindig(direct) {
   if (antw) return; laatLos(); sluit(); regel(''); klank.zwijg(); setTimeout(() => antw && klank.antwoord(volk.antwoord.tekst), direct ? 800 : 9000); antw = { ...vloot(land, volk, volk.antwoord.tekst, zetWoord), t0: tijd - (direct ? 60 : 0) }; zonHand = null; $('#zon').hidden = true; $('#tijdhint').textContent = 'het gesprek is begonnen';
   const e = land.H, onder = antw.y0 + antw.hoog + land.haal * .4; vlieg({ x: land.W / 2, z: onder / 2, zoom: 0, draai: 0, extra: onder - e }, direct || rustig ? .1 : 7);
-  if (!staat.gesprek.some(g => g.woord === volk.woord && g.antwoord === volk.antwoord.tekst)) { staat.gesprek.push({ woord: volk.woord, antwoord: volk.antwoord.tekst, erf: volk.erf, op: Date.now(), dorpen: volk.dorpen.length }); bewaarNu(); }
-  setTimeout(() => { if (!antw) return; $('#slottekst').textContent = volk.antwoord.echo ? 'Meer letters hebben ze niet. Dus zingen ze het terug.' : `Ze hebben er duizend jaar over nagedacht, met alleen de letters van “${volk.rest}”. Het is het handschrift van ${volk.familie.moa || volk.geleerden[5]}.`; if (volk.fles) $('#slottekst').textContent += ` Of je het wilt doorgeven aan ${volk.fles.naam}.`; $('#ansicht').textContent = volk.fles ? `Stuur het naar ${volk.fles.naam}` : 'Bewaar als ansichtkaart'; $('#slot').hidden = false; }, direct ? 300 : TEST ? 9000 : Math.max(...antw.boten.map(b => b.t + b.d)) * 1000 + 4500);
+  if (!staat.gesprek.some(g => g.id ? g.id === staat.nu.sinds : g.woord === volk.woord && g.antwoord === volk.antwoord.tekst)) { staat.gesprek.push({ id: staat.nu.sinds, woord: volk.woord, antwoord: volk.antwoord.tekst, erf: volk.erf, op: Date.now(), dorpen: volk.dorpen.length }); bewaarNu(); }
+  setTimeout(() => { if (!antw) return; $('#slottekst').textContent = volk.antwoord.echo ? 'Meer letters hebben ze niet. Dus zingen ze het terug.' : `Ze hebben er duizend jaar over nagedacht, met alleen de letters van “${volk.rest}”. Het is het handschrift van ${volk.familie.moa || volk.geleerden[5]}.`; if (volk.fles) $('#slottekst').textContent += ` Of je het wilt doorgeven aan ${volk.fles.naam}.`; $('#ansicht').textContent = volk.fles ? `Stuur het naar ${volk.fles.naam}` : 'Bewaar als ansichtkaart'; $('#slot').hidden = false; antw.klaar = true; }, direct ? 300 : TEST ? 9000 : Math.max(...antw.boten.map(b => b.t + b.d)) * 1000 + 4500);
 }
 $('#terugzeggen').onclick = () => { staat.nu = null; bewaar(); $('#zon').hidden = false; $('#tijdhint').textContent = 'houd vast voor eeuwen'; klank.zwijg(); begin(); };
 $('#ansicht').onclick = ansicht;
@@ -158,7 +159,7 @@ $('#geluid').onclick = () => { klank.aan ? klank.stop() : klank.start(); staat.g
 // ---------- vingers ----------
 const vingers = new Map(); let knijp = null, druk = null, bui = null, bewogen = 0;
 canvas.addEventListener('pointerdown', e => {
-  if (fase !== 'leven') return; canvas.setPointerCapture(e.pointerId); vingers.set(e.pointerId, [e.clientX, e.clientY]); vlucht = null; bewogen = 0; if (e.button === 2) { vingers.get(e.pointerId).rechts = true; return; } if (staat.geluid && !klank.loopt) { klank.start(); geluidknop(); }
+  if (fase !== 'leven' || toneel) return; if (antw && $('#slot').hidden && antw.klaar) $('#slot').hidden = false; canvas.setPointerCapture(e.pointerId); vingers.set(e.pointerId, [e.clientX, e.clientY]); vlucht = null; bewogen = 0; if (e.button === 2) { vingers.get(e.pointerId).rechts = true; return; } if (staat.geluid && !klank.loopt) { klank.start(); geluidknop(); }
   if (vingers.size === 1 && beeld.cam.zoom > .42 && volk.jaar < 958) { const q = beeld.raak(e.clientX, e.clientY), s = q && kudde.dichtst(q[0], q[1], land.haal * .16); if (s) { kudde.begin(s); return; } }
   if (vingers.size === 1) { const p = [e.clientX, e.clientY]; druk = setTimeout(() => { if (vingers.size === 1 && bewogen < 8 && volk.jaar < 975) { const q = beeld.raak(...p); if (q) { bui = { p: q, t: tijd, sp: p }; klank.bui(1); navigator.vibrate && navigator.vibrate(12); } } }, 380); } else { clearTimeout(druk); stopBui(); knijp = null; }
 });
@@ -173,7 +174,7 @@ canvas.addEventListener('pointermove', e => {
 const klem = (v, a, b) => Math.max(a, Math.min(b, v)), schuif = (x, z) => { const c = beeld.cam; c.x = klem(c.x + x, -20, land.W + 20); c.z = klem(c.z + z, noord - 20, land.H + (c.extra || 0) + 20); }, zoomMin = () => noord < 0 ? -Math.log(Math.max(1.02, (land.H - noord) / land.H * 1.05)) / Math.log(beeld.W * 2.2 / land.haal) : 0, zoomNaar = z => { const c = beeld.cam, a = c.zoom; c.zoom = klem(z, zoomMin(), 1.35); if (c.zoom < 0 && c.zoom < a) c.z += ((land.H + noord) / 2 - c.z) * Math.min(1, (a - c.zoom) * 9); };
 function los(e) { if (!vingers.delete(e.pointerId)) return; clearTimeout(druk); knijp = null; if (kudde.spoor && bewogen >= 8) { const sp = kudde.klaar(); if (sp.length > 5) { kudde.tot = volk.jaar + 70; const l = leesSpoor(kudde.scherm); if (l) klank.blaat(volk.taal.V[0] || 'e'); ingreep({ type: 'schapen', l, x: Math.round(sp[0][0]), y: Math.round(sp[0][1]) }); } return; } kudde.klaar(); if (bui && tijd - bui.t < .5) { bui = null; klank.bui(0); tik(e.clientX, e.clientY); } else if (bui) stopBui(); else if (e.type === 'pointerup' && bewogen < 8 && !vingers.size) tik(e.clientX, e.clientY); }
 canvas.addEventListener('pointerup', los); canvas.addEventListener('pointercancel', los); canvas.addEventListener('contextmenu', e => e.preventDefault());
-canvas.addEventListener('wheel', e => { e.preventDefault(); if (fase !== 'leven') return; vlucht = null; const v = beeld.raak(e.clientX, e.clientY, true); zoomNaar(beeld.cam.zoom - e.deltaY * (e.ctrlKey ? .006 : .0009)); beeld.camera(); const n = beeld.raak(e.clientX, e.clientY, true); if (v && n && Math.hypot(v[0] - n[0], v[1] - n[1]) < beeld.afst * .4) schuif(v[0] - n[0], v[1] - n[1]); }, { passive: false });
+canvas.addEventListener('wheel', e => { e.preventDefault(); if (fase !== 'leven' || toneel) return; vlucht = null; const v = beeld.raak(e.clientX, e.clientY, true); zoomNaar(beeld.cam.zoom - e.deltaY * (e.ctrlKey ? .006 : .0009)); beeld.camera(); const n = beeld.raak(e.clientX, e.clientY, true); if (v && n && Math.hypot(v[0] - n[0], v[1] - n[1]) < beeld.afst * .4) schuif(v[0] - n[0], v[1] - n[1]); }, { passive: false });
 // Elke letter die je indrukt is daar een beving. Het hele woord achter elkaar is een stilte.
 let getypt = '', stilTot = 0;
 function toets(l) {
@@ -185,8 +186,8 @@ function toets(l) {
 let beving = 0; const schud = (x, y, r) => { beving = 1; beeld.beef = [x, y, r, 1]; klank.dreun(); navigator.vibrate && navigator.vibrate([20, 30, 40, 30, 20]); };
 // Schud je de telefoon, dan schudt het land.
 let schok = 0; addEventListener('devicemotion', e => { const a = e.accelerationIncludingGravity; if (!a || fase !== 'leven' || !volk || open) return; const m = Math.hypot(a.x, a.y, a.z); if (m > 24) schok += 1; else schok = Math.max(0, schok - .04); if (schok > 4 && !beving && volk.jaar > 3 && volk.jaar < 940 && !toneel) { schok = 0; schud(land.W / 2, land.H / 2, land.W * 2); if (staat.nu.ingrepen.filter(i => i.type === 'beef' && i.k < 0).length < 2) ingreep({ type: 'beef', k: -1 }); } });
-addEventListener('keydown', e => { if (e.key === 'Escape') sluit(); if (fase !== 'leven' || e.target.tagName === 'INPUT' || e.target === tk || e.ctrlKey || e.metaKey || e.altKey) return; if (open && open !== 'dorp' && !breed()) return; if (/^[a-z]$/i.test(e.key) && !e.repeat) { toets(e.key.toLowerCase()); return; } if (!/^Arrow|^[+=-]$/.test(e.key) || e.target.closest('#inhoud') && !breed()) return; vlucht = null; if (e.shiftKey && e.key.startsWith('Arrow')) { if (e.key === 'ArrowLeft') beeld.cam.draai -= .1; if (e.key === 'ArrowRight') beeld.cam.draai += .1; if (e.key === 'ArrowUp') zoomNaar(beeld.cam.zoom + .05); if (e.key === 'ArrowDown') zoomNaar(beeld.cam.zoom - .05); return; } const s = beeld.afst * .06, d = beeld.cam.draai, m = { ArrowLeft: [-s, 0], ArrowRight: [s, 0], ArrowUp: [0, -s], ArrowDown: [0, s] }[e.key]; if (m) schuif(m[0] * Math.cos(d) + m[1] * Math.sin(d), -m[0] * Math.sin(d) + m[1] * Math.cos(d)); if (e.key === '+' || e.key === '=') zoomNaar(beeld.cam.zoom + .06); if (e.key === '-') zoomNaar(beeld.cam.zoom - .06); });
-function ingreep(i) { i.jaar = volk.jaar + 1; staat.nu.ingrepen.push(i); volk.ingrepen = staat.nu.ingrepen; volk.stap(); bouw.werkBij(beeld); laatsteBouw = volk.jaar; jaartal(); regelTijd = 0; nieuws(); bewaarNu(); }
+addEventListener('keydown', e => { if (e.key === 'Escape') sluit(); if (fase !== 'leven' || toneel || e.target.tagName === 'INPUT' || e.target === tk || e.ctrlKey || e.metaKey || e.altKey) return; if (open && open !== 'dorp' && !breed()) return; if (/^[a-z]$/i.test(e.key) && !e.repeat) { toets(e.key.toLowerCase()); return; } if (!/^Arrow|^[+=-]$/.test(e.key) || e.target.closest('#inhoud') && !breed()) return; vlucht = null; if (e.shiftKey && e.key.startsWith('Arrow')) { if (e.key === 'ArrowLeft') beeld.cam.draai -= .1; if (e.key === 'ArrowRight') beeld.cam.draai += .1; if (e.key === 'ArrowUp') zoomNaar(beeld.cam.zoom + .05); if (e.key === 'ArrowDown') zoomNaar(beeld.cam.zoom - .05); return; } const s = beeld.afst * .06, d = beeld.cam.draai, m = { ArrowLeft: [-s, 0], ArrowRight: [s, 0], ArrowUp: [0, -s], ArrowDown: [0, s] }[e.key]; if (m) schuif(m[0] * Math.cos(d) + m[1] * Math.sin(d), -m[0] * Math.sin(d) + m[1] * Math.cos(d)); if (e.key === '+' || e.key === '=') zoomNaar(beeld.cam.zoom + .06); if (e.key === '-') zoomNaar(beeld.cam.zoom - .06); });
+function ingreep(i) { if (toneel) return; i.jaar = volk.jaar + 1; staat.nu.ingrepen.push(i); volk.ingrepen = staat.nu.ingrepen; volk.stap(); bouw.werkBij(beeld); laatsteBouw = volk.jaar; jaartal(); regelTijd = 0; nieuws(); bewaarNu(); }
 // Wie niet loslaat, verliest een letter.
 const breed = () => innerWidth >= 1100;
 let wijst = null; // het dorp waar een kroniekregel over gaat
@@ -212,7 +213,7 @@ function sluit() { const was = open; open = null; $('#blad').hidden = true; if (
 $('#dicht').onclick = sluit;
 document.querySelectorAll('.knoppen button').forEach(b => b.onclick = () => open === b.dataset.blad ? sluit() : toonBlad(b.dataset.blad));
 function vel(naam, ...k) { const i = $('#inhoud'), s = open === naam ? i.scrollTop : 0; open = naam; regel(''); i.replaceChildren(...k.filter(x => x != null)); if ($('#blad').hidden) { vanwaar = document.activeElement !== body ? document.activeElement : null; } const nieuw = $('#blad').hidden || s === 0 && i.dataset.naam !== naam; i.dataset.naam = naam; $('#blad').hidden = false; i.scrollTop = s; if (nieuw) i.focus({ preventScroll: true }); document.querySelectorAll('.knoppen button').forEach(b => b.dataset.blad === naam ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current')); }
-function toonBlad(n) { ({ kroniek: bladKroniek, kaart: bladKaart, taal: bladTaal, museum: bladMuseum, gesprek: bladGesprek })[n](); }
+function toonBlad(n) { if (toneel) return; ({ kroniek: bladKroniek, kaart: bladKaart, taal: bladTaal, museum: bladMuseum, gesprek: bladGesprek })[n](); }
 const lijst = k => el('ol', { class: 'kroniek' }, ...k.map(e => el('li', { class: 'g' + e.g, ...(volk.dorpen[e.dorp] && !volk.dorpen[e.dorp].weg ? { onpointerenter: () => { wijst = volk.dorpen[e.dorp]; }, onpointerleave: () => { wijst = null; }, onclick: () => { const d = volk.dorpen[e.dorp]; wijst = d; if (!breed()) sluit(); vlieg({ x: d.x, z: d.y, zoom: Math.max(.6, beeld.cam.zoom) }, 2.4); } } : {}) }, el('b', {}, String(e.jaar)), el('span', {}, e.tekst, e.kant && volk.gelezen ? el('em', { class: 'kant' }, e.kant) : null))));
 let kroniekN = 0, kroniekRood = false;
 function bladKroniek() { kroniekN = volk.kroniek.length; kroniekRood = volk.gelezen; vel('kroniek', el('h2', {}, 'Wat er tot nu toe gebeurde'), volk.gelezen ? el('p', { class: 'klein' }, 'Sinds ze kunnen lezen waar ze wonen, heeft iemand de hele kroniek opnieuw doorgenomen. Met een rood potlood.') : null, lijst(volk.kroniek.slice().reverse())); }
