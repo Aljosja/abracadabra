@@ -79,3 +79,5 @@ body:not([data-fase=begin]) #begin{opacity:0;pointer-events:none}body:not([data-
 .wacht{font:400 22px var(--serif);background:rgba(44,39,72,.06);padding:14px 16px}.wacht s{color:var(--rood)}.wacht small{display:block;font:400 14px var(--sans);color:var(--inkt2);margin-top:4px}
 .kroniek li{border-radius:4px}@media(hover:hover){.kroniek li[class]:hover{background:rgba(44,39,72,.06)}}
 .toneel #balk,.toneel #boven{opacity:.25;transition:opacity 1.5s}.toneel #balk *,.toneel #zon{pointer-events:none}
+.geef{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:340px;margin:0 auto}.geef button{width:54px;height:54px;padding:0;font:700 27px/1 var(--serif);background:var(--amber,#e9a64f);color:var(--inkt)}
+.wie{display:flex;gap:8px;justify-content:center}.wie input{width:180px;font:400 20px var(--serif);background:none;border:0;border-bottom:2px solid var(--licht);color:var(--licht);border-radius:0}body[data-fase=brief] #slot{bottom:calc(var(--v) + 34px)}

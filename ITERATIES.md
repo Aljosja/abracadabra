@@ -61,4 +61,7 @@ Elke ronde bekeek een nieuwe, onafhankelijke beoordelaar (een sub-agent zonder v
 ## Ronde 17: bugjager
 **Beoordelaar (9/10):** wie herlaadt in 903 krijgt de lezing nooit; de lezing was te verstoren; na het vertrek van de stip koos de verkeerde het antwoord; het eindscherm kon doodlopen; drie keer hetzelfde woord verloor een beurt. Gewaagd: *ze hebben gewacht met de laatste letter*.
 **Veranderd:** alle vijf opgelost. Sluit je de app tijdens de lezing, dan beginnen ze opnieuw zodra je terug bent. Antwoorden herhalen zich niet meer binnen een gesprek.
+## Ronde 18: de ontvanger van de kaart
+**Beoordelaar (kaart 4/10):** de uitsnede kapt het woord af, "82.852 inwoners" lijkt een spelscore, er is geen weg terug. Gewaagd: *ze kunnen je naam nog niet zeggen*.
+**Veranderd:** de kaart legt uit wat er gebeurt en draagt een link. Wie hem opent ziet hetzelfde land bij nacht. De lantaarns proberen de naam van de ontvanger te spellen, met een puntje voor elke letter die ze niet hebben. Je mag precies één letter geven; de volgende moet van een ander komen. Pas als de naam rond is, roepen ze je. Er is geen server: het hele spel zit in de link (`js/brief.js`), en wat van buiten komt wordt eerst nagemeten.
 
