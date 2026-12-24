@@ -64,4 +64,7 @@ Elke ronde bekeek een nieuwe, onafhankelijke beoordelaar (een sub-agent zonder v
 ## Ronde 18: de ontvanger van de kaart
 **Beoordelaar (kaart 4/10):** de uitsnede kapt het woord af, "82.852 inwoners" lijkt een spelscore, er is geen weg terug. Gewaagd: *ze kunnen je naam nog niet zeggen*.
 **Veranderd:** de kaart legt uit wat er gebeurt en draagt een link. Wie hem opent ziet hetzelfde land bij nacht. De lantaarns proberen de naam van de ontvanger te spellen, met een puntje voor elke letter die ze niet hebben. Je mag precies één letter geven; de volgende moet van een ander komen. Pas als de naam rond is, roepen ze je. Er is geen server: het hele spel zit in de link (`js/brief.js`), en wat van buiten komt wordt eerst nagemeten.
+## Ronde 19: gebruiker van 72
+**Beoordelaar (8/10):** "houd vast voor eeuwen" klopt niet als je tikt, inzoomen en fluisteren ontdek je nooit, "Hun kaart" is vaag. Gewaagd: *zij leren jou de gebaren als bijgeloof*.
+**Veranderd:** geen uitleg, wel folklore (`js/gebaren.js`). Alles wat jij nog nooit deed, bespreken zij als dwaling: iemand spreidt duim en wijsvinger, een kind zwaait met een lantaarn tot je op het dorp tikt. Wat je wel deed, wordt een gebruik: een steen met een kuiltje ter grootte van een vingertop. De tijdknop zegt nu wat hij doet, en de knoppen heten Verhaal, Kaart, Taal, Museum, Gesprek.
 

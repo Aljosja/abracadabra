@@ -1,0 +1,21 @@
+// Hun bijgeloof is jouw handleiding, en dat weten ze niet.
+export const LES = ['tik', 'fluister', 'zoom', 'schapen', 'nacht', 'regen'];
+export function gebaar(v, i, r) {
+  const d = v.dorpen[i.d] && !v.dorpen[i.d].weg ? v.dorpen[i.d] : v.leef[0], n = v.naam(d), p = v.taal.persoon(r);
+  const t = {
+    tik: `Aan de rand van ${n} zwaait een kind met een lantaarn. Al drie avonden. "Als iemand mij ziet," zegt het, "dan tikt die vast op ons dorp."`,
+    fluister: `"Zegt daarboven weleens iemand iets?" vraagt een kind in ${n}. De burgemeester zegt van niet, maar laat die nacht het raam open. Wie op ${n} tikt, ziet het openstaan.`,
+    zoom: i.muis ? `${p} uit ${n} draait aan een karrenwiel, kijkt omhoog en beweert dat de wereld daarvan dichterbij komt. Vooruit, en ook weer terug.` : `${p} uit ${n} zet duim en wijsvinger tegen elkaar en spreidt ze. "Zo komt alles dichterbij," zegt ${p.split(' ')[0]}. Het hele dorp probeert het. Bij hen werkt het niet.`,
+    schapen: `Een oude herder uit ${n} weet het zeker: raak één schaap aan, houd vast en loop langzaam weg. De rest komt vanzelf achter je vinger aan. "Ik zeg vinger," zegt hij, "want zo voelt het."`,
+    nacht: `Op een oude tekening van de hemel staat rechtsboven een klein maantje, met een rondje eromheen. ${p} drukt erop. Het is een tekening. "Bij een echte," zegt ${p.split(' ')[0]}, "was het nu nacht geworden."`,
+    regen: `De regendans van ${n} is eenvoudig: één vinger op de grond, stil blijven, tot tien tellen. Er gebeurt niets. "Verkeerde vinger," zegt men.`,
+  }[i.w]; if (t) v.meld('gebaar', t, 3, d, { kant: 'Dit was dus een gebruiksaanwijzing. Alleen niet voor ons.' });
+}
+// Wat je een keer deed, wordt een gebruik.
+export function rite(v, j) {
+  const eerst = v.eerst = v.eerst || {}; for (const w in eerst) if (j === eerst[w].j + 14) {
+    const d = v.dorpen[eerst[w].d]; if (!d || d.weg) continue; const n = v.naam(d);
+    const t = { regen: `Midden in ${n} ligt sinds kort een steen met een kuiltje, zo groot als een vingertop. Kinderen leren het zo: vinger erin, stil zijn, wachten. Soms regent het dan.`, fluister: `Op de daken van ${n} staan oren van klei. Men zet ze 's avonds richting de hemel en haalt ze 's morgens binnen, voor de vorst.`, schapen: `In ${n} lopen de schapen nu elk voorjaar een rondje dat niemand ze geleerd heeft. Het heet "de wandeling". Er loopt altijd iemand voorop met een gestrekte vinger.` }[w]; if (t) v.meld('rite', t, 2, d);
+  }
+}
+export function onthoud(v, i, d) { const e = v.eerst = v.eerst || {}; if (!e[i.type] && d) e[i.type] = { j: v.jaar, d: d.id }; }
