@@ -22,3 +22,7 @@ Elke ronde bekeek een nieuwe, onafhankelijke beoordelaar (een sub-agent zonder v
 **Beoordelaar (geluid 5/10, concept 9):** na herladen blijft het stil terwijl de knop "aan" zegt, het woord is onverstaanbaar, niets reageert op wat er gebeurt.
 **Veranderd:** een nieuwe kunstmatige keel met Nederlandse klanken (oe, ui, ij, eu, ch, stomme e, plofklanken). *Zoom is tijd*: van boven is het woord een eindeloze drone, lager gaat het sneller, op straat mompelen mensen plaatsnamen. Bij de lezing zegt het hele land één keer verstaanbaar jouw woord, en daarna is zelfs de zee stil. De vloot zingt het antwoord. Krekels in de nacht.
 
+## Ronde 6: game designer
+**Beoordelaar (8/10, als spel 5):** niets wat je doet verandert het einde, een vloed kost niets. Bug: buien boven leeg land telden mee.
+**Veranderd:** het antwoord wordt pas in 958 gekozen en luistert naar wat jij deed. Nieuw: *je kunt een letter verdrinken*. Wie blijft regenen terwijl ze smeken, ziet een eiland zinken. De letter verdwijnt uit alle namen, uit het schrift en uit het antwoord. Vluchtelingen spreken hem nog één generatie. In 903 lezen ze je woord met een gat.
+

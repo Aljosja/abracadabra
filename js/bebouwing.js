@@ -29,7 +29,7 @@ export class Bebouwing {
     g.globalCompositeOperation = 'source-over'; g.fillStyle = '#000'; g.fillRect(0, 0, W, H); g2.fillStyle = '#000'; g2.fillRect(0, 0, W, H); g.globalCompositeOperation = g2.globalCompositeOperation = 'lighter'; g.lineCap = g.lineJoin = 'round';
     const bol = (c, x, y, r, k, a) => { const q = c.createRadialGradient(x, y, 0, x, y, r); q.addColorStop(0, `rgba(${k},${a})`); q.addColorStop(.5, `rgba(${k},${a * .45})`); q.addColorStop(1, `rgba(${k},0)`); c.fillStyle = q; c.fillRect(x - r, y - r, r * 2, r * 2); };
     for (const n of v.nat) { const a = 1 - (v.jaar - n.jaar) / 160; if (a > 0) bol(g, n.x, n.y, haal * 1.3, '0,0,255', a * .9); }
-    for (const d of v.dorpen) {
+    for (const d of v.leef) {
       const n = Math.max(3, Math.min(64, Math.round(3 + d.inw / 34))), P = this.plekken(d), r = toeval('dorp' + d.id + v.woord), dk = DAK[(d.letter + r.int(2)) % DAK.length];
       P.slice(0, n).forEach((p, i) => { const f = .85 + (i * 37 % 10) / 33; huis.push(p[0], p[1], p[2], p[3], dk[0] * f, dk[1] * f, dk[2] * f, 0); });
       if (v.jaar > 170 && (d.id % 3 === 0 || d.inw > 900)) toren.push(d.x, d.y, haal * .06, d.id, dk[0], dk[1], dk[2], 0);
@@ -58,5 +58,5 @@ export function vloot(land, volk, tekst, zet, maat = .94) {
   const m = zet(tekst, 512, .02), { W, H } = land, br = W * maat, s = br / m.W, hoog = m.H * s, y0 = H - land.haal * .3, x0 = (W - br) / 2, p = [], r = toeval('vloot' + tekst);
   let opp = 0; for (let i = 0; i < m.masker.length; i++) if (m.masker[i] > .5) opp++; const stap = Math.max(3, Math.sqrt(opp / (maat > .6 ? 420 : 130)));
   for (let y = stap / 2; y < m.H; y += stap) for (let x = stap / 2 + ((y / stap | 0) % 2) * stap / 2; x < m.W; x += stap) if (m.masker[(y | 0) * m.W + (x | 0)] > .5) p.push([x0 + (x + r() * 1.5) * s, y0 + (y + r() * 1.5) * s]);
-  const D = volk.dorpen; return { hoog, y0, x0, br, boten: r.schud(p).map((q, i) => { const d = r.kies(D); return { x: d.x, y: d.y, X: q[0], Y: q[1], t: r() * 5 + i / p.length * 2.5, d: 4 + r() * 3, k: (r() - .5) * land.haal * 3, f: r() * 6 }; }) };
+  const D = volk.leef; return { hoog, y0, x0, br, boten: r.schud(p).map((q, i) => { const d = r.kies(D); return { x: d.x, y: d.y, X: q[0], Y: q[1], t: r() * 5 + i / p.length * 2.5, d: 4 + r() * 3, k: (r() - .5) * land.haal * 3, f: r() * 6 }; }) };
 }

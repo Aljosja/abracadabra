@@ -29,8 +29,26 @@ export class Volk {
   meld(soort, tekst, gewicht = 1, dorp = null, extra = {}) { this.kroniek.push({ jaar: this.jaar, soort, tekst, g: gewicht, dorp: dorp ? dorp.id : null, ...extra }); }
   naam(d, j = this.jaar) { return hoofd(this.taal.nu(d.bron, d.jaar, Math.max(j, d.jaar), d.letter)); }
   lexNu(g = 0) { const o = {}; for (const k in this.taal.lex) o[k] = this.taal.nu(this.taal.lex[k], 0, this.jaar, g); return o; }
+  get leef() { return this.dorpen.filter(d => !d.weg); }
+  get verdronken() { return this.zonk ? this.zonk.k : -1; }
+  get leest() { return this.zonk ? [...this.woord].map((l, i) => i === this.zonk.k ? '_' : l).join('') : this.woord; }
+  get rest() { return this.zonk ? [...this.woord].filter((_, i) => i !== this.zonk.k).join('') : this.woord; }
+  magZinken(k) { return !this.zonk && k >= 0 && this.jaar < 880 && this.land.letters.length > 2 && new Set(kaal([...this.woord].filter((_, i) => i !== k).join(''))).size >= 2 && this.leef.some(d => d.letter !== k); }
+  stemming() { return this.zonk || this.vloeden > 1 ? 'vloed' : this.leen.length > 1 ? 'fluister' : this.regens > 2 ? 'regen' : !this.regens && !this.leen.length ? 'stil' : ''; }
+  // Een letter verdrinkt. Eenmalig, en voorgoed.
+  zink(k, r) {
+    const L = this.land, { W, H, tex, gewest } = L, G = this.gewesten[k], l = kaal(G.letter)[0] || G.letter, uniek = ![...this.woord].some((x, i) => i !== k && kaal(x)[0] === l), cel = [], oud = [];
+    for (let i = 0; i < W * H; i++) if (gewest[i] === k) { cel.push(i); oud.push(tex[i * 4], tex[i * 4 + 1], tex[i * 4 + 2]); const d = -.35 - .25 * Math.min(1, tex[i * 4] / L.haal * 3); tex[i * 4] = tex[i * 4 + 1] = d; tex[i * 4 + 2] = 0; gewest[i] = -1; }
+    this.zonk = { k, l, uniek, jaar: this.jaar, naam: G.naam, cel, oud }; L.plekken = L.plekken.filter(p => p.letter !== k); this.zeeen = this.zeeen.filter(z => z.letter !== k); this.toppen = this.toppen.filter(t => t.letter !== k); L.bomen = L.bomen && L.bomen.filter(b => gewest[(b[1] | 0) * W + (b[0] | 0)] >= 0);
+    let v = 0; for (const d of this.dorpen) if (d.letter === k && !d.weg) { v += d.inw; d.weg = this.jaar; } const over = this.leef; over.forEach(d => { d.inw += v * .8 / over.length; }); this.wegen = this.wegen.filter(([a, b]) => !this.dorpen[a].weg && !this.dorpen[b].weg);
+    if (uniek) { this.taal.verlies(l, this.jaar, this.wetI++); const af = n => n.split(' ').map(x => hoofd(this.taal.zonder(x.toLowerCase(), this.jaar))).join(' '); this.geleerden.forEach((n, i) => { this.geleerden[i] = af(n); }); for (const o of [...this.gewesten, ...this.toppen, ...this.zeeen]) if (o.k !== k) o.naam = af(o.naam); }
+    this.meld('zinken', `${G.naam} staat er niet meer. Het water sluit zich, kalm, alsof het iets doorstreept. Wie op tijd in een boot zat, kijkt niet om.${uniek ? ` Met het eiland verdwijnt de letter die ernaar getekend was. Niemand op de eilanden zal hem nog kunnen schrijven.` : ` Ergens ligt nog een eiland met dezelfde vorm. Daar slaapt voorlopig niemand goed.`}`, 4, null, { kant: `Hier stond iets.` });
+  }
+  zonkVerhaal(j) {
+    const z = this.zonk, d = this.leef[z.k % this.leef.length], n = this.naam(d), op = { 26: z.uniek ? `Vluchtelingen uit ${z.naam} maken thuis nog een klank die niemand anders kent. Zachtjes, met de deur dicht. Hun kinderen doen hem na en moeten erom lachen.` : `Vluchtelingen uit ${z.naam} schrijven hun letter nog dubbel, uit trouw. De meester in ${n} rekent het niet fout.`, 71: z.uniek ? `In ${n} sterft de laatste die de klank van ${z.naam} kon maken. Er valt een gat in het gesprek, precies zo lang als een letter.` : `In ${n} krijgt een schip de naam ${z.naam}. Het wil niet varen.`, 190: `Bij laag water kun je op ${z.naam} staan, tot je knieën. Verliefde stellen doen het. Ze worden er stil van en zeggen dat het door de kou komt.`, 330: `Op nieuwe kaarten staat waar ${z.naam} lag alleen nog "ondiep". Op die van ${n} staat: "hier niet zingen".` }[j - z.jaar]; if (op) this.meld('zonk2', op, 3, d);
+  }
   gewest(d) { return this.gewesten[d.letter]; }
-  inwoners() { return this.dorpen.reduce((s, d) => s + Math.round(d.inw), 0); }
+  inwoners() { return this.leef.reduce((s, d) => s + Math.round(d.inw), 0); }
 
   sticht(plek, uit, r) {
     const n = this.taal.naam(r, this.jaar, plek.letter);
@@ -39,9 +57,9 @@ export class Volk {
     return d;
   }
   nieuwDorp(r) {
-    const vrij = this.land.plekken.filter(p => !this.dorpen.some(d => d.plek === p)); if (!vrij.length || !this.dorpen.length) return;
-    let b = null, bs = 1e9, bu = null; const haal = this.land.haal, bewoond = new Set(this.dorpen.map(d => d.letter));
-    for (const p of vrij) for (const d of this.dorpen) {
+    const vrij = this.land.plekken.filter(p => !this.dorpen.some(d => d.plek === p)); if (!vrij.length || !this.leef.length) return;
+    let b = null, bs = 1e9, bu = null; const haal = this.land.haal, bewoond = new Set(this.leef.map(d => d.letter));
+    for (const p of vrij) for (const d of this.leef) {
       let s = Math.hypot(p.x - d.x, p.y - d.y) / haal; if (d.inw < 40) s += 3; if (!bewoond.has(p.letter)) s -= 1.5; s -= p.s * .5;
       if (s < bs) { bs = s; b = p; bu = d; }
     }
@@ -66,15 +84,15 @@ export class Volk {
     else if (zee) v(521, 'zee', () => `Landmeters lopen helemaal rond de ${zee.naam} en komen uit waar ze begonnen. Een zee binnen in een eiland. ${g[3]}: "Dit kan geen toeval zijn, maar ik weet niet wat het dan wel is."`);
     else v(521, 'rand', () => `Landmeters stellen vast dat geen twee eilanden dezelfde vorm hebben. ${g[3]}: "Dat is of heel gewoon, of heel bijzonder." De zaal gaat verdeeld naar huis.`);
     v(588, 'kaart', () => `De Grote Opmeting is klaar. Voor het eerst passen alle ${tel(n)} eilanden op één vel. Kinderen leggen het vel op de kop en krijgen straf.`);
-    v(618, 'homoniem', () => { const x = this.taal.botsing(this.jaar); return x ? `Door slijtage klinken "${x[1]}" en "${x[2]}" nu precies gelijk: ${x[0]}. In ${this.naam(this.dorpen[0])} leidt dat binnen een week tot een ongeluk, een huwelijk en een nieuw recept.` : `Een taalkundige meldt dat geen enkel woord op de eilanden hetzelfde klinkt als een ander. Hij klinkt zelf een beetje teleurgesteld.`; }, 2);
-    v(700, 'oervorm', () => `${g[6]} legt duizend versleten woorden naast elkaar en rekent terug. Alle zouden afstammen van één Oervorm. Voorlopig luidt die ${this.taal.oervorm(this.jaar, this.leen.length)}, met een sterretje, omdat niemand het ooit heeft horen zeggen.`);
-    v(826, 'oervorm', () => this.leen.length ? `${g[6]} klaagt dat er woorden in de taal zitten die nergens van afstammen, zoals "${this.vormVan(this.leen[0])}". "Alsof iemand ze van buiten naar binnen heeft gegooid." Zonder die woorden wordt de Oervorm ${this.taal.oervorm(this.jaar)}.` : `De Oervorm is weer iets completer: ${this.taal.oervorm(this.jaar)}. ${g[6]} zegt hem hardop op het balkon en krijgt kippenvel, maar het was ook koud.`);
+    v(618, 'homoniem', () => { const x = this.taal.botsing(this.jaar); return x ? `Door slijtage klinken "${x[1]}" en "${x[2]}" nu precies gelijk: ${x[0]}. In ${this.naam(this.leef[0])} leidt dat binnen een week tot een ongeluk, een huwelijk en een nieuw recept.` : `Een taalkundige meldt dat geen enkel woord op de eilanden hetzelfde klinkt als een ander. Hij klinkt zelf een beetje teleurgesteld.`; }, 2);
+    v(700, 'oervorm', () => `${g[6]} legt duizend versleten woorden naast elkaar en rekent terug. Alle zouden afstammen van één Oervorm. Voorlopig luidt die ${this.oer(this.leen.length)}, met een sterretje, omdat niemand het ooit heeft horen zeggen.`);
+    v(826, 'oervorm', () => this.leen.length ? `${g[6]} klaagt dat er woorden in de taal zitten die nergens van afstammen, zoals "${this.vormVan(this.leen[0])}". "Alsof iemand ze van buiten naar binnen heeft gegooid." Zonder die woorden wordt de Oervorm ${this.oer()}.` : `De Oervorm is weer iets completer: ${this.oer()}. ${g[6]} zegt hem hardop op het balkon en krijgt kippenvel, maar het was ook koud.`);
     v(655, 'theorie', () => `Congres over de Vorm. De aanhang van ${g[1]} en die van ${g[2]} verlaten de zaal door verschillende deuren. Een derde groep blijft zitten en meent: ${T[2]}`);
     v(731, 'vlieger', () => `${g[4]} laat zich aan een vlieger ophijsen boven ${this.toppen[0] ? this.toppen[0].naam : 'de kust'}. Terug op de grond zegt ${g[4].split(' ')[0]} drie dagen niets, en dan: "Het is netjes."`);
     v(792, 'spot', () => `De Academie noemt de waarneming van ${g[4]} "hoogteziekte met een potlood". Vliegers worden belast.`);
-    v(858, 'kind', () => `In ${this.dorpen.length ? this.naam(this.dorpen[r.int(this.dorpen.length)]) : 'een dorp'} oefent een kind van zes de letters op een oude zeekaart. "Deze heb ik al," zegt ${g[5].split(' ')[0]}, en wijst het hele land aan, van links naar rechts.`);
-    v(903, 'lezing', () => `Heel het land leest de kaart hardop. Er staat: ${w}. Die avond zegt niemand meer iets. De schapen ook niet.`, 4);
-    v(931, 'debat', () => `Wie schrijft er in bergen? En waarom ${n > 1 ? `juist ${w}` : 'maar één letter'}? De scholen sluiten vrede, want ze hadden allemaal ongelijk.`);
+    v(858, 'kind', () => `In ${this.naam(this.leef[r.int(this.leef.length)])} oefent een kind van zes de letters op een oude zeekaart. "Deze heb ik al," zegt ${g[5].split(' ')[0]}, en wijst het hele land aan, van links naar rechts.`);
+    v(903, 'lezing', () => `Heel het land leest de kaart hardop. Er staat: ${this.leest}. ${this.zonk ? 'Op de open plek is het water lichter. "Hier stond iets," zegt iemand, en dan zegt niemand meer iets.' : 'Die avond zegt niemand meer iets. De schapen ook niet.'}`, 4);
+    v(931, 'debat', () => `Wie schrijft er in bergen? En waarom juist ${this.leest}? De scholen sluiten vrede, want ze hadden allemaal ongelijk.`);
     v(958, 'besluit', () => `De eilanden besluiten eensgezind: je laat iemand die iets zegt niet zonder antwoord staan. Alle lantaarns worden verzameld.`);
     v(980, 'boten', () => `De boten liggen klaar. ${g[5]}, inmiddels de honderd voorbij, mag het laatste woord kiezen.`);
     return b.sort((a, b) => a.jaar - b.jaar);
@@ -92,23 +110,24 @@ export class Volk {
     }
     for (const i of this.ingrepen) if (i.jaar === j) this.verwerk(i, r);
     const doel = Math.min(this.land.plekken.length, 2 + Math.floor(j / 26));
-    if (this.dorpen.length < doel && j > 14 && r.kans(.16)) this.nieuwDorp(r);
-    for (const d of this.dorpen) { const max = (120 + j * 2.6) * d.groei; d.inw += d.inw * .035 * (1 - d.inw / max); }
+    if (this.leef.length < doel && j > 14 && r.kans(.16)) this.nieuwDorp(r);
+    for (const d of this.leef) { const max = (120 + j * 2.6) * d.groei; d.inw += d.inw * .035 * (1 - d.inw / max); }
     while (this.boog.length && this.boog[0].jaar <= j) { const b = this.boog.shift(); this.meld(b.soort, b.f(), b.gew, null, b.kant ? { kant: b.kant } : {}); this.volgend = Math.max(this.volgend, j + 6); }
-    if (j === 21 && !this.regens) { const d = this.dorpen[0]; this.meld('dorst', `De put van ${this.naam(d)} staat droog. ${this.taal.persoon(r)} kijkt omhoog en zegt, tegen niemand in het bijzonder: "Als het nu eens regende."`, 3, d, { kant: 'Er stond dus wél iemand.' }); }
-    if (j === 47) this.meld('fles', `Voor de kust drijft iets van glas. Het is leeg. Nog wel.`, 2, this.dorpen[0], { kant: 'Wij dachten dat hij leeg was.' });
-    if (this.fles) this.flesVerhaal(j);
+    if (j === 21 && !this.regens) { const d = this.leef[0]; this.meld('dorst', `De put van ${this.naam(d)} staat droog. ${this.taal.persoon(r)} kijkt omhoog en zegt, tegen niemand in het bijzonder: "Als het nu eens regende."`, 3, d, { kant: 'Er stond dus wél iemand.' }); }
+    if (j === 47) this.meld('fles', `Voor de kust drijft iets van glas. Het is leeg. Nog wel.`, 2, this.leef[0], { kant: 'Wij dachten dat hij leeg was.' });
+    if (this.fles) this.flesVerhaal(j); if (this.zonk) this.zonkVerhaal(j);
+    if (j === 957) this.antwoord = kiesAntwoord(this.rest, this.vorige ? [this.vorige.antwoord] : [], this.stemming());
     const wet = this.taal.wetten[this.wetI];
     if (wet && wet.jaar <= j) {
-      this.wetI++; const d = this.dorpen.find(d => this.naam(d, j - 2) !== this.naam(d, j));
+      this.wetI++; const d = this.leef.find(d => this.naam(d, j - 2) !== this.naam(d, j));
       if (d) this.meld('taal', `${wet.n}. ${wet.u} ${this.naam(d, j - 2)} heet voortaan ${this.naam(d, j)}.`, 2, d);
     }
     for (const l of this.leen) l.duiding.forEach(f => { if (l.jaar + f.na === j) { const d = this.dorpen[l.dorp]; this.meld('leen', f.t(this.vormVan(l, j), this.naam(d)), 2, d); } });
-    if (j >= this.volgend && j < 975 && this.dorpen.length) {
+    if (j >= this.volgend && j < 975 && this.leef.length) {
       this.volgend = j + 6 + r.int(5);
       for (let k = 0; k < this.verhalen.length; k++) {
         const v = this.verhalen[this.vi++ % this.verhalen.length]; if (v.van > j || v.tot < j) continue;
-        const d = r.kies(this.dorpen), a = this.dorpen.filter(x => x !== d), e = a.length ? r.kies(a) : null; if (v.twee && !e) continue;
+        const d = r.kies(this.leef), a = this.leef.filter(x => x !== d), e = a.length ? r.kies(a) : null; if (v.twee && !e) continue;
         const ctx = { d: this.naam(d), e: e && this.naam(e), p: this.taal.persoon(r), q: this.taal.persoon(r), n: 2 + r.int(11), tel, G: this.gewest(d).naam, berg: (this.toppen[d.letter % this.toppen.length] || { naam: this.naam(d) }).naam, L: this.taal.letters.length, lex: this.lexNu(d.letter), r, woord: g => this.taal.lex[g], W: this.taal.woord, inw: this.inwoners() }; this.meld(v.s || 'dag', v.f(ctx), v.g || 1, d, v.k ? { kant: v.k(ctx) } : {});
         this.verhalen.splice((this.vi - 1) % this.verhalen.length, 1); break;
       }
@@ -118,13 +137,16 @@ export class Volk {
   }
   tot(j) { while (this.jaar < j && this.stap()); }
 
-  dichtst(x, y) { let b = null, bd = 1e9; for (const d of this.dorpen) { const a = Math.hypot(d.x - x, d.y - y); if (a < bd) { bd = a; b = d; } } return [b, bd]; }
+  oer(v = 0) { const o = this.taal.oervorm(this.jaar, v); return this.zonk ? o.slice(0, this.zonk.k + 1) + '?' + o.slice(this.zonk.k + 2) : o; }
+  dichtst(x, y) { let b = null, bd = 1e9; for (const d of this.leef) { const a = Math.hypot(d.x - x, d.y - y); if (a < bd) { bd = a; b = d; } } return [b, bd]; }
   verwerk(i, r) {
+    if (i.type === 'verdrink') { if (this.magZinken(i.letter)) this.zink(i.letter, r); return; }
     const [d, a] = this.dichtst(i.x, i.y); if (!d) return;
     if (i.type === 'regen') {
-      this.regens++; d.regens++; const n = this.naam(d), dicht = a < this.land.haal * 1.6;
-      if (!dicht) { if (this.regens % 3 === 1) this.meld('regen', `Een bui boven leeg land bij ${n}. Er staat niemand onder. De bui lijkt daar even van te schrikken en houdt op.`, 1, d); return; }
-      if (i.duur > 3.2) { this.vloeden++; const weg = Math.round(d.inw * .22); d.inw -= weg; this.nat.push({ x: i.x, y: i.y, jaar: this.jaar }); this.meld('vloed', r.kies([`${n} staat onder water. ${hoofd(tel(weg > 14 ? 14 : Math.max(2, weg)))} boten vol inboedel drijven langs. ${this.taal.persoon(r)}: "Wie dit doet, bedoelt het niet kwaad, maar heeft geen gevoel voor maat."`, `Het regent zo lang op ${n} dat de vissen de markt bezoeken. Een deel van de bewoners verhuist naar hoger gelegen familie.`]), 2, d); return; }
+      const n = this.naam(d), dicht = a < this.land.haal * 1.6;
+      if (!dicht) { if (r.kans(.4)) this.meld('regen', `Een bui boven leeg land bij ${n}. Er staat niemand onder. De bui lijkt daar even van te schrikken en houdt op.`, 1, d); return; }
+      this.regens++; d.regens++;
+      if (i.duur > 3.2) { this.vloeden++; const weg = Math.round(d.inw * .22); d.inw -= weg; d.groei *= .82; this.nat.push({ x: i.x, y: i.y, jaar: this.jaar }); this.meld('vloed', r.kies([`${n} staat onder water. ${hoofd(tel(weg > 14 ? 14 : Math.max(2, weg)))} boten vol inboedel drijven langs. ${this.taal.persoon(r)}: "Wie dit doet, bedoelt het niet kwaad, maar heeft geen gevoel voor maat."`, `Het regent zo lang op ${n} dat de vissen de markt bezoeken. Een deel van de bewoners verhuist naar hoger gelegen familie.`]), 2, d); return; }
       d.inw *= 1.16; d.groei *= 1.06; this.nat.push({ x: i.x, y: i.y, jaar: this.jaar });
       this.meld('regen', r.kies(REGEN[Math.min(REGEN.length - 1, d.regens - 1)])(n, this.taal.persoon(r)), 2, d);
     }
@@ -140,7 +162,7 @@ export class Volk {
     }
   }
   flesVerhaal(j) {
-    const f = this.fles, d = this.dorpen[f.dorp], n = this.naam(d), v = hoofd(this.taal.nu(f.vorm, f.jaar, j, d.letter)), op = { 60: `Er is in ${n} nog altijd niemand die ${v} heet. Voor de zekerheid wordt er bij feesten een stoel vrijgehouden.`, 170: `Kinderen in ${n} zingen een liedje over ${v}, die ver weg woont en vast ook weleens uit het raam kijkt.`, 330: `De stoel van ${v} is versleten zonder dat er ooit iemand op zat. Er komt een nieuwe. Niemand stelt de vraag waarom.`, 520: `"Dat is voor ${v}," zeggen mensen in ${n} als ze iets moois zien en niemand hebben om het aan te laten zien.`, 760: `Een geleerde bewijst dat ${v} nooit heeft bestaan. ${n} luistert beleefd en dekt een plaats extra.` }[j - f.jaar];
+    const f = this.fles, d = this.dorpen[f.dorp].weg ? this.leef[0] : this.dorpen[f.dorp], n = this.naam(d), v = hoofd(this.taal.nu(f.vorm, f.jaar, j, d.letter)), op = { 60: `Er is in ${n} nog altijd niemand die ${v} heet. Voor de zekerheid wordt er bij feesten een stoel vrijgehouden.`, 170: `Kinderen in ${n} zingen een liedje over ${v}, die ver weg woont en vast ook weleens uit het raam kijkt.`, 330: `De stoel van ${v} is versleten zonder dat er ooit iemand op zat. Er komt een nieuwe. Niemand stelt de vraag waarom.`, 520: `"Dat is voor ${v}," zeggen mensen in ${n} als ze iets moois zien en niemand hebben om het aan te laten zien.`, 760: `Een geleerde bewijst dat ${v} nooit heeft bestaan. ${n} luistert beleefd en dekt een plaats extra.` }[j - f.jaar];
     if (op) this.meld('fles2', op, 3, d); if (j === 974) this.meld('fles3', `En aan wie moet het antwoord? In ${n} hoeft daar niemand over na te denken. Ze pakken de fles van de plank. Voor ${v}.`, 3, d);
   }
   vormVan(l, j = this.jaar) { return this.taal.nu(l.vorm, l.jaar, j, this.dorpen[l.dorp].letter); }

@@ -53,10 +53,16 @@ export class Taal {
   verloop(w, a, b, gewest = 0) {
     const keten = [{ v: w, jaar: a }];
     for (const wet of this.wetten) if (wet.jaar > a && wet.jaar <= b && (wet.gewest < 0 || wet.gewest === gewest % 2)) {
-      const nu = keten[keten.length - 1].v; let n = net(wet.f(nu));
+      const nu = keten[keten.length - 1].v; let n = net(this.zonder(wet.f(nu), wet.jaar));
       if (n.length >= 2 && n !== nu && n !== this.woord) keten.push({ v: n, jaar: wet.jaar, wet: wet.n });
     }
     return keten;
+  }
+  // Een letter die in zee verdwijnt, verdwijnt ook uit elke mond.
+  zonder(w, jaar) { for (const d of this.dood || []) if (d.jaar <= jaar) { const v = w.split(d.l).join(''); w = v.length > 1 ? v : v + this.letters[0]; if (w.length < 2) w += this.letters[this.letters.length - 1]; } return w; }
+  verlies(l, jaar, bijWet) {
+    (this.dood = this.dood || []).push({ l, jaar }); this.letters = this.letters.filter(x => x !== l); this.V = this.V.filter(x => x !== l); this.C = this.C.filter(x => x !== l);
+    this.wetten.splice(bijWet, 0, { n: `Het verdrinken van de ${l}`, u: `De ${l} is er niet meer. Mensen beginnen woorden en houden halverwege even op.`, f: w => w, jaar, gewest: -1 });
   }
   nu(w, a, b, g) { const k = this.verloop(w, a, b, g); return k[k.length - 1].v; }
   naam(r, jaar = 0, gewest = 0) { const a = r.kies(EERST), b = r.kies(TWEEDE), va = this.nu(this.lex[a], 0, jaar, gewest), vb = this.nu(this.lex[b], 0, jaar, gewest); return { a, b, va, vb, bron: this.lijm(va, vb) }; }

@@ -7,7 +7,7 @@ export function hunKaart(cv, volk, jaar) {
   const hs = (a, b) => { let n = Math.imul(a, 374761393) + Math.imul(b, 668265263) + z | 0; n = Math.imul(n ^ (n >>> 13), 1274126177); return ((n ^ (n >>> 16)) >>> 0) / 4294967296; };
   const vn = (x, y) => { const i = Math.floor(x), j = Math.floor(y), u = x - i, v = y - j, a = u * u * (3 - 2 * u), b = v * v * (3 - 2 * v); return (hs(i, j) * (1 - a) + hs(i + 1, j) * a) * (1 - b) + (hs(i, j + 1) * (1 - a) + hs(i + 1, j + 1) * a) * b; };
   const amp = fout * L.haal * 3.4, f = 1 / (L.haal * 2.6), warp = (x, y) => [x + (vn(x * f, y * f) - .5) * 2 * amp + (vn(x * f * 2.7 + 9, y * f * 2.7) - .5) * amp * .7, y + (vn(x * f + 40, y * f + 40) - .5) * 2 * amp + (vn(x * f * 2.7 + 70, y * f * 2.7) - .5) * amp * .7];
-  const bekend = new Set(); for (const d of volk.dorpen) if (d.jaar <= jaar) bekend.add(d.letter);
+  const bekend = new Set(); for (const d of volk.leef) if (d.jaar <= jaar) bekend.add(d.letter);
   const land = new Int8Array(w * h);
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const [X, Y] = warp(x / schaal, y / schaal), i = (Math.max(0, Math.min(H - 1, Y)) | 0) * W + (Math.max(0, Math.min(W - 1, X)) | 0); land[y * w + x] = L.gewest[i] >= 0 && bekend.has(L.gewest[i]) ? L.gewest[i] + 1 : 0; }
   const im = g.getImageData(0, 0, w, h), D = im.data, verf = [[226, 190, 170], [208, 206, 164], [186, 202, 200], [224, 208, 150], [206, 186, 206]];
@@ -21,7 +21,8 @@ export function hunKaart(cv, volk, jaar) {
   const terug = (x, y) => { let X = x, Y = y; for (let i = 0; i < 8; i++) { const [a, b] = warp(X, Y); X += (x - a) * .7; Y += (y - b) * .7; } return [X * schaal, Y * schaal]; };
   g.fillStyle = inkt; g.strokeStyle = papier; g.lineJoin = 'round'; g.textAlign = 'center';
   for (const t of volk.toppen) if (bekend.has(t.letter)) { const [x, y] = terug(t.x, t.y); g.strokeStyle = inkt; g.lineWidth = 1.6; for (const [a, b, s] of [[0, 0, 11], [-12, 5, 8], [11, 6, 7]]) { g.beginPath(); g.moveTo(x + a - s, y + b + s * .7); g.lineTo(x + a, y + b - s * .8); g.lineTo(x + a + s, y + b + s * .7); g.stroke(); g.beginPath(); g.moveTo(x + a, y + b - s * .8); g.lineTo(x + a + s * .3, y + b + s * .6); g.stroke(); } }
-  for (const d of volk.dorpen) if (d.jaar <= jaar) { const [x, y] = terug(d.x, d.y); g.fillStyle = '#b8432f'; g.beginPath(); g.arc(x, y, 3.6, 0, 7); g.fill(); g.font = 'italic 400 17px "Averia Serif Libre"'; g.lineWidth = 4; g.strokeStyle = papier; g.fillStyle = inkt; const n = volk.naam(d, jaar); g.strokeText(n, x, y - 8); g.fillText(n, x, y - 8); }
+  for (const d of volk.leef) if (d.jaar <= jaar) { const [x, y] = terug(d.x, d.y); g.fillStyle = '#b8432f'; g.beginPath(); g.arc(x, y, 3.6, 0, 7); g.fill(); g.font = 'italic 400 17px "Averia Serif Libre"'; g.lineWidth = 4; g.strokeStyle = papier; g.fillStyle = inkt; const n = volk.naam(d, jaar); g.strokeText(n, x, y - 8); g.fillText(n, x, y - 8); }
+  if (volk.zonk && volk.zonk.jaar <= jaar) { const l = L.letters[volk.zonk.k]; g.font = 'italic 400 19px "Averia Serif Libre"'; g.fillStyle = '#6f7ba3'; g.fillText(jaar - volk.zonk.jaar > 300 ? 'ondiep' : 'hier stond iets', l.cx * schaal, l.cy * schaal); }
   // wat men niet weet, vult men met dieren
   if (k < .75) { const n = k < .3 ? 3 : 2; for (let q = 0; q < n; q++) for (let p = 0; p < 40; p++) { const x = 50 + r.int(w - 100), y = 45 + r.int(h - 90); if (land[y * w + x] || rand(x, y, 38)) continue; vis(g, x, y, 26 + r() * 16, r, inkt); break; } }
   g.strokeStyle = inkt; g.lineWidth = 2; g.strokeRect(7, 7, w - 14, h - 14); g.lineWidth = 1; g.strokeRect(12, 12, w - 24, h - 24);
