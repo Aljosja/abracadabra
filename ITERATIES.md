@@ -46,4 +46,7 @@ Elke ronde bekeek een nieuwe, onafhankelijke beoordelaar (een sub-agent zonder v
 ## Ronde 12: letterontwerper
 **Beoordelaar (8/10):** de vorm van de letters is decor, hun schrift wordt nooit echt schrift, rechte aanhalingstekens, afgesneden tekens. Gewaagd: *de punt wil weg*.
 **Veranderd:** de vorm bepaalt nu het lot (`js/vorm.js`): op een o loop je rond, op een x ontstaat een file, een l heeft uiteinden die elkaar nooit zagen. In 476 roept de stip van de i de onafhankelijkheid uit. Regent het niet op tijd, dan drijft hij weg en schrijft iedereen voortaan ı, ook in het antwoord. Woorden zonder i of j graven een kanaal door de dunste haal, en jij ziet een spelfout ontstaan. Hun kaart en tekens zijn geschreven met de eilandvormen zelf: brandijzer, riet, haastige hand. Gekrulde aanhalingstekens.
+## Ronde 13: scepticus, dag twee
+**Beoordelaar (uniek 8, terugkomen 5):** wie vroeg sluit krijgt de fles nooit; dag 7 is gelijk aan dag 4; het tweede woord herhaalt het eerste; de kalender bestaat niet. Gewaagd: *jij bent hun komeet*.
+**Veranderd:** elk bezoek is een licht aan hun hemel (`js/komeet.js`). Ze geven je een naam, houden een almanak bij en voorspellen je terugkomst, meestal verkeerd. Kom je laat, dan had de helft een kaars aangehouden. Jouw seizoen is het hunne (sneeuw op bergen en daken, herfstbossen) en op vijftien dagen in het jaar gebeurt er iets wat ze zelf niet snappen. Vanaf het tweede land reizen de Lezers mee: een sekte die te vroeg gelijk heeft. Fles wordt later alsnog gevraagd.
 

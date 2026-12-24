@@ -3,6 +3,7 @@ import { toeval } from './toeval.js';
 import { Taal, hoofd, kaal } from './taal.js';
 import { kiesAntwoord } from './antwoord.js';
 import { Vormen } from './vorm.js';
+import { blik, dag, sage } from './komeet.js';
 import { ALLEDAAGS, THEORIEEN, DENKBEELDEN } from './verhalen.js';
 
 export const EINDE = 1000;
@@ -119,7 +120,7 @@ export class Volk {
     if (j === 21 && !this.regens) { const d = this.leef[0]; this.meld('dorst', `De put van ${this.naam(d)} staat droog. ${this.taal.persoon(r)} kijkt omhoog en zegt, tegen niemand in het bijzonder: "Als het nu eens regende."`, 3, d, { kant: 'Er stond dus wél iemand.' }); }
     if (j === 47) this.meld('fles', `Voor de kust drijft iets van glas. Het is leeg. Nog wel.`, 2, this.leef[0], { kant: 'Wij dachten dat hij leeg was.' });
     if (this.erf && (j === 145 || j === 505 || j === 952)) this.meld('erfstuk', { 145: `De oudsten van ${this.naam(this.leef[0])} halen het erfstuk uit de doeken: ${[...this.erf].join(', ')}. Iedereen mag even kijken. Niemand weet hoe je het uitspreekt.`, 505: `Een geleerde likt aan het erfstuk uit het vorige land en noteert: "Vermoedelijk een klank."`, 952: `Het erfstuk wordt van de zolder gehaald. "Als we het ooit nodig hebben," zegt de oudste, "dan nu."` }[j], 2);
-    if (this.fles) this.flesVerhaal(j); if (this.zonk) this.zonkVerhaal(j); this.vormen.stap(j, toeval(`vorm|${this.woord}|${j}`));
+    if (this.fles) this.flesVerhaal(j); if (this.zonk) this.zonkVerhaal(j); this.vormen.stap(j, toeval(`vorm|${this.woord}|${j}`)); sage(this, j, toeval(`sage|${this.woord}|${j}`));
     if (this.dief && !this.dief.terug) { const f = this.dief, op = { 9: `${f.p} wordt vrijgesproken van diefstal wegens te korte armen. De rechter kijkt daarna een tijdje naar het plafond.`, 48: `De lege plek van "${f.stuk}" trekt meer bezoekers dan het stuk ooit deed. Er komt een lege plek bij.`, 160: `Er verschijnt een boek over de verdwijning. Conclusie: het is niet gestolen, het is geleend door iemand zonder adres.`, 340: `Kinderen leggen soms iets kleins op de lege plek. Een knoop, een schelp. "Voor als het terugkomt," zeggen ze, "dan is het niet alleen."` }[j - f.jaar]; if (op) this.meld('dief2', op, 2); }
     if (j === 957) this.antwoord = kiesAntwoord(this.rest, this.vorige ? [this.vorige.antwoord] : [], this.stemming(), this.erf); if (j === 957 && this.vormen.los) this.antwoord = { ...this.antwoord, tekst: this.taal.stip(this.antwoord.tekst) };
     const wet = this.taal.wetten[this.wetI];
@@ -145,6 +146,7 @@ export class Volk {
   oer(v = 0) { const o = this.taal.oervorm(this.jaar, v); return this.zonk ? o.slice(0, this.zonk.k + 1) + '?' + o.slice(this.zonk.k + 2) : o; }
   dichtst(x, y) { let b = null, bd = 1e9; for (const d of this.leef) { const a = Math.hypot(d.x - x, d.y - y); if (a < bd) { bd = a; b = d; } } return [b, bd]; }
   verwerk(i, r) {
+    if (i.type === 'blik') return blik(this, i, r); if (i.type === 'dag') return dag(this, i, r);
     if (i.type === 'olie') { this.schaars = this.jaar; this.meld('olie', r.kies([`Lampolie is schaars. Niemand weet waar het aan ligt. De eilanden gaan op rantsoen: één lamp per straat, en verhalen alleen in het donker.`, `De lampen branden laag. Een geleerde meent dat er "ergens een voorraad opraakt, heel groot en heel ver weg".`]), 3); return; }
     if (i.type === 'dageraad') { if (!this.schaars) return; this.schaars = 0; const f = hoofd(this.lexNu().vuur || this.lexNu().maan); this.dageraden = (this.dageraden || 0) + 1; this.meld('dageraad', this.dageraden > 1 ? `Weer een tweede zonsopgang op één dag. Men wekt de kinderen: het is ${f}!` : `Midden op de avond wordt het nog een keer ochtend. Alle lampen branden vanzelf. Sindsdien viert men elk jaar ${f}, het feest van het licht dat iemand ergens in een stopcontact deed. Wat een stopcontact is, weet niemand.`, 3); return; }
     if (i.type === 'schapen') {

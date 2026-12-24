@@ -76,3 +76,4 @@ body:not([data-fase=begin]) #begin{opacity:0;pointer-events:none}body:not([data-
 .zaal s{font-weight:400;color:var(--inkt2)}.steel{font:400 15px var(--sans);text-decoration:underline;text-underline-offset:3px;padding:8px 0;display:block;color:var(--rood)}
 .dorpen{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.dorpen button{background:var(--vel2);padding:11px 14px;border-radius:3px}
 #kaartje:focus,#inhoud:focus{outline:0}
+.wacht{font:400 22px var(--serif);background:rgba(44,39,72,.06);padding:14px 16px}.wacht s{color:var(--rood)}.wacht small{display:block;font:400 14px var(--sans);color:var(--inkt2);margin-top:4px}

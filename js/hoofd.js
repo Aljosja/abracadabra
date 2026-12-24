@@ -7,6 +7,7 @@ import { hunKaart, hunTeken } from './kaart.js';
 import { vondsten, tekenStuk, uitleg, bordjes, sokkel, tekenSokkel } from './museum.js';
 import { hoofd, kaal } from './taal.js';
 import { TREK, aard } from './vorm.js';
+import { welkeDag } from './komeet.js';
 import { Kudde, leesSpoor, vind } from './geheimen.js';
 
 const krul = t => typeof t === 'string' ? t.replace(/"([^"]*)"/g, '“$1”') : t; // aanhalingstekens zoals het hoort
@@ -22,6 +23,8 @@ let beeld; try { beeld = new Beeld(canvas); } catch (e) { console.error(e); $('#
 klank.opLetter = (i, d) => { const l = land && land.letters[i]; if (l && i !== volk?.verdronken) zang = { x: l.cx, y: l.cy, t: tijd, d: Math.max(2.4, d) }; };
 let zang = null, volk = null, bouw = null, land = null, fase = 'laden', snel = false, rest = 0, tijd = 0, vorig = performance.now(), nachtDoel = 0, zonHand = null, vlucht = null, antw = null, open = null, laatsteBouw = 0, teller = 0;
 
+// Het seizoen buiten jouw raam is ook hun seizoen: [sneeuw, herfst]
+const mnd = param.has('maand') ? +param.get('maand') : TEST ? 6 : new Date().getMonth() + 1 + new Date().getDate() / 31 - .5, af = m => Math.min(Math.abs(mnd - m), 12 - Math.abs(mnd - m)); beeld.seiz = [Math.max(0, 1 - af(12.8) / 2.1), Math.max(0, 1 - af(10.4) / 1.6)];
 let fijnheid = 1;
 // ---------- maat ----------
 function maat() {
@@ -48,7 +51,7 @@ function zetFase(f) { fase = f; body.dataset.fase = f; $('#begin').inert = f !==
 
 const maakLand = w => new Promise((ok, fout) => { const z = zetWoord(w); const k = new Worker(new URL('./land.worker.js', import.meta.url), { type: 'module' }); k.onmessage = e => { ok({ ...z, ...e.data }); k.terminate(); }; k.onerror = fout; k.postMessage({ z: { ...z }, woord: w }); });
 
-const erf = woord => { const g = staat.gesprek[staat.gesprek.length - 1]; return g ? { woord: g.woord, antwoord: g.antwoord, erfNu: erfenis(g, woord) } : null; };
+const erf = woord => { const g = staat.gesprek[staat.gesprek.length - 1]; return g ? { woord: g.woord, antwoord: g.antwoord, erfNu: erfenis(g, woord), n: staat.gesprek.length } : null; };
 // Het hele gesprek ligt in één zee: hoe noordelijker, hoe langer geleden.
 let noord = 0;
 function leg(l) {
@@ -61,13 +64,19 @@ async function schep(woord, oud = null) {
   const vorige = oud ? oud.vorige || null : erf(woord), l = await maakLand(woord).catch(async () => { const m = await import('./land.js'), z = zetWoord(woord); return { ...z, ...m.vorm(z, woord) }; }); land = l; beeld.land(l); beeld.rijs = oud ? 1 : .15; rijs = beeld.rijs;
   beeld.cam = { x: l.W / 2, z: l.H / 2, zoom: 0, draai: 0, extra: 0 };
   staat.nu = oud || { woord, jaar: -1, ingrepen: [], sinds: Date.now(), vorige }; volk = new Volk(woord, l, staat.nu.ingrepen, vorige); bouw = new Bebouwing(volk); teller = 0;
-  let weg = 0; if (oud) { volk.tot(oud.jaar); const u = (Date.now() - (oud.laatst || Date.now())) / 36e5; if (oud.jaar < 880 && u > .08) { weg = Math.min(880 - oud.jaar, Math.round(u * 12)); const n = volk.kroniek.length; volk.tot(oud.jaar + weg); if (weg > 3) weg = { jaren: weg, nieuw: volk.kroniek.slice(n) }; } }
+  let weg = 0; if (oud) { volk.tot(oud.jaar); const u = (Date.now() - (oud.laatst || Date.now())) / 36e5; if (oud.jaar < 880 && u > .08) { weg = Math.min(880 - oud.jaar, Math.round(u * 12)); const n = volk.kroniek.length; volk.tot(oud.jaar + weg); oud.ingrepen.push({ type: 'blik', jaar: volk.jaar + 1, u: +u.toFixed(1), uur: new Date().getHours() }); volk.stap(); if (weg > 3) weg = { jaren: weg, nieuw: volk.kroniek.slice(n) }; } }
   else { volk.tot(0); }
   leg(l); if (volk.zonk || volk.vormen.anders) beeld.land(l);
   teller = volk.kroniek.length; bouw.werkBij(beeld); laatsteBouw = volk.jaar; bewaarNu(); $('#balk').hidden = $('#boven').hidden = false; jaartal(); zonneschijn(); zetFase('leven');
   if (volk.jaar >= EINDE) { eindig(true); return; }
   if (!oud) { const d = volk.dorpen[0]; toonRegel(volk.kroniek[0]); if (d) vlieg({ x: d.x, z: d.y, zoom: .62, draai: .5 }, rustig ? .1 : 7, 1.8); }
-  else if (weg.jaren) terugkomst(weg);
+  else if (weg.jaren) terugkomst(weg); else if (weg) nieuws(teller--);
+  if (oud && volk.jaar > 47 && volk.jaar < 940 && !oud.geenfles) flesNog = true;
+}
+let flesNog = false, dagNog = 0;
+function kalender() { // één keer per dag, als er iets te vieren valt
+  if (tijd < dagNog || volk.jaar < 26 || volk.jaar > 940 || snel || open || vlucht) return; dagNog = tijd + 14; if (flesNog) { flesNog = false; vraagFles(); return; }
+  const d = param.get('dag') ?? (TEST ? '' : welkeDag()); if (d && !staat.nu.ingrepen.some(i => i.type === 'dag' && i.d === d)) ingreep({ type: 'dag', d });
 }
 function bewaarNu() { if (staat.nu && volk) { staat.nu.jaar = volk.jaar; staat.nu.laatst = Date.now(); bewaar(); } }
 addEventListener('visibilitychange', () => { if (document.hidden) { bewaarNu(); if (klank.ac) klank.ac.suspend(); } else { if (klank.ac && klank.aan) klank.ac.resume(); vorig = performance.now(); if (staat.nu && volk && fase === 'leven' && Date.now() - staat.nu.laatst > 3e5) schep(staat.nu.woord, staat.nu); } });
@@ -84,7 +93,7 @@ function wenk(t) { $('#regel').append(' ', Object.assign(document.createElement(
 // De fles: voor wie was dit woord? Blijft op dit toestel.
 function vraagFles() { if (staat.nu.ingrepen.some(i => i.type === 'fles') || TEST && !param.has('fles')) return; laatLos(); sluit(); const k = $('#kaartje'); k.hidden = false; regel(''); $('#wie').value = ''; if (matchMedia('(hover:hover)').matches) $('#wie').focus(); else { k.tabIndex = -1; k.focus(); } }
 $('#kaartje').addEventListener('submit', e => { e.preventDefault(); const n = $('#wie').value.trim().slice(0, 24); $('#wie').blur(); $('#kaartje').hidden = true; if (kaal(n).length > 1) { const d = volk.leef[0]; ingreep({ type: 'fles', naam: n, x: d.x, y: d.y }); } });
-$('#niemand').onclick = () => { $('#kaartje').hidden = true; };
+$('#niemand').onclick = () => { $('#kaartje').hidden = true; staat.nu.geenfles = true; bewaar(); };
 function nieuws() {
   while (teller < volk.kroniek.length) {
     const k = volk.kroniek[teller++]; if (snel ? k.g >= 2 : true) if (regelTijd < 1.2 || k.g > regelG || (k.g === regelG && regelTijd < 3)) { toonRegel(k); klank.tik(k.g); }
@@ -180,7 +189,7 @@ function vel(naam, ...k) { const i = $('#inhoud'), s = open === naam ? i.scrollT
 function toonBlad(n) { ({ kroniek: bladKroniek, kaart: bladKaart, taal: bladTaal, museum: bladMuseum, gesprek: bladGesprek })[n](); }
 const lijst = k => el('ol', { class: 'kroniek' }, ...k.map(e => el('li', { class: 'g' + e.g }, el('b', {}, String(e.jaar)), el('span', {}, e.tekst, e.kant && volk.gelezen ? el('em', { class: 'kant' }, e.kant) : null))));
 function bladKroniek() { vel('kroniek', el('h2', {}, 'Wat er tot nu toe gebeurde'), volk.gelezen ? el('p', { class: 'klein' }, 'Sinds ze kunnen lezen waar ze wonen, heeft iemand de hele kroniek opnieuw doorgenomen. Met een rood potlood.') : null, lijst(volk.kroniek.slice().reverse())); }
-function terugkomst(w) { const b = w.nieuw.filter(k => k.g >= 2).slice(-6).reverse(), s = b.length ? b : w.nieuw.slice(-3); vel('terug', el('h2', {}, `Je was ${w.jaren} jaar weg.`), el('p', {}, s.length ? 'Dit heb je gemist.' : 'Er gebeurde niets. Ze hebben het je niet kwalijk genomen.'), lijst(s)); }
+function terugkomst(w) { const wacht = volk.komeet && volk.komeet.laatst, b = w.nieuw.filter(k => k.g >= 2).slice(-6).reverse(), s = b.length ? b : w.nieuw.slice(-3); vel('terug', el('h2', {}, `Je was ${w.jaren} jaar weg.`), el('p', {}, s.length ? 'Dit heb je gemist.' : 'Er gebeurde niets. Ze hebben het je niet kwalijk genomen.'), wacht ? el('p', { class: 'wacht' }, el('span', {}, 'Verwacht in '), el('s', {}, String(wacht.wacht)), el('span', {}, ' gezien in '), el('b', {}, String(wacht.kwam)), el('small', {}, `Uit de almanak van ${volk.komeet.p}, hoofdstuk “${volk.komeet.naam}”`)) : null, lijst(s), volk.jaar >= 878 ? el('p', {}, 'Ze staan op het punt iets te ontdekken. Ze wachten ermee tot jij kijkt.') : null); }
 function bladKaart() {
   const j = volk.jaar; if (j < 318) return vel('kaart', el('h2', {}, 'Er is nog geen kaart'), el('p', {}, 'Niemand op de eilanden heeft bedacht dat je land ook plat kunt opschrijven. Vraag het over een paar eeuwen nog eens.'), ...dorpenlijst());
   const c = el('canvas', { class: 'hunkaart', role: 'img', 'aria-label': 'Kaart van het land zoals de bewoners het zien' }); const voel = hunKaart(c, volk, j); let nat = true; c.style.touchAction = 'pan-y'; const tast = e => { const q = c.getBoundingClientRect(), h = voel((e.clientX - q.left) / q.width, (e.clientY - q.top) / q.height); klank.tast(h); if ((h > 0) === nat) { nat = !nat; navigator.vibrate && navigator.vibrate(nat ? 6 : 22); } }; c.onpointerdown = e => { if (staat.geluid && !klank.loopt) klank.start(); c.setPointerCapture(e.pointerId); tast(e); }; c.onpointermove = e => { if (e.buttons) tast(e); }; c.onpointerup = c.onpointercancel = () => klank.tast(0); const t = j < 460 ? 'De zee is ruim voorzien van dieren. Dat is waar men niets zeker weet.' : j < 600 ? 'De kust begint te kloppen. De landmeters zeggen dat hij "ergens op lijkt" en krijgen ruzie over waarop.' : j < 780 ? 'Alle eilanden staan op één vel. Men hangt het scheef op, dat vindt men mooier.' : j < 903 ? 'De kaart klopt tot op een schaap nauwkeurig. Niemand ziet wat er staat.' : 'Nu kunnen ze het lezen.';
@@ -211,7 +220,7 @@ function bladGesprek() {
   const k = [el('h2', {}, 'Het gesprek')], l = el('ol', { class: 'dialoog' }); staat.gesprek.forEach((g, i) => { l.append(el('li', {}, g.woord, el('small', {}, 'jij')), el('li', { class: 'zij' }, g.antwoord, el('small', {}, `zij, duizend jaar later`))); }); const nu = volk && volk.jaar < EINDE; if (nu) l.append(el('li', {}, volk.woord, el('small', {}, `jij, ${volk.jaar} jaar geleden`)));
   k.push(l); if (noord < 0) k.push(el('button', { type: 'button', class: 'vol', onclick: () => { sluit(); $('#slot').hidden = true; vlieg({ x: land.W / 2, z: (land.H + (beeld.cam.extra || 0) + noord) / 2, zoom: zoomMin(), draai: 0 }, 6); } }, 'Bekijk het hele gesprek van boven'));
   if (volk && volk.erf) k.push(el('p', { class: 'klein' }, `Uit eerdere landen meegenomen: ${[...volk.erf].join(', ')}. Bij elk gesprek komt er een letter bij, dus elk antwoord kan meer zeggen dan het vorige.`));
-  if (nu) k.push(el('p', {}, volk.jaar < 903 ? 'Ze weten nog niet dat er iets gezegd is.' : 'Ze denken na over een antwoord.')); k.push(el('p', { class: 'klein' }, 'Een antwoord duurt ongeveer tien minuten kijken, korter als je de eeuwen laat gaan, of een paar dagen als je de app dichtdoet. Ook dan leven ze door.')); 
+  if (nu) k.push(el('p', {}, volk.jaar < 903 ? 'Ze weten nog niet dat er iets gezegd is.' : 'Ze denken na over een antwoord.')); k.push(el('p', { class: 'klein' }, 'Een antwoord duurt ongeveer tien minuten kijken, korter als je de eeuwen laat gaan, en als je de app dichtdoet leven ze gewoon door. Alleen met de grote ontdekking, rond 903, wachten ze tot je er bent.')); 
   if (nu) { let zeker = false; const b = el('button', { type: 'button', class: 'vol' }, 'Verlaat dit land en zeg iets anders'); b.onclick = () => { if (!zeker) { zeker = true; b.textContent = 'Zeker? Ze zullen nooit weten wat er stond'; return; } staat.nu = null; bewaar(); begin(); }; k.push(b); } vel('gesprek', ...k);
 }
 function toonDorp(d) {
@@ -266,7 +275,7 @@ function beeldje(nu) {
     nachtschrift(boten, vk);
     if (antw) { const t = tijd - antw.t0; for (const b of antw.boten) { const q = klem((t - b.t - 1.5) / b.d, 0, 1), e = zacht(q), n = Math.sin(e * 3.14159) * b.k; if (t < b.t + 1.5) continue; const x = b.x + (b.X - b.x) * e + n, y = b.y + (b.Y - b.y) * e + Math.sin(tijd * .8 + b.f) * .25, h = Math.max(0, beeld.hoogte(x, y)) + land.haal * .06; boten.push(x, y, land.haal * .05, b.f, 1, 1, 1, 2); vk.push(x, h, y, land.haal * (.34 + .05 * Math.sin(tijd * 5 + b.f * 9)), 1, .66, .28, .85); } }
     if (volk.schaars && !antw) for (let i = 7; i < vk.length; i += 8) vk[i] *= .3; beeld.zet('boot', boten); beeld.zetVonken(vk); bootNu = boten; if (bouw.schapen !== kudde.bron) { kudde.bron = bouw.schapen; kudde.zet(bouw.schapen); } if (beeld.cam.zoom > .3) beeld.zet('schaap', kudde.data(tijd, dt, (x, y) => beeld.hoogte(x, y))); if (beeld.plons && (beeld.plons[2] += dt * .5) > 1) beeld.plons = null; if (kudde.tot && volk.jaar > kudde.tot) { kudde.tot = 0; kudde.vrij(); }
-    if (tijd > (loop.k || 0)) { loop.k = tijd + .4; const c = beeld.cam, D = volk.leef.map(d => [Math.hypot(d.x - c.x, d.y - c.z), d]).sort((a, b) => a[0] - b[0]).slice(0, 3).map(a => volk.naam(a[1])); klank.zet({ zoom: c.zoom, nacht: beeld.nacht > .5, namen: D, woorden: Object.values(volk.taal.lex).slice(-22) }); }
+    kalender(); if (tijd > (loop.k || 0)) { loop.k = tijd + .4; const c = beeld.cam, D = volk.leef.map(d => [Math.hypot(d.x - c.x, d.y - c.z), d]).sort((a, b) => a[0] - b[0]).slice(0, 3).map(a => volk.naam(a[1])); klank.zet({ zoom: c.zoom, nacht: beeld.nacht > .5, namen: D, woorden: Object.values(volk.taal.lex).slice(-22) }); }
     if (regelTijd > 0 && (regelTijd -= dt) <= 0) regel('');
   }
   voetDoel = fase === 'begin' || fase === 'laden' ? 0 : antw && !$('#slot').hidden ? $('#slot').offsetHeight + 118 : $('#balk').offsetHeight + (innerWidth < 820 ? 60 : 0); beeld.voetPx = (beeld.voetPx || 0) + (voetDoel - (beeld.voetPx || 0)) * Math.min(1, dt * 2);
