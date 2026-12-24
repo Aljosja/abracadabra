@@ -60,24 +60,31 @@ addEventListener('pagehide', bewaarNu);
 
 // ---------- tijd ----------
 const vlieg = (doel, duur = 3, wacht = 0) => { vlucht = { van: { ...beeld.cam }, doel: { ...beeld.cam, ...doel }, t: -wacht, duur }; };
-function jaartal() { $('#jaar').textContent = 'jaar ' + Math.max(0, volk.jaar); $('#tijd').style.setProperty('--deel', Math.max(0, volk.jaar) / EINDE); }
+function jaartal() { $('#jaar').textContent = 'jaar ' + Math.max(0, volk.jaar); $('#tijd').style.setProperty('--deel', Math.max(0, volk.jaar) / EINDE); for (const [n, j] of [['museum', 48], ['taal', 100], ['kaart', 318], ['gesprek', staat.gesprek.length ? 0 : 130]]) document.querySelector(`[data-blad=${n}]`).hidden = volk.jaar < j; }
 let voetDoel = 0;
 let regelTijd = 0, regelG = 0;
 function regel(t) { const r = $('#regel'); if (!t) { r.classList.remove('aan'); regelTijd = 0; regelG = 0; return; } }
 function toonRegel(k) { const r = $('#regel'); r.innerHTML = ''; const b = document.createElement('b'); b.textContent = k.jaar; r.append(b, k.tekst); r.classList.toggle('groot', k.g >= 4); r.classList.add('aan'); regelTijd = 3.2 + k.tekst.length * .048 + (k.g > 2 ? 2.5 : 0); regelG = k.g; }
+function wenk(t) { $('#regel').append(' ', Object.assign(document.createElement('i'), { textContent: t })); regelTijd += 4; }
+// De fles: voor wie was dit woord? Blijft op dit toestel.
+function vraagFles() { if (staat.nu.ingrepen.some(i => i.type === 'fles') || TEST && !param.has('fles')) return; laatLos(); sluit(); const k = $('#kaartje'); k.hidden = false; regel(''); $('#wie').value = ''; }
+$('#kaartje').addEventListener('submit', e => { e.preventDefault(); const n = $('#wie').value.trim().slice(0, 24); $('#wie').blur(); $('#kaartje').hidden = true; if (kaal(n).length > 1) { const d = volk.dorpen[0]; ingreep({ type: 'fles', naam: n, x: d.x, y: d.y }); } });
+$('#niemand').onclick = () => { $('#kaartje').hidden = true; };
 function nieuws() {
   while (teller < volk.kroniek.length) {
     const k = volk.kroniek[teller++]; if (snel ? k.g >= 2 : true) if (regelTijd < 1.2 || k.g > regelG || (k.g === regelG && regelTijd < 3)) { toonRegel(k); klank.tik(k.g); }
     if (k.soort === 'lezing') { laatLos(); vlieg({ x: land.W / 2, z: land.H / 2, zoom: 0, draai: 0 }, rustig ? .1 : 6); }
     if (k.soort === 'oversteek' && !snel && beeld.cam.zoom > .5) { const d = volk.dorpen[k.dorp]; vlieg({ x: d.x, z: d.y }, 4); }
+    if (k.soort === 'dorst' && !snel) { const d = volk.dorpen[k.dorp]; vlieg({ x: d.x, z: d.y, zoom: Math.max(.6, beeld.cam.zoom) }, 3); wenk('Houd je vinger op het dorp.'); }
+    if (k.soort === 'fles') vraagFles();
     if (k.soort === 'besluit') zonHand = null;
     if (k.soort === 'antwoord') eindig(false);
   }
   if (open === 'kroniek') toonBlad('kroniek', true);
 }
 function loop(dt) {
-  if (!volk || volk.jaar >= EINDE || (open && !snel) || (vlucht && volk.jaar < 1)) return;
-  const v = snel ? 15 : volk.jaar >= 900 && volk.jaar < 906 ? .5 : 1.7; rest += dt * v; let n = 0; while (rest >= 1 && n++ < 12) { rest--; volk.stap(); if (volk.kroniek.length > teller && volk.kroniek[volk.kroniek.length - 1].g >= 4) break; }
+  if (!volk || !$('#kaartje').hidden || volk.jaar >= EINDE || (open && !snel) || (vlucht && volk.jaar < 1)) return;
+  const v = snel ? 15 : volk.jaar >= 900 && volk.jaar < 906 ? .5 : volk.jaar < 24 ? 3.4 : volk.jaar < 130 ? 2.3 : 1.8; rest += dt * v; let n = 0; while (rest >= 1 && n++ < 12) { rest--; volk.stap(); if (volk.kroniek.length > teller && volk.kroniek[volk.kroniek.length - 1].g >= 4) break; }
   if (n) { jaartal(); if (volk.jaar - laatsteBouw >= (snel ? 24 : 8) || volk.dorpen.length !== bouw.nd) { bouw.nd = volk.dorpen.length; laatsteBouw = volk.jaar; bouw.werkBij(beeld); } nieuws(); if (volk.jaar % 20 === 0) bewaarNu(); }
 }
 const tk = $('#tijd'), laatLos = () => { snel = false; tk.classList.remove('snel'); };
@@ -90,14 +97,14 @@ function eindig(direct) {
   if (antw) return; laatLos(); sluit(); regel(''); antw = { ...vloot(land, volk, volk.antwoord.tekst, zetWoord), t0: tijd - (direct ? 60 : 0) }; zonHand = null; $('#zon').hidden = true; $('#tijdhint').textContent = 'het gesprek is begonnen';
   const e = land.H, onder = antw.y0 + antw.hoog + land.haal * .4; vlieg({ x: land.W / 2, z: onder / 2, zoom: 0, draai: 0, extra: onder - e }, direct || rustig ? .1 : 7);
   if (!staat.gesprek.some(g => g.woord === volk.woord && g.antwoord === volk.antwoord.tekst)) { staat.gesprek.push({ woord: volk.woord, antwoord: volk.antwoord.tekst, op: Date.now(), dorpen: volk.dorpen.length }); bewaarNu(); }
-  setTimeout(() => { if (!antw) return; $('#slottekst').textContent = volk.antwoord.echo ? 'Meer letters hebben ze niet. Dus zingen ze het terug.' : `Ze hebben er duizend jaar over nagedacht. Ze hadden alleen de letters van "${volk.woord}".`; $('#slot').hidden = false; }, direct ? 300 : TEST ? 9000 : 14500);
+  setTimeout(() => { if (!antw) return; $('#slottekst').textContent = volk.antwoord.echo ? 'Meer letters hebben ze niet. Dus zingen ze het terug.' : `Ze hebben er duizend jaar over nagedacht. Ze hadden alleen de letters van "${volk.woord}".`; if (volk.fles) $('#slottekst').textContent += ` Of je het wilt doorgeven aan ${volk.fles.naam}.`; $('#ansicht').textContent = volk.fles ? `Stuur het naar ${volk.fles.naam}` : 'Bewaar als ansichtkaart'; $('#slot').hidden = false; }, direct ? 300 : TEST ? 9000 : 14500);
 }
 $('#terugzeggen').onclick = () => { staat.nu = null; bewaar(); $('#zon').hidden = false; $('#tijdhint').textContent = 'houd vast voor eeuwen'; begin(); };
 $('#ansicht').onclick = ansicht;
 async function ansicht() {
   beeld.teken(tijd); const W = 1080, H = 1350, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'), m = 44, bw = W - 2 * m, bh = 1090; g.fillStyle = '#f4f1f6'; g.fillRect(0, 0, W, H);
   const s = Math.max(bw / canvas.width, bh / canvas.height), sw = bw / s, sh = bh / s; g.drawImage(canvas, (canvas.width - sw) / 2, (canvas.height - sh) / 2 * .5, sw, sh, m, m, bw, bh);
-  g.fillStyle = '#2c2748'; g.font = '700 58px "Averia Serif Libre"'; g.fillText(volk.woord, m, 1215); if (volk.jaar >= EINDE) { g.textAlign = 'right'; g.fillStyle = '#b8432f'; g.font = 'italic 400 58px "Averia Serif Libre"'; g.fillText(volk.antwoord.tekst, W - m, 1215); } g.textAlign = 'left'; g.fillStyle = '#5d587a'; g.font = '400 30px "Averia Sans Libre"'; g.fillText(`Jaar ${volk.jaar}. ${volk.dorpen.length} dorpen, ${volk.taal.letters.length} letters, ${volk.inwoners().toLocaleString('nl')} inwoners.`, m, 1280);
+  g.fillStyle = '#2c2748'; g.font = '700 58px "Averia Serif Libre"'; g.fillText(volk.woord, m, 1215); if (volk.jaar >= EINDE) { g.textAlign = 'right'; g.fillStyle = '#b8432f'; g.font = 'italic 400 58px "Averia Serif Libre"'; g.fillText(volk.antwoord.tekst, W - m, 1215); } g.textAlign = 'left'; g.fillStyle = '#5d587a'; g.font = '400 30px "Averia Sans Libre"'; g.fillText(`Jaar ${volk.jaar}. ${volk.dorpen.length} dorpen, ${volk.taal.letters.length} letters, ${volk.inwoners().toLocaleString('nl')} inwoners.`, m, 1280); if (volk.fles) { g.textAlign = 'right'; g.fillStyle = '#fff8ea'; g.font = 'italic 400 40px "Averia Serif Libre"'; g.fillText(`Voor ${volk.fles.naam}`, W - m - 28, m + 60); }
   c.toBlob(async b => { const f = new File([b], `${kaal(volk.woord)}.png`, { type: 'image/png' }); try { if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f] }); return; } } catch (e) { if (e.name === 'AbortError') return; } const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = f.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5e3); });
 }
 
@@ -138,7 +145,7 @@ const el = (t, a = {}, ...k) => { const n = document.createElement(t); for (cons
 function sluit() { open = null; $('#blad').hidden = true; document.querySelectorAll('.knoppen button').forEach(b => b.removeAttribute('aria-current')); }
 $('#dicht').onclick = sluit;
 document.querySelectorAll('.knoppen button').forEach(b => b.onclick = () => open === b.dataset.blad ? sluit() : toonBlad(b.dataset.blad));
-function vel(naam, ...k) { const i = $('#inhoud'), s = open === naam ? i.scrollTop : 0; open = naam; regel(''); i.replaceChildren(...k); $('#blad').hidden = false; i.scrollTop = s; document.querySelectorAll('.knoppen button').forEach(b => b.dataset.blad === naam ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current')); }
+function vel(naam, ...k) { const i = $('#inhoud'), s = open === naam ? i.scrollTop : 0; open = naam; regel(''); i.replaceChildren(...k.filter(x => x != null)); $('#blad').hidden = false; i.scrollTop = s; document.querySelectorAll('.knoppen button').forEach(b => b.dataset.blad === naam ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current')); }
 function toonBlad(n) { ({ kroniek: bladKroniek, kaart: bladKaart, taal: bladTaal, museum: bladMuseum, gesprek: bladGesprek })[n](); }
 const lijst = k => el('ol', { class: 'kroniek' }, ...k.map(e => el('li', { class: 'g' + e.g }, el('b', {}, String(e.jaar)), el('span', {}, e.tekst))));
 function bladKroniek() { vel('kroniek', el('h2', {}, 'Wat er tot nu toe gebeurde'), lijst(volk.kroniek.slice().reverse())); }

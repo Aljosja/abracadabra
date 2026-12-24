@@ -65,7 +65,7 @@ void main(){
     c=mix(c,vec3(.97,.99,.96),smoothstep(.9+.5*sin(uTijd*.9+vP.x*.2),.0,d)*.8);
     vec2 q=vP*.55; vec2 gw=vec2(vn(q+uTijd*.35)-vn(q+vec2(.4,0)+uTijd*.35),vn(q*1.1-uTijd*.3)-vn(q*1.1+vec2(0,.4)-uTijd*.3));
     vec3 n=normalize(vec3(gw.x,2.4,gw.y)); vec3 K=normalize(uOog-vW); vec3 R=reflect(-K,n); R.y=abs(R.y);
-    float fr=pow(1.-max(dot(n,K),0.),4.); vec3 dag=mix(c,lucht(R),fr*.8)+vec3(1.,.9,.7)*pow(max(dot(R,L),0.),90.)*.7;
+    float fr=pow(1.-max(dot(n,K),0.),4.); vec3 dag=mix(c,lucht(R),fr*.8)+vec3(1.,.9,.7)*pow(max(dot(R,L),0.),110.)*.38;
     dag*=1.-wolkS*.7; dag*=1.-bui*.35;
     vec3 na=c*vec3(.10,.14,.30); na=mix(na,lucht(R),fr*.8)+vec3(.5,.6,.9)*pow(max(dot(R,normalize(vec3(-.5,.45,.45))),0.),60.)*.22; c=mix(dag,na,uNacht);
     c+=vec3(1.,.6,.25)*cu.a*cu.a*.22*uNacht;

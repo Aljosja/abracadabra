@@ -91,6 +91,9 @@ export class Volk {
     if (this.dorpen.length < doel && j > 14 && r.kans(.16)) this.nieuwDorp(r);
     for (const d of this.dorpen) { const max = (120 + j * 2.6) * d.groei; d.inw += d.inw * .035 * (1 - d.inw / max); }
     while (this.boog.length && this.boog[0].jaar <= j) { const b = this.boog.shift(); this.meld(b.soort, b.f(), b.gew); this.volgend = Math.max(this.volgend, j + 6); }
+    if (j === 21 && !this.regens) { const d = this.dorpen[0]; this.meld('dorst', `De put van ${this.naam(d)} staat droog. ${this.taal.persoon(r)} kijkt omhoog en zegt, tegen niemand in het bijzonder: "Als het nu eens regende."`, 3, d); }
+    if (j === 47) this.meld('fles', `Voor de kust drijft iets van glas. Het is leeg. Nog wel.`, 2, this.dorpen[0]);
+    if (this.fles) this.flesVerhaal(j);
     const wet = this.taal.wetten[this.wetI];
     if (wet && wet.jaar <= j) {
       this.wetI++; const d = this.dorpen.find(d => this.naam(d, j - 2) !== this.naam(d, j));
@@ -121,12 +124,20 @@ export class Volk {
       d.inw *= 1.16; d.groei *= 1.06; this.nat.push({ x: i.x, y: i.y, jaar: this.jaar });
       this.meld('regen', r.kies(REGEN[Math.min(REGEN.length - 1, d.regens - 1)])(n, this.taal.persoon(r)), 2, d);
     }
+    if (i.type === 'fles') {
+      const v = this.taal.leen(i.naam); this.fles = { naam: i.naam, vorm: v, jaar: this.jaar, dorp: d.id }; const mis = [...new Set(kaal(i.naam))].filter(l => !this.taal.letters.includes(l));
+      this.meld('flesvondst', `Bij ${this.naam(d)} spoelt een fles aan met één naam erin. ${mis.length ? `Een deel van de krabbels zegt hun niets. Ze houden het op ${hoofd(v)}` : `Ze lezen hem hardop: ${hoofd(v)}`}. De fles gaat op een plank, voor het geval er iemand om komt vragen.`, 3, d);
+    }
     if (i.type === 'fluister') {
       const v = this.taal.leen(i.woord), D = r.schud(DUIDING)[0];
       this.leen.push({ bron: i.woord, vorm: v, jaar: this.jaar, dorp: d.id, duiding: [{ na: 24 + r.int(10), t: D[1] }, { na: 95 + r.int(30), t: D[2] }], bet: D[0] });
       const mis = [...new Set(kaal(i.woord))].filter(l => !this.taal.letters.includes(l));
       this.meld('leen', `In ${this.naam(d)} horen drie mensen tegelijk een woord dat niemand zei. ${mis.length ? `Hun alfabet kent geen ${mis.slice(0, 3).join(', ')}, dus ze schrijven` : 'Ze schrijven'}: ${v}. Wat het betekent zoeken ze nog uit.`, 3, d);
     }
+  }
+  flesVerhaal(j) {
+    const f = this.fles, d = this.dorpen[f.dorp], n = this.naam(d), v = hoofd(this.taal.nu(f.vorm, f.jaar, j, d.letter)), op = { 60: `Er is in ${n} nog altijd niemand die ${v} heet. Voor de zekerheid wordt er bij feesten een stoel vrijgehouden.`, 170: `Kinderen in ${n} zingen een liedje over ${v}, die ver weg woont en vast ook weleens uit het raam kijkt.`, 330: `De stoel van ${v} is versleten zonder dat er ooit iemand op zat. Er komt een nieuwe. Niemand stelt de vraag waarom.`, 520: `"Dat is voor ${v}," zeggen mensen in ${n} als ze iets moois zien en niemand hebben om het aan te laten zien.`, 760: `Een geleerde bewijst dat ${v} nooit heeft bestaan. ${n} luistert beleefd en dekt een plaats extra.` }[j - f.jaar];
+    if (op) this.meld('fles2', op, 3, d); if (j === 966) this.meld('fles3', `En aan wie moet het antwoord? In ${n} hoeft daar niemand over na te denken. Ze pakken de fles van de plank. Voor ${v}.`, 3, d);
   }
   vormVan(l, j = this.jaar) { return this.taal.nu(l.vorm, l.jaar, j, this.dorpen[l.dorp].letter); }
 }

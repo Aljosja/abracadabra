@@ -8,7 +8,7 @@ fs.mkdirSync(uit, { recursive: true }); const b = await chromium.launch({ args: 
 pg.on('pageerror', e => console.log('FOUT', e.message)); pg.on('console', c => c.type() === 'error' && console.log('CONSOLE', c.text()));
 const S = async n => { await pg.screenshot({ path: `${uit}/${n}.png` }); console.log(n); }, A = f => pg.evaluate(f), W = t => pg.waitForTimeout(t), sc_ = sc.split(',');
 const cam = (x, z, zoom, draai) => pg.evaluate(([x, z, zoom, draai]) => { const a = __app; a.beeld.cam = { x: x * a.land.W, z: z * a.land.H, zoom, draai, extra: 0 }; }, [x, z, zoom, draai]), dorp = (i, zoom, draai) => pg.evaluate(([i, zoom, draai]) => { const a = __app, d = a.volk.dorpen[Math.min(i, a.volk.dorpen.length - 1)]; a.beeld.cam = { x: d.x, z: d.y, zoom, draai, extra: 0 }; }, [i, zoom, draai]), jaar = j => pg.evaluate(j => __app.spring(j), j);
-await pg.goto(`http://localhost:${srv.address().port}/?test`); await W(1200); if (sc_.includes('begin')) await S('begin');
+await pg.goto(`http://localhost:${srv.address().port}/?test&${process.env.Q || ''}`); await W(1200); if (sc_.includes('begin')) await S('begin');
 await pg.fill('#woord', woord.slice(0, 3)); await W(900); if (sc_.includes('typ')) await S('typ'); await pg.fill('#woord', woord); await W(600); await pg.click('#spreek'); await pg.waitForFunction(() => document.body.dataset.fase === 'leven', null, { timeout: 60000 }); if (sc_.includes('landing')) { await W(12000); await S('landing'); }
 await W(1500); await A(() => __app.vlieg({}, .01)); await W(200); await jaar(+(process.env.JAAR || 420)); await W(1500);
 const doe = { boven: () => cam(.5, .5, 0, 0), half: () => cam(.5, .5, .25, .2), schuin: () => dorp(3, .52, .5), dichtbij: () => dorp(0, .78, -.6), straat: () => dorp(0, .98, .9) };

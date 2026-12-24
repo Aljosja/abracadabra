@@ -28,6 +28,12 @@
 
 <p id="regel" role="status" aria-live="polite"></p>
 
+<form id="kaartje" hidden autocomplete="off">
+  <label for="wie">Er dobbert een lege fles langs. Voor wie was dit woord?</label>
+  <input id="wie" type="text" maxlength="24" placeholder="een naam" enterkeyhint="done">
+  <div class="rij"><button class="vol" type="submit">Stop de naam in de fles</button><button id="niemand" type="button">Voor niemand</button></div>
+</form>
+
 <section id="slot" hidden>
   <p id="slottekst"></p>
   <div class="rij"><button id="terugzeggen" class="vol" type="button">Zeg iets terug</button><button id="ansicht" type="button">Bewaar als ansichtkaart</button></div>
