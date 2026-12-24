@@ -26,3 +26,7 @@ Elke ronde bekeek een nieuwe, onafhankelijke beoordelaar (een sub-agent zonder v
 **Beoordelaar (8/10, als spel 5):** niets wat je doet verandert het einde, een vloed kost niets. Bug: buien boven leeg land telden mee.
 **Veranderd:** het antwoord wordt pas in 958 gekozen en luistert naar wat jij deed. Nieuw: *je kunt een letter verdrinken*. Wie blijft regenen terwijl ze smeken, ziet een eiland zinken. De letter verdwijnt uit alle namen, uit het schrift en uit het antwoord. Vluchtelingen spreken hem nog één generatie. In 903 lezen ze je woord met een gat.
 
+## Ronde 7: museumconservator
+**Beoordelaar (museum 4/10):** bijna altijd dezelfde collectie, jaartallen botsen met de kroniek, een raster in plaats van een verhaal.
+**Veranderd:** jaartallen komen uit de kroniek. Wat jij deed ligt er nu bij: de fles, de vrijgehouden stoel, het gefluisterde woord, een deurklink van het verdronken eiland. Conservatoren strepen elkaars bordjes door. Nieuw: een sokkel waar "iets hoort", en je kunt één stuk *meenemen*. Er wordt een onschuldige gearresteerd.
+

@@ -116,6 +116,7 @@ export class Volk {
     if (j === 21 && !this.regens) { const d = this.leef[0]; this.meld('dorst', `De put van ${this.naam(d)} staat droog. ${this.taal.persoon(r)} kijkt omhoog en zegt, tegen niemand in het bijzonder: "Als het nu eens regende."`, 3, d, { kant: 'Er stond dus wél iemand.' }); }
     if (j === 47) this.meld('fles', `Voor de kust drijft iets van glas. Het is leeg. Nog wel.`, 2, this.leef[0], { kant: 'Wij dachten dat hij leeg was.' });
     if (this.fles) this.flesVerhaal(j); if (this.zonk) this.zonkVerhaal(j);
+    if (this.dief && !this.dief.terug) { const f = this.dief, op = { 9: `${f.p} wordt vrijgesproken van diefstal wegens te korte armen. De rechter kijkt daarna een tijdje naar het plafond.`, 48: `De lege plek van "${f.stuk}" trekt meer bezoekers dan het stuk ooit deed. Er komt een lege plek bij.`, 160: `Er verschijnt een boek over de verdwijning. Conclusie: het is niet gestolen, het is geleend door iemand zonder adres.`, 340: `Kinderen leggen soms iets kleins op de lege plek. Een knoop, een schelp. "Voor als het terugkomt," zeggen ze, "dan is het niet alleen."` }[j - f.jaar]; if (op) this.meld('dief2', op, 2); }
     if (j === 957) this.antwoord = kiesAntwoord(this.rest, this.vorige ? [this.vorige.antwoord] : [], this.stemming());
     const wet = this.taal.wetten[this.wetI];
     if (wet && wet.jaar <= j) {
@@ -140,6 +141,10 @@ export class Volk {
   oer(v = 0) { const o = this.taal.oervorm(this.jaar, v); return this.zonk ? o.slice(0, this.zonk.k + 1) + '?' + o.slice(this.zonk.k + 2) : o; }
   dichtst(x, y) { let b = null, bd = 1e9; for (const d of this.leef) { const a = Math.hypot(d.x - x, d.y - y); if (a < bd) { bd = a; b = d; } } return [b, bd]; }
   verwerk(i, r) {
+    if (i.type === 'steel') {
+      const p = this.dief = { stuk: i.stuk, jaar: this.jaar, p: this.taal.persoon(r) }; this.meld('diefstal', `Uit het museum is een topstuk verdwenen: "${i.stuk}". Geen braak, geen sporen, wel een vage geur van buiten. ${p.p} wordt aangehouden, want die stond het dichtst bij.`, 3, null, { kant: `Wij weten nu wie het was. Wij zeggen niets.` }); return;
+    }
+    if (i.type === 'terug' && this.dief) { this.meld('terug', `"${this.dief.stuk}" ligt op een ochtend weer in de vitrine, iets warmer dan voorheen. Het museum verhoogt de entree.`, 3); this.dief.terug = this.jaar; return; }
     if (i.type === 'verdrink') { if (this.magZinken(i.letter)) this.zink(i.letter, r); return; }
     const [d, a] = this.dichtst(i.x, i.y); if (!d) return;
     if (i.type === 'regen') {

@@ -53,7 +53,7 @@ export class Taal {
   verloop(w, a, b, gewest = 0) {
     const keten = [{ v: w, jaar: a }];
     for (const wet of this.wetten) if (wet.jaar > a && wet.jaar <= b && (wet.gewest < 0 || wet.gewest === gewest % 2)) {
-      const nu = keten[keten.length - 1].v; let n = net(this.zonder(wet.f(nu), wet.jaar));
+      const nu = keten[keten.length - 1].v; let n = net(this.zonder(wet.f(nu), wet.jaar)); if (n.length < 2 && (this.dood || []).some(d => d.jaar === wet.jaar)) n = this.letters.slice(0, 2).join('') + n;
       if (n.length >= 2 && n !== nu && n !== this.woord) keten.push({ v: n, jaar: wet.jaar, wet: wet.n });
     }
     return keten;

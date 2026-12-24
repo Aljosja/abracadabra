@@ -4,7 +4,7 @@ import { Beeld } from './wereld3d.js';
 import { Bebouwing, vloot } from './bebouwing.js';
 import { Klank } from './klank.js';
 import { hunKaart, hunTeken } from './kaart.js';
-import { vondsten, tekenStuk, uitleg } from './museum.js';
+import { vondsten, tekenStuk, uitleg, bordjes, sokkel, tekenSokkel } from './museum.js';
 import { hoofd, kaal } from './taal.js';
 
 const $ = s => document.querySelector(s), body = document.body, SLEUTEL = 'abracadabra.v1';
@@ -177,8 +177,13 @@ function bladTaal() {
 }
 const keten = l => { const d = el('div', { class: 'keten' }); l.forEach((s, i) => { if (i) d.append(el('span', { 'aria-hidden': 'true' }, '→')); d.append(el('span', {}, el(i === l.length - 1 ? 'b' : 'span', {}, s.v), ' ', el('small', {}, String(s.jaar)))); }); return d; };
 function bladMuseum() {
-  const l = vondsten(volk).reverse(), z = el('div', { class: 'zaal' }); l.forEach(s => { const c = el('canvas', { 'aria-hidden': 'true' }); tekenStuk(c, s, volk); z.append(el('figure', {}, c, el('figcaption', {}, el('b', {}, s.n), el('span', { class: 'klein' }, `Jaar ${s.j}, ${s.m}. ${uitleg(s, volk)}`)))); });
-  vel('museum', el('h2', {}, l.length ? `Museum met ${tel(l.length)} ${l.length === 1 ? 'vondst' : 'vondsten'}` : 'Het museum is nog leeg'), l.length ? z : el('p', {}, 'Er is nog niets oud genoeg.'));
+  const j = volk.jaar, l = vondsten(volk).reverse(), z = el('div', { class: 'zaal' }), D = volk.dief, sok = sokkel(j);
+  if (sok) { const c = el('canvas', { 'aria-hidden': 'true' }); tekenSokkel(c, j); z.append(el('figure', {}, c, el('figcaption', {}, el('b', {}, 'Zonder titel'), el('span', { class: 'klein' }, sok)))); }
+  l.forEach(s => {
+    const weg = D && D.stuk === s.n && !D.terug, c = el('canvas', { 'aria-hidden': 'true' }); if (weg) { tekenSokkel(c, 450); } else tekenStuk(c, s, volk); const oud = bordjes(s, volk), cap = el('figcaption', {}, el('b', {}, ...oud.slice(0, -1).concat(oud.length ? [s.n] : []).map(t => el('s', {}, t + ' ')), weg ? 'Hier lag: ' + s.n : oud.length ? oud[oud.length - 1] : s.n), el('span', { class: 'klein' }, weg ? 'Tijdelijk afwezig, zegt het bordje. Dat zegt het al even.' : `Jaar ${s.j}, ${s.m}. ${uitleg(s, volk)}`));
+    if (weg && j < 975) cap.append(el('button', { type: 'button', class: 'steel', onclick: () => { sluit(); ingreep({ type: 'terug', x: 0, y: 0 }); } }, 'Leg terug')); else if (!D && j < 960 && j > 200) cap.append(el('button', { type: 'button', class: 'steel', onclick: () => { sluit(); ingreep({ type: 'steel', stuk: s.n, x: 0, y: 0 }); } }, 'Neem mee'));
+    z.append(el('figure', {}, c, cap)); });
+  vel('museum', el('h2', {}, l.length ? `Museum met ${tel(l.length)} ${l.length === 1 ? 'vondst' : 'vondsten'}` : 'Het museum is nog leeg'), l.length ? null : el('p', {}, 'Er is nog niets oud genoeg.'), z);
 }
 function bladGesprek() {
   const k = [el('h2', {}, 'Het gesprek')], l = el('ol', { class: 'dialoog' }); staat.gesprek.forEach((g, i) => { l.append(el('li', {}, g.woord, el('small', {}, 'jij')), el('li', { class: 'zij' }, g.antwoord, el('small', {}, `zij, duizend jaar later`))); }); const nu = volk && volk.jaar < EINDE; if (nu) l.append(el('li', {}, volk.woord, el('small', {}, `jij, ${volk.jaar} jaar geleden`)));
