@@ -18,16 +18,16 @@ float fbm(vec2 p){ return vn(p)*.5+vn(p*2.03+7.)*.28+vn(p*4.1+3.)*.15+vn(p*8.3)*
 
 const LAND_VS = `#version 300 es
 precision highp float; precision highp sampler2D;
-layout(location=0) in vec2 a; uniform mat4 uVP; uniform vec2 uMaat; uniform sampler2D uH; uniform float uOud, uRijs; out vec2 vP; out vec3 vW;
-void main(){ vec2 uv=a/uMaat; vec4 t=textureLod(uH,uv,0.); float h=mix(t.x,t.y,uOud)*uRijs; bool in_=all(greaterThanEqual(a,vec2(0)))&&all(lessThanEqual(a,uMaat)); float y=in_?max(h,0.):0.; vP=a; vW=vec3(a.x,y,a.y); gl_Position=uVP*vec4(vW,1.); }`;
+layout(location=0) in vec2 a; uniform mat4 uVP; uniform vec2 uMaat; uniform sampler2D uH; uniform float uOud, uRijs; uniform vec3 uPlek; out vec2 vP; out vec3 vW;
+void main(){ vec2 uv=a/uMaat; vec4 t=textureLod(uH,uv,0.); float h=mix(t.x,t.y,uOud)*uRijs; bool in_=all(greaterThanEqual(a,vec2(0)))&&all(lessThanEqual(a,uMaat)); float y=in_?max(h,0.):0.; vP=a; vW=vec3(a.x*uPlek.z+uPlek.x,y*uPlek.z,a.y*uPlek.z+uPlek.y); gl_Position=uVP*vec4(vW,1.); }`;
 const LAND_FS = `#version 300 es
 precision highp float; precision highp sampler2D;
-in vec2 vP; in vec3 vW; out vec4 kleur; uniform vec2 uMaat; uniform sampler2D uH, uCult; uniform float uOud, uRijs, uHaal, uDetail; uniform vec4 uBui, uZing; uniform float uSchets;
+in vec2 vP; in vec3 vW; out vec4 kleur; uniform vec2 uMaat; uniform sampler2D uH, uCult; uniform float uOud, uRijs, uHaal, uDetail; uniform vec4 uBui, uZing; uniform float uSchets, uVer;
 ${LICHT}${RUIS}
 float H(vec2 p){ vec2 q=clamp(p,vec2(.5),uMaat-.5); vec4 t=texture(uH,q/uMaat); float h=mix(t.x,t.y,uOud)*uRijs; vec2 b=max(max(-p,p-uMaat),0.); return h-length(b)*.5; }
 float schaduw(vec2 p,float h){ vec2 d=normalize(uZon.xz); float t=uZon.y/length(uZon.xz), s=1.; float st=.7; for(int i=0;i<18;i++){ float hh=H(p+d*st); s=min(s,1.-clamp((hh-h-st*t)/(st*.16+.25),0.,1.)); st*=1.28; } return s; }
 void main(){
-  float h=H(vP); float e=max(.75, uDetail*.6); vec2 g=vec2(H(vP+vec2(e,0))-H(vP-vec2(e,0)),H(vP+vec2(0,e))-H(vP-vec2(0,e)))/(2.*e);
+  float h=H(vP); if(uVer>.5&&h<=0.) discard; float e=max(.75, uDetail*.6); vec2 g=vec2(H(vP+vec2(e,0))-H(vP-vec2(e,0)),H(vP+vec2(0,e))-H(vP-vec2(0,e)))/(2.*e);
   float px=max(uDetail,.001); vec4 t=texture(uH,clamp(vP/uMaat,0.,1.)); vec3 c; vec3 L=normalize(uZon);
   bool binnen=all(greaterThan(vP,vec2(0)))&&all(lessThan(vP,uMaat));
   float wolkS = smoothstep(.52,.75,fbm(vP/uHaal*.16+vec2(uTijd*.006,uTijd*.002)))*.22*(1.-uSchets);
@@ -124,7 +124,7 @@ export class Beeld {
     if (!gl) throw new Error('geen webgl2');
     this.canvas = canvas; gl.enable(gl.DEPTH_TEST);
     this.pLand = this.prog(LAND_VS, LAND_FS); this.pDing = this.prog(DING_VS, DING_FS); this.pVonk = this.prog(VONK_VS, VONK_FS); this.pRegen = this.prog(REGEN_VS, REGEN_FS);
-    this.cam = { x: 0, z: 0, zoom: 0, draai: 0 }; this.nacht = 0; this.oud = 0; this.rijs = 1; this.bui = [0, 0, 10, 0]; this.zing = [0, 0, 0, 0]; this.zonhoek = 0; this.dingen = {}; this.groei = 1;
+    this.cam = { x: 0, z: 0, zoom: 0, draai: 0 }; this.nacht = 0; this.oud = 0; this.rijs = 1; this.bui = [0, 0, 10, 0]; this.zing = [0, 0, 0, 0]; this.zonhoek = 0; this.dingen = {}; this.groei = 1; this.verre = [];
     const b = bouwsel(); for (const k in b) { const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(b[k]), gl.STATIC_DRAW); this.dingen[k] = { buf, n: b[k].length / 9, vao: gl.createVertexArray(), inst: gl.createBuffer(), aantal: 0 }; this.dingVao(this.dingen[k]); }
     this.vonken = { vao: gl.createVertexArray(), buf: gl.createBuffer(), n: 0 }; gl.bindVertexArray(this.vonken.vao); gl.bindBuffer(gl.ARRAY_BUFFER, this.vonken.buf); for (let i = 0; i < 2; i++) { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, 4, gl.FLOAT, false, 32, i * 16); }
     const rd = []; for (let i = 0; i < 260; i++) { const a = Math.random() * 6.28, r = Math.sqrt(Math.random()), f = Math.random(); for (const e of [0, 1]) rd.push(Math.cos(a) * r, Math.sin(a) * r, f, e); }
@@ -146,6 +146,15 @@ export class Beeld {
     const gl = this.gl, nieuw = this.W !== W || this.H !== H; Object.assign(this, { W, H, haal, tex, schets: !!schets });
     gl.bindTexture(gl.TEXTURE_2D, this.tH); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, W, H, 0, gl.RGBA, gl.FLOAT, tex); for (const [a, b] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, a, b);
     if (nieuw) this.maakMesh();
+  }
+  // Eerdere woorden en antwoorden liggen als stille eilanden noordelijker in dezelfde zee.
+  zetVerre(lijst) {
+    const gl = this.gl; for (const v of this.verre) { gl.deleteTexture(v.t); gl.deleteVertexArray(v.vao); gl.deleteBuffer(v.vb); gl.deleteBuffer(v.ib); }
+    this.verre = lijst.map(v => {
+      const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, v.W, v.H, 0, gl.RGBA, gl.FLOAT, v.tex); for (const [a, b] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, a, b);
+      const vao = gl.createVertexArray(), vb = gl.createBuffer(), ib = gl.createBuffer(), p = [], id = [], nx = v.W >> 1, ny = v.H >> 1; for (let y = 0; y <= ny; y++) for (let x = 0; x <= nx; x++) p.push(x / nx * v.W, y / ny * v.H); for (let y = 0; y < ny; y++) for (let x = 0; x < nx; x++) { const a = y * (nx + 1) + x; id.push(a, a + nx + 1, a + 1, a + 1, a + nx + 1, a + nx + 2); }
+      gl.bindVertexArray(vao); gl.bindBuffer(gl.ARRAY_BUFFER, vb); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(p), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint32Array(id), gl.STATIC_DRAW); return { ...v, t, vao, vb, ib, n: id.length };
+    }); gl.bindVertexArray(null);
   }
   maakMesh() {
     const gl = this.gl, { W, H } = this, st = W > 300 ? 1.5 : 1, nx = Math.ceil(W / st), ny = Math.ceil(H / st), v = [], id = [];
@@ -191,7 +200,8 @@ export class Beeld {
     const alg = p => { gl.useProgram(p.p); const u = p.u, f = (n, v) => u[n] && gl.uniform1f(u[n], v); if (u.uVP) gl.uniformMatrix4fv(u.uVP, false, this.VP); if (u.uMaat) gl.uniform2f(u.uMaat, this.W, this.H); if (u.uZon) gl.uniform3fv(u.uZon, zon); if (u.uOog) gl.uniform3fv(u.uOog, this.oog); if (u.uBui) gl.uniform4fv(u.uBui, this.bui); if (u.uZing) gl.uniform4fv(u.uZing, this.zing);
       f('uNacht', na); f('uTijd', tijd); f('uKantel', this.kantel); f('uMist', this.afst * 1.7 + this.W * 1.3 * this.kantel + this.haal * 9); f('uOud', this.oud); f('uRijs', this.rijs); f('uHaal', this.haal); f('uDetail', this.afst * Math.tan(this.fov / 2) * 2 / c.height); f('uSchets', this.schets ? 1 : 0); f('uGroei', this.groei); f('uPx', c.height / (2 * Math.tan(this.fov / 2)));
       if (u.uH) { gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, this.tH); gl.uniform1i(u.uH, 0); } if (u.uCult) { gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, this.tC); gl.uniform1i(u.uCult, 1); gl.activeTexture(gl.TEXTURE0); } };
-    alg(this.pLand); gl.bindVertexArray(this.mesh.vao); gl.drawElements(gl.TRIANGLES, this.mesh.n, gl.UNSIGNED_INT, 0);
+    alg(this.pLand); const U = this.pLand.u; gl.uniform3f(U.uPlek, 0, 0, 1); gl.uniform1f(U.uVer, 0); gl.bindVertexArray(this.mesh.vao); gl.drawElements(gl.TRIANGLES, this.mesh.n, gl.UNSIGNED_INT, 0);
+    if (this.verre.length && !this.schets) { gl.uniform1f(U.uVer, 1); gl.uniform1f(U.uOud, 0); gl.uniform1f(U.uRijs, 1); for (const v of this.verre) { gl.uniform3f(U.uPlek, v.x, v.z, v.s); gl.uniform2f(U.uMaat, v.W, v.H); gl.uniform1f(U.uHaal, v.haal); gl.uniform1f(U.uDetail, this.afst * Math.tan(this.fov / 2) * 2 / c.height / v.s); gl.uniform1i(U.uCult, 2); gl.bindTexture(gl.TEXTURE_2D, v.t); gl.bindVertexArray(v.vao); gl.drawElements(gl.TRIANGLES, v.n, gl.UNSIGNED_INT, 0); } }
     if (!this.schets) { alg(this.pDing); for (const k in this.dingen) { const d = this.dingen[k]; if (d.aantal && !(k === 'schaap' && this.cam.zoom < .3)) { gl.bindVertexArray(d.vao); gl.drawArraysInstanced(gl.TRIANGLES, 0, d.n, d.aantal); } } }
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.depthMask(false);
     if (this.vonken.n) { alg(this.pVonk); gl.bindVertexArray(this.vonken.vao); gl.drawArrays(gl.POINTS, 0, this.vonken.n); }

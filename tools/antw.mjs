@@ -1,0 +1,3 @@
+// node tools/antw.mjs woord ... : wat zouden ze zeggen?
+import { kiesAntwoord } from '../js/antwoord.js'; const W = process.argv.slice(2);
+for (const w of W.length ? W : 'moeder liefde kaas sorry sanne waarom ikmisje kerst winter regen vrijheid stilte droom heimwee water muziek vader zomer schaap koffie voetbal klaas aljosja computer verdriet hoop genade licht oma vriendschap'.split(' ')) { const a = kiesAntwoord(w), b = kiesAntwoord(w, [], 'regen'), c = kiesAntwoord(w, [a.tekst], '', 'ne'); console.log(w.padEnd(12), a.tekst.padEnd(18), '| regen:', b.tekst.padEnd(18), '| met n,e:', c.tekst.padEnd(18), '|', a.kandidaten.slice(0, 3).join(', ')); }

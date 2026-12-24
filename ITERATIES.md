@@ -37,4 +37,7 @@ Elke ronde bekeek een nieuwe, onafhankelijke beoordelaar (een sub-agent zonder v
 ## Ronde 9: toegankelijkheid
 **Beoordelaar (8/10):** met één Enter kon je per ongeluk je land wissen, bladen melden zich niet, dorpen zijn alleen via het beeld bereikbaar, tekst op water is slecht leesbaar.
 **Veranderd:** dat alles hersteld, plus een dorpenlijst, regen via een knop en een tijdknop die ook op een korte tik werkt. Nieuw: *het land op de tast*. Ga met je ogen dicht over hun kaart: land bromt en trilt, zee zwijgt. En wie niets hoort, ziet het lied: het water rimpelt rond de letter die op dat moment gezongen wordt.
+## Ronde 10: dichter en dramaturg van het slot
+**Beoordelaar (8/10, als gesprek 5):** antwoorden zijn vaak anagramresten, tussen twee landen groeit niets, en na herladen verandert het antwoord.
+**Veranderd:** ze rijgen nu zelf zinnetjes en antwoorden op wat je zei ("winter": "we weten niet", "god": "goed", "vrede": "verder"). Nieuw: *het alfabet reist mee*. Elke nieuwe groep landers smokkelt één letter uit het vorige land mee als erfstuk dat niemand kan uitspreken, en gebruikt die in het antwoord. Oude woorden en antwoorden liggen als stille eilanden noordelijker in dezelfde zee; zoom ver uit en je leest het hele gesprek.
 
