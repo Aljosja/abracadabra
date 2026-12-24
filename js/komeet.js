@@ -61,13 +61,24 @@ export function noodlot(v, i, r) {
 // Wie van een eerder land komt, heeft iets onthouden. Bijna goed.
 export function sage(v, j, r) {
   const o = v.vorige; if (!o) return; const { w, a } = v._sage || (v._sage = { w: v.taal.leen(o.woord), a: v.taal.leen(o.antwoord) }), nu = x => v.taal.nu(x, 0, j, 0), d = v.leef[0] && v.naam(v.leef[0]), n = o.n || 1, p = () => v.taal.persoon(r);
-  const op = {
+  let op = {
     33: `De ouderen vertellen elke avond hoe het vroeger was: "Wij woonden op ${hoofd(nu(w))}, en iemand riep ons." De jongeren kijken naar buiten en zeggen dat het hier ook gewoon regent.`,
     139: `Bij het in slaap brengen zingt men in ${d}: "${nu(w)}, ${nu(w)}, ${nu(a)}." Niemand weet dat het een vraag was, en een antwoord.`,
     287: `Een kleine groep in ${d} houdt vol dat eilanden te lezen zijn, "net als de vorige keer". Ze heten de Lezers. Ze worden nergens voor uitgenodigd.`,
     ...(n > 1 ? { 409: `De Lezers tonen een lijst met ${n} oude landen, van moeder op kind doorgegeven. "Het is een gesprek," zeggen ze, "en wij zijn aan de beurt." Men biedt ze thee aan, en een dokter.` } : {}),
+    ...(n > 2 && o.eerste ? { 463: `Uit het hoofd, want schrijven durven ze niet, zeggen de Lezers op wat er in het allereerste land gezegd zou zijn: “${v.taal.leen(o.eerste)}”. Vier Lezers, vier uitspraken. Er komt een vijfde bij.` } : {}),
     541: `${p()}, een Lezer, roept op de markt welke letter ${d} volgens de overlevering is. Het blijkt een week later een krab.`,
     667: `De laatste Lezer sterft en laat een kist na met een lege kaart. Op de achterkant staat: "Kijk van boven."`,
     905: `Men opent de kist van de Lezers. "Ze hadden gelijk," zegt ${p()}. "Al die tijd. En wij gaven ze thee." Er komt een standbeeld van een stel mensen die nergens voor zijn uitgenodigd.`,
-  }[j]; if (op) v.meld('sage', op, j === 905 ? 3 : 2, v.leef[0], j === 287 ? { kant: 'Vergeef ons.' } : {});
+  }; const S = n % 3 === 2 ? { // het tweede, vijfde land: een wetenschap
+    287: `In ${d} opent een leerstoel Vergelijkende Eilandkunde. Uitgangspunt: "Vorige keer was het een ${[...(o.woord || 'o')][0]}, dus waarom nu niet?" Er zijn twee studenten. Eén is verdwaald.`,
+    541: `De leerstoel meet alle kusten op met een touwtje en publiceert een getal. Het getal klopt. Niemand vraagt waarvan.`,
+    667: `De leerstoel wordt opgeheven. De laatste hoogleraar draait het schoolbord om. Op de achterkant staat: "Kijk van boven."`,
+    905: `Het schoolbord hangt nu in de hal. "We hadden het college gewoon moeten volgen," zegt ${p()}.`,
+  } : n % 3 === 0 ? { // het derde, zesde: spijt
+    287: `De ouderen van ${d} schamen zich voor iets wat de vorige keer niet gezegd is. Ze weten niet meer wat. Eén keer per jaar blijft iedereen een avond op, voor het geval het nog te binnen schiet.`,
+    541: `${p()} schrijft een brief aan de vorige landen: "Wij hadden moeten vragen hoe het met u ging." De brief wordt in zee gelegd en komt drie keer terug.`,
+    667: `Het jaarlijkse opblijven wordt een feestje, en het feestje een vrije dag. In de laatste kamer waar nog licht brandt, ligt een kaart op tafel, ondersteboven.`,
+    905: `"Dát was het," zegt ${p()}, en gaat zitten. "We hadden terug moeten vragen hoe het met u is." Dus vragen ze het nu. Het blijft even stil, maar het is gevraagd.`,
+  } : {}; op = S[j] || op[j]; if (op) v.meld('sage', op, j === 905 ? 3 : 2, v.leef[0], j === 287 ? { kant: 'Vergeef ons.' } : {});
 }

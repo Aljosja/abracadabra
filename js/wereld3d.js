@@ -136,7 +136,8 @@ function bouwsel() {
   const gezicht = [], rond = (x, y, r, z, k) => { for (let i = 0; i < 10; i++) { const a = i * .6283, b = a + .6283; vlak(gezicht, [[x, y, z], [x + Math.cos(a) * r, y + Math.sin(a) * r, z], [x + Math.cos(b) * r, y + Math.sin(b) * r, z]], k); } };
   rond(0, .12, 1.12, 0, haar); rond(0, 0, .96, .05, [.99, .83, .70]); rond(-.34, .12, .13, .1, haar); rond(.34, .12, .13, .1, haar); rond(0, -.38, .17, .1, [.62, .28, .28]);
   const steen = [], grijs = [.62, .60, .66], stok = [.45, .30, .20]; blok(steen, .62, .5, 0, .34, grijs, [.72, .70, .74]); blok(steen, .13, .13, .345, .35, [.2, .18, .28]); const staf = []; blok(staf, .06, .045, .3, 1.75, stok);
-  return { huis, toren, boom, boot, schaap, mens, gezicht, steen, staf };
+  const ruine = [], mu = [.92, .90, .90]; { const muurtje = (a, b, hs) => { const n = hs.length - 1; for (const s of [1, -1]) for (let i = 0; i < n; i++) { const p = [a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n], q = [a[0] + (b[0] - a[0]) * (i + 1) / n, a[1] + (b[1] - a[1]) * (i + 1) / n], f = [[p[0], -.5, p[1]], [q[0], -.5, q[1]], [q[0], hs[i + 1], q[1]], [p[0], hs[i], p[1]]]; vlak(ruine, s > 0 ? f : [f[1], f[0], f[3], f[2]], mu); } }; muurtje([-.5, .36], [.5, .36], [.5, .42, .15, .1, .34]); muurtje([.5, .36], [.5, -.36], [.34, .55, .62]); muurtje([.5, -.36], [-.5, -.36], [.62, .3, .36, .08]); muurtje([-.5, -.36], [-.5, .36], [.08, .12, .5]); }
+  return { ruine, huis, toren, boom, boot, schaap, mens, gezicht, steen, staf };
 }
 
 export class Beeld {

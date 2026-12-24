@@ -98,4 +98,7 @@ Elke ronde bekeek een nieuwe, onafhankelijke beoordelaar (een sub-agent zonder v
 ## Ronde 29: museumconservator
 **Beoordelaar (museum 5/10):** een vaste lijst voorwerpen in een webwinkelraster; wat jij deed laat geen voorwerp na. Gewaagd: *het Depot van Aanrakingen*.
 **Veranderd:** bovenaan loopt een plank, de Weerkamer, met alles wat jij deed als natuurverschijnsel: regen op fles (zo hoog als jij drukte), een ontbrekend ogenblik in een pot, een doos met donker. Elk bordje zit er stellig naast. Wie niets deed, krijgt gelabelde potten lucht. Na 903 is de nieuwste aanwinst jouw eigen vingerveeg over deze plank: "Nog warm" (`js/depot.js`). Voorwerpen hebben een vindplaats en de regenmeter klopt.
+## Ronde 30: iemand die voor de vijfde keer opent
+**Beoordelaar (als lang gesprek 5/10):** de kist met erfletters krimpt in plaats van groeit, het startscherm vergeet het gesprek, elk volgend land heeft dezelfde Lezers. Gewaagd: *hetzelfde water*.
+**Veranderd:** zeg je een woord dat je al eens zei, dan komt er geen nieuw land. Je landt op hetzelfde, afgekalfde eiland, tussen de muren van de vorigen. Ze vinden jouw oude antwoord op een plank en houden het voor een plaatsnaam. In 908 begrijpen ze het: "Dan was het geen vergissing. Dan meende u het." De app meldt niets, je ontdekt het door jezelf te herhalen (`js/eerder.js`). Woorden in zee slijten door op jouw kalender. Zolang je niets zegt, ligt op het startscherm nog wat zij het laatst zeiden. De Lezers zijn om de beurt sekte, wetenschap en spijt.
 
