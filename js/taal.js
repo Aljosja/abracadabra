@@ -1,7 +1,7 @@
 // De taal van het eiland. IJzeren regel: er bestaan alleen letters uit het woord zelf.
 import { toeval } from './toeval.js';
 const KL = 'aeiouy';
-export const kaal = w => w.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ø/g, 'o').replace(/æ/g, 'ae').replace(/[^a-z]/g, '');
+export const kaal = w => w.toLowerCase().replace(/ı/g, 'i').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ø/g, 'o').replace(/æ/g, 'ae').replace(/[^a-z]/g, '');
 export const hoofd = s => s ? s[0].toUpperCase() + s.slice(1) : s;
 const VERWANT = ['pbfvw', 'tdszc', 'kgqcxh', 'lrnm', 'ieyj', 'aeo', 'ouw'];
 
@@ -32,7 +32,8 @@ export class Taal {
     for (let i = 0; i < 40; i++) { w = this.greep(r); if (w.length < min || r.kans(.35)) w += this.greep(r); w = net(w).slice(0, max + (i >> 3)); if (w.length >= min && !this.gebruikt.has(w)) break; }
     this.gebruikt.add(w); return w;
   }
-  persoon(r) { let a = net(this.greep(r) + this.greep(r) + (r.kans(.3) ? this.greep(r) : '')); if (a.length < 3) a += this.greep(r); let b = net(this.greep(r) + this.greep(r)); return hoofd(a) + (r.kans(.55) ? ' ' + hoofd(b.length < 3 ? net(b + this.greep(r)) : b) : ''); }
+  stip(w) { return this.stiploos ? w.replace(/i/g, 'ı').replace(/j/g, 'ȷ') : w; }
+  persoon(r) { let a = net(this.greep(r) + this.greep(r) + (r.kans(.3) ? this.greep(r) : '')); if (a.length < 3) a += this.greep(r); let b = net(this.greep(r) + this.greep(r)); return this.stip(hoofd(a) + (r.kans(.55) ? ' ' + hoofd(b.length < 3 ? net(b + this.greep(r)) : b) : '')); }
   maakWetten() {
     const { V, C } = this, r = this.r, l = [];
     const kl = V.length ? `[${V.join('')}]` : '(?!)', me = C.length ? `[${C.join('')}]` : '(?!)';
@@ -56,6 +57,7 @@ export class Taal {
       const nu = keten[keten.length - 1].v; let n = net(this.zonder(wet.f(nu), wet.jaar)); if (n.length < 2 && (this.dood || []).some(d => d.jaar === wet.jaar)) n = this.letters.slice(0, 2).join('') + n;
       if (n.length >= 2 && n !== nu && n !== this.woord) keten.push({ v: n, jaar: wet.jaar, wet: wet.n });
     }
+    const s = this.stiploos; if (s && b >= s && /[ij]/.test(keten[keten.length - 1].v)) { let i = keten.findIndex(k => k.jaar >= s); if (i && (i < 0 || keten[i].jaar > s)) { if (i < 0) i = keten.length; if (/[ij]/.test(keten[i - 1].v)) keten.splice(i, 0, { v: keten[i - 1].v, jaar: Math.max(s, a), wet: 'Het weglaten van de stip' }); } for (const k of keten) if (k.jaar >= s) k.v = this.stip(k.v); }
     return keten;
   }
   // Een letter die in zee verdwijnt, verdwijnt ook uit elke mond.
@@ -65,7 +67,7 @@ export class Taal {
     this.wetten.splice(bijWet, 0, { n: `Het verdrinken van de ${l}`, u: `De ${l} is er niet meer. Mensen beginnen woorden en houden halverwege even op.`, f: w => w, jaar, gewest: -1 });
   }
   nu(w, a, b, g) { const k = this.verloop(w, a, b, g); return k[k.length - 1].v; }
-  naam(r, jaar = 0, gewest = 0) { const a = r.kies(EERST), b = r.kies(TWEEDE), va = this.nu(this.lex[a], 0, jaar, gewest), vb = this.nu(this.lex[b], 0, jaar, gewest); return { a, b, va, vb, bron: this.lijm(va, vb) }; }
+  naam(r, jaar = 0, gewest = 0) { const a = r.kies(EERST), b = r.kies(TWEEDE), va = this.nu(this.lex[a], 0, jaar, gewest), vb = this.nu(this.lex[b], 0, jaar, gewest); return { a, b, va, vb, bron: this.lijm(va, vb).replace(/ı/g, 'i').replace(/ȷ/g, 'j') }; }
   // Volksetymologie: de bewoners horen er heel andere woorden in.
   volks(d, jaar) {
     const r = toeval('volks' + d.bron + d.id), n = this.nu(d.bron, d.jaar, jaar, d.letter), over = (a, b) => { let k = 0; while (k < a.length && a[k] === b[k]) k++; return k; };

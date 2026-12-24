@@ -7,7 +7,7 @@ const V = { aa: [[760, 1320, 2550]], a: [[700, 1080, 2500]], ee: [[420, 2080, 26
 const M = { m: ['n', [250, 1000, 2200]], n: ['n', [250, 1500, 2500]], ng: ['n', [250, 2000, 2700]], l: ['n', [350, 1100, 2700]], r: ['r', [450, 1300, 1700]], j: ['n', [280, 2250, 3000]], w: ['n', [300, 700, 2200]],
   s: ['s', 6500, 3, .9], z: ['s', 5600, 3, .5, 1], f: ['s', 4200, .8, .5], v: ['s', 3600, .8, .35, 1], x: ['s', 1700, 2.2, .8], h: ['s', 1300, 1, .4], p: ['p', 700, 1.2, .8], b: ['p', 500, 1.2, .5, 1], t: ['p', 4300, 1.4, .7], d: ['p', 3300, 1.4, .4, 1], k: ['p', 1900, 2.5, .8] };
 const KL = 'aeiouy', TWEE = { ij: 'ij', ei: 'ij', ou: 'ou', au: 'ou', ui: 'ui', eu: 'eu', ie: 'ie', oe: 'oe', aa: 'aa', ee: 'ee', oo: 'oo', uu: 'uu' };
-export function fonemen(tekst) {
+export function fonemen(tekst) { tekst = tekst.replace(/ı/g, 'i').replace(/ȷ/g, 'j');
   const u = []; const duw = (o, i) => { o.i0 = i; u.push(o); };
   for (const w0 of tekst.toLowerCase().split(/\s+/)) {
     const w = kaal(w0), laatste = [...w].reduce((s, c, i) => KL.includes(c) ? i : s, -1); let eerder = 0;

@@ -43,4 +43,7 @@ Elke ronde bekeek een nieuwe, onafhankelijke beoordelaar (een sub-agent zonder v
 ## Ronde 11: kind van 9
 **Beoordelaar (als speelgoed 4/10):** alles behalve dorpen zwijgt als je erop tikt, en een trage tik wordt een regenbui.
 **Veranderd:** schapen springen en blaten met een klinker uit jouw woord, boten keren om, torens luiden per eiland een eigen toon, bergen echoën hun naam telkens een letter korter, uit de binnenzee komt een steentje terug. Nieuw: *schapenschrift*. Sleep een schaap en de kudde loopt je vinger na. Schrijf je een letter, dan blijven ze zo staan en vinden de mensen dat raar.
+## Ronde 12: letterontwerper
+**Beoordelaar (8/10):** de vorm van de letters is decor, hun schrift wordt nooit echt schrift, rechte aanhalingstekens, afgesneden tekens. Gewaagd: *de punt wil weg*.
+**Veranderd:** de vorm bepaalt nu het lot (`js/vorm.js`): op een o loop je rond, op een x ontstaat een file, een l heeft uiteinden die elkaar nooit zagen. In 476 roept de stip van de i de onafhankelijkheid uit. Regent het niet op tijd, dan drijft hij weg en schrijft iedereen voortaan ı, ook in het antwoord. Woorden zonder i of j graven een kanaal door de dunste haal, en jij ziet een spelfout ontstaan. Hun kaart en tekens zijn geschreven met de eilandvormen zelf: brandijzer, riet, haastige hand. Gekrulde aanhalingstekens.
 
