@@ -191,7 +191,7 @@ export class Beeld {
       f('uNacht', na); f('uTijd', tijd); f('uKantel', this.kantel); f('uMist', this.afst * 1.7 + this.W * 1.3 * this.kantel + this.haal * 9); f('uOud', this.oud); f('uRijs', this.rijs); f('uHaal', this.haal); f('uDetail', this.afst * Math.tan(this.fov / 2) * 2 / c.height); f('uSchets', this.schets ? 1 : 0); f('uGroei', this.groei); f('uPx', c.height / (2 * Math.tan(this.fov / 2)));
       if (u.uH) { gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, this.tH); gl.uniform1i(u.uH, 0); } if (u.uCult) { gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, this.tC); gl.uniform1i(u.uCult, 1); gl.activeTexture(gl.TEXTURE0); } };
     alg(this.pLand); gl.bindVertexArray(this.mesh.vao); gl.drawElements(gl.TRIANGLES, this.mesh.n, gl.UNSIGNED_INT, 0);
-    if (!this.schets) { alg(this.pDing); for (const k in this.dingen) { const d = this.dingen[k]; if (d.aantal) { gl.bindVertexArray(d.vao); gl.drawArraysInstanced(gl.TRIANGLES, 0, d.n, d.aantal); } } }
+    if (!this.schets) { alg(this.pDing); for (const k in this.dingen) { const d = this.dingen[k]; if (d.aantal && !(k === 'schaap' && this.cam.zoom < .3)) { gl.bindVertexArray(d.vao); gl.drawArraysInstanced(gl.TRIANGLES, 0, d.n, d.aantal); } } }
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.depthMask(false);
     if (this.vonken.n) { alg(this.pVonk); gl.bindVertexArray(this.vonken.vao); gl.drawArrays(gl.POINTS, 0, this.vonken.n); }
     if (this.bui[3] > .02 && !this.schets) { gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); alg(this.pRegen); gl.bindVertexArray(this.regen.vao); gl.drawArrays(gl.LINES, 0, this.regen.n); }

@@ -30,3 +30,7 @@ Elke ronde bekeek een nieuwe, onafhankelijke beoordelaar (een sub-agent zonder v
 **Beoordelaar (museum 4/10):** bijna altijd dezelfde collectie, jaartallen botsen met de kroniek, een raster in plaats van een verhaal.
 **Veranderd:** jaartallen komen uit de kroniek. Wat jij deed ligt er nu bij: de fles, de vrijgehouden stoel, het gefluisterde woord, een deurklink van het verdronken eiland. Conservatoren strepen elkaars bordjes door. Nieuw: een sokkel waar "iets hoort", en je kunt één stuk *meenemen*. Er wordt een onschuldige gearresteerd.
 
+## Ronde 8: prestaties en batterij
+**Beoordelaar (8/10):** geen herstel na een grafische storing, geluid blijft draaien als het uit staat, volle snelheid achter een open blad.
+**Veranderd:** herstel na contextverlies, geluid gaat echt slapen, 30 beelden per seconde in rust en zes achter een blad, het beeld past zijn scherpte aan het toestel aan. Nieuw: *jouw batterij is hun lampolie*. Onder de 20% gaan ze op rantsoen, en aan de lader beleven ze een tweede zonsopgang die ze voortaan elk jaar vieren.
+

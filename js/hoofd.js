@@ -17,9 +17,10 @@ const canvas = $('#wereld'), nc = $('#namen'), ng = nc.getContext('2d'), klank =
 let beeld; try { beeld = new Beeld(canvas); } catch (e) { console.error(e); $('#vraag').textContent = 'Dit toestel kan geen land tekenen. Probeer een andere browser.'; body.dataset.fase = 'begin'; throw e; }
 let volk = null, bouw = null, land = null, fase = 'laden', snel = false, rest = 0, tijd = 0, vorig = performance.now(), nachtDoel = 0, zonHand = null, vlucht = null, antw = null, open = null, laatsteBouw = 0, teller = 0;
 
+let fijnheid = 1;
 // ---------- maat ----------
 function maat() {
-  const d = Math.min(devicePixelRatio || 1, 2) * (window.__dpr || 1), w = innerWidth, h = fase === 'begin' && window.visualViewport ? Math.round(visualViewport.height) : innerHeight;
+  const d = Math.min(devicePixelRatio || 1, 2) * fijnheid, w = innerWidth, h = fase === 'begin' && window.visualViewport ? Math.round(visualViewport.height) : innerHeight;
   canvas.style.height = nc.style.height = h + 'px'; for (const c of [canvas, nc]) { c.width = Math.round(w * d); c.height = Math.round(h * d); } nc._d = d;
 }
 addEventListener('resize', maat); window.visualViewport && visualViewport.addEventListener('resize', maat);
@@ -43,8 +44,8 @@ function zetFase(f) { fase = f; body.dataset.fase = f; maat(); }
 const maakLand = w => new Promise((ok, fout) => { const z = zetWoord(w); const k = new Worker(new URL('./land.worker.js', import.meta.url), { type: 'module' }); k.onmessage = e => { ok({ ...z, ...e.data }); k.terminate(); }; k.onerror = fout; k.postMessage({ z: { ...z }, woord: w }); });
 
 async function schep(woord, oud = null) {
-  zetFase('schepping'); if (staat.geluid) klank.start(); klank.zing(woord); geluidknop();
-  const vorige = staat.gesprek[staat.gesprek.length - 1] || null, l = await maakLand(woord); land = l; beeld.land(l); beeld.rijs = oud ? 1 : .15; rijs = beeld.rijs;
+  zetFase('schepping'); antw = null; schrift = null; zinkT = null; $('#slot').hidden = true; if (staat.geluid) klank.start(); klank.zing(woord); geluidknop();
+  const vorige = staat.gesprek[staat.gesprek.length - 1] || null, l = await maakLand(woord).catch(async () => { const m = await import('./land.js'), z = zetWoord(woord); return { ...z, ...m.vorm(z, woord) }; }); land = l; beeld.land(l); beeld.rijs = oud ? 1 : .15; rijs = beeld.rijs;
   beeld.cam = { x: l.W / 2, z: l.H / 2, zoom: 0, draai: 0, extra: 0 };
   staat.nu = oud || { woord, jaar: -1, ingrepen: [], sinds: Date.now() }; volk = new Volk(woord, l, staat.nu.ingrepen, vorige); bouw = new Bebouwing(volk); teller = 0;
   let weg = 0; if (oud) { volk.tot(oud.jaar); const u = (Date.now() - (oud.laatst || Date.now())) / 36e5; if (oud.jaar < 880 && u > .08) { weg = Math.min(880 - oud.jaar, Math.round(u * 12)); const n = volk.kroniek.length; volk.tot(oud.jaar + weg); if (weg > 3) weg = { jaren: weg, nieuw: volk.kroniek.slice(n) }; } }
@@ -225,9 +226,12 @@ function zinkend() {
 
 // ---------- beeldlus ----------
 const zacht = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
-let traagheid = [];
+let traag = 16, traagSinds = 0;
 function beeldje(nu) {
-  const dt = Math.min(TEST ? .4 : .1, (nu - vorig) / 1000); vorig = nu; tijd += dt;
+  if (!TEST) requestAnimationFrame(beeldje);
+  const druk = vlucht || vingers.size || bui || snel || fase === 'begin' || antw || zinkT !== null, wil = TEST || druk ? 0 : open || !$('#kaartje').hidden ? 160 : 31; if (nu - vorig < wil) return;
+  if (druk && !TEST) { const f = nu - vorig; traag = traag * .95 + Math.min(80, f) * .05; if (traag > 30 && fijnheid > .5 && nu - traagSinds > 2500) { fijnheid *= .82; traag = 16; traagSinds = nu; maat(); } }
+  const dt = Math.min(TEST ? .4 : .17, (nu - vorig) / 1000); vorig = nu; tijd += dt;
   if (vlucht) { vlucht.t += dt; const t = klem(vlucht.t / vlucht.duur, 0, 1); if (vlucht.t > 0) { const e = zacht(t), c = beeld.cam, a = vlucht.van, b = vlucht.doel; for (const k of ['x', 'z', 'draai', 'extra']) c[k] = (a[k] || 0) * (1 - e) + (b[k] || 0) * e; const boog = Math.sin(t * Math.PI) * Math.min(.16, Math.hypot(a.x - b.x, a.z - b.z) / (beeld.W * 4)); c.zoom = klem(a.zoom * (1 - e) + b.zoom * e - (vlucht.duur > 1 ? boog : 0), 0, 1); } if (t >= 1) vlucht = null; }
   rijs += (1 - rijs) * Math.min(1, dt * (fase === 'begin' ? 5 : 1.1)); beeld.rijs = rijs; beeld.nacht += ((fase === 'begin' || fase === 'schepping' ? 0 : nachtDoel) - beeld.nacht) * Math.min(1, dt * (TEST ? 3 : .9));
   if (fase === 'leven') {
@@ -237,13 +241,22 @@ function beeldje(nu) {
     const { boten, lichten } = bouw.varen(tijd, beeld), vk = beeld.nacht > .3 ? lichten.map((v, i) => i % 8 === 7 ? v * beeld.nacht : v) : [];
     nachtschrift(boten, vk);
     if (antw) { const t = tijd - antw.t0; for (const b of antw.boten) { const q = klem((t - b.t - 1.5) / b.d, 0, 1), e = zacht(q), n = Math.sin(e * 3.14159) * b.k; if (t < b.t + 1.5) continue; const x = b.x + (b.X - b.x) * e + n, y = b.y + (b.Y - b.y) * e + Math.sin(tijd * .8 + b.f) * .25, h = Math.max(0, beeld.hoogte(x, y)) + land.haal * .06; boten.push(x, y, land.haal * .05, b.f, 1, 1, 1, 2); vk.push(x, h, y, land.haal * (.34 + .05 * Math.sin(tijd * 5 + b.f * 9)), 1, .66, .28, .85); } }
-    beeld.zet('boot', boten); beeld.zetVonken(vk);
+    if (volk.schaars && !antw) for (let i = 7; i < vk.length; i += 8) vk[i] *= .3; beeld.zet('boot', boten); beeld.zetVonken(vk);
     if (tijd > (loop.k || 0)) { loop.k = tijd + .4; const c = beeld.cam, D = volk.leef.map(d => [Math.hypot(d.x - c.x, d.y - c.z), d]).sort((a, b) => a[0] - b[0]).slice(0, 3).map(a => volk.naam(a[1])); klank.zet({ zoom: c.zoom, nacht: beeld.nacht > .5, namen: D, woorden: Object.values(volk.taal.lex).slice(-22) }); }
     if (regelTijd > 0 && (regelTijd -= dt) <= 0) regel('');
   }
   voetDoel = fase === 'begin' || fase === 'laden' ? 0 : antw && !$('#slot').hidden ? $('#slot').offsetHeight + 118 : $('#balk').offsetHeight + (innerWidth < 820 ? 60 : 0); beeld.voetPx = (beeld.voetPx || 0) + (voetDoel - (beeld.voetPx || 0)) * Math.min(1, dt * 2);
-  beeld.teken(tijd); namen(); if (!TEST || !window.__stil) requestAnimationFrame(beeldje);
+  beeld.teken(tijd); namen(); if (TEST && !window.__stil) requestAnimationFrame(beeldje);
 }
+
+// Verlies van de grafische kaart: alles staat al opgeslagen, dus gewoon opnieuw openen.
+canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); bewaarNu(); }); canvas.addEventListener('webglcontextrestored', () => location.reload());
+
+// Jouw batterij is hun lampolie.
+if (navigator.getBattery) navigator.getBattery().then(b => {
+  const kijk = () => { if (!volk || fase !== 'leven' || volk.jaar < 60 || volk.jaar > 940) return; const I = staat.nu.ingrepen; if (b.level < .2 && !b.charging && !volk.schaars) ingreep({ type: 'olie', x: 0, y: 0 }); else if (b.charging && volk.schaars) ingreep({ type: 'dageraad', x: 0, y: 0 }); };
+  b.addEventListener('levelchange', kijk); b.addEventListener('chargingchange', kijk); setInterval(kijk, 2e4);
+}).catch(() => {});
 
 // ---------- start ----------
 (async () => {

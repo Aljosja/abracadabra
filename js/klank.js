@@ -60,7 +60,7 @@ export class Klank {
       t += d;
     } k.v.gain.setTargetAtTime(0, t, g); k.s.gain.setTargetAtTime(0, t, g); return t;
   }
-  stop() { if (this.ac) this.m.gain.setTargetAtTime(0, this.ac.currentTime, .3); this.aan = false; }
+  stop() { this.aan = false; if (this.ac) { this.m.gain.setTargetAtTime(0, this.ac.currentTime, .3); setTimeout(() => { if (!this.aan) this.ac.suspend(); }, 1500); } }
   grond(w) { return 98 * Math.pow(2, [0, 2, 3, 5, 7, 8, 10][hash(kaal(w) || 'a') % 7] / 12); }
   zing(woord) { // de eindeloos gerekte uitspraak
     this.woord = woord; clearTimeout(this.t); if (!this.ac) return; const h = hash(kaal(woord) || 'a'), sch = [0, 0, 3, 5, 7, 3, 0, -2]; let i = 0; const f = fonemen(woord);

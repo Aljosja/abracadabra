@@ -141,6 +141,8 @@ export class Volk {
   oer(v = 0) { const o = this.taal.oervorm(this.jaar, v); return this.zonk ? o.slice(0, this.zonk.k + 1) + '?' + o.slice(this.zonk.k + 2) : o; }
   dichtst(x, y) { let b = null, bd = 1e9; for (const d of this.leef) { const a = Math.hypot(d.x - x, d.y - y); if (a < bd) { bd = a; b = d; } } return [b, bd]; }
   verwerk(i, r) {
+    if (i.type === 'olie') { this.schaars = this.jaar; this.meld('olie', r.kies([`Lampolie is schaars. Niemand weet waar het aan ligt. De eilanden gaan op rantsoen: één lamp per straat, en verhalen alleen in het donker.`, `De lampen branden laag. Een geleerde meent dat er "ergens een voorraad opraakt, heel groot en heel ver weg".`]), 3); return; }
+    if (i.type === 'dageraad') { if (!this.schaars) return; this.schaars = 0; const f = hoofd(this.lexNu().vuur || this.lexNu().maan); this.dageraden = (this.dageraden || 0) + 1; this.meld('dageraad', this.dageraden > 1 ? `Weer een tweede zonsopgang op één dag. Men wekt de kinderen: het is ${f}!` : `Midden op de avond wordt het nog een keer ochtend. Alle lampen branden vanzelf. Sindsdien viert men elk jaar ${f}, het feest van het licht dat iemand ergens in een stopcontact deed. Wat een stopcontact is, weet niemand.`, 3); return; }
     if (i.type === 'steel') {
       const p = this.dief = { stuk: i.stuk, jaar: this.jaar, p: this.taal.persoon(r) }; this.meld('diefstal', `Uit het museum is een topstuk verdwenen: "${i.stuk}". Geen braak, geen sporen, wel een vage geur van buiten. ${p.p} wordt aangehouden, want die stond het dichtst bij.`, 3, null, { kant: `Wij weten nu wie het was. Wij zeggen niets.` }); return;
     }
