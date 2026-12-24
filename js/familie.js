@@ -12,12 +12,18 @@ export class Familie {
     if (!this.steen) return; const s = this.steen;
     if (s.d.weg && !s.verhuisd) { this.steen = this.zoekPlek(v.leef[0]); this.steen.verhuisd = true; this.steen.stok = s.stok; m(`De familie ${A} kwam met lege handen uit het water. Op één ding na. Hij was zwaar en niemand vroeg waarom. De steen ligt nu in ${v.naam(this.steen.d)}.`); return; }
     if (j === 107) m(`${this.heet(0)} ${A} sterft, in het voorjaar, zonder haast. ${this.heet(1)} zet de stok terug in de steen en laat hem daar staan.`);
+    const x = (t, o = {}) => v.meld('achteruit', t, 2, s.d, o), n = () => v.naam(s.d); // de grap was rouw
+    if (j === 108) x(`${this.heet(1)} gaat elke dinsdag naar het graf van ${this.heet(0)}, en loopt achteruit terug naar huis. Zo blijft het het langst in zicht.`);
+    if (j === 163) x(`Kinderen in ${n()} lopen op dinsdag achteruit, "zoals de oude ${this.heet(1)} deed". Ze botsen tegen alles op en vinden het prachtig.`);
+    if (j === 419) x(`In ${n()} sterft de laatste die weet waarom men er op dinsdag achteruit loopt. Er was niemand die ernaar vroeg.`);
+    if (j === 702) x(`Het Kampioenschap Achteruitlopen van ${n()} krijgt een reglement van veertig bladzijden. Omkijken mag niet. Bij artikel één staat: "Reden: traditie".`);
+    if (j === 944) x(`Bij de steen loopt vanavond iemand achteruit naar huis, stap voor stap, met het gezicht omhoog. Het is dinsdag. Zo blijft u het langst in zicht.`, { kant: 'Nu weten wij het weer.' });
     if (j === 231) m(`Bij ${v.naam(s.d)} staat een stok in een steen. Niemand weet nog van wie. ${this.heet(2)} ${A}, acht jaar oud, gaat er na school even zitten, "omdat hij anders zo alleen is".`);
     if (j === 377) { m(`Een storm breekt de stok. De volgende ochtend staat er een nieuwe. ${this.heet(3)} ${A} weet nergens van en heeft splinters in de hand.`); }
     if (j === 548) m(`De familie ${A} vertrekt naar een ander eiland. ${this.heet(4)} zegt iedereen gedag, en de steen het laatst.`);
     if (j === 694) { s.stok = false; m(`De stok is weg, wie weet hoe lang al. In het gat staat regenwater, met een rondje lucht erin. ${this.heet(5)} ${A} bukt zich en kijkt lang naar beneden, naar boven.`, { kant: 'Daar was u dus. In een steen.' }); }
     if (j === 840) { this.moa = `${this.heet(6)} ${A}`; v.geleerden[5] = this.moa; }
-    if (j === 873) { s.stok = true; m(`${this.moa}, eenentwintig, vindt op het strand een stok en in het gras een steen waar hij in past. "Toevallig," zegt ze. Ze gaat erop zitten en schuift, zonder te weten voor wie, een stukje op.`, { kant: 'De steen wist het nog.' }); }
+    if (j === 873) { s.stok = true; m(`${this.moa}, negentien, vindt op het strand een stok en in het gras een steen waar hij in past. "Toevallig," zegt ze. Ze gaat erop zitten en schuift, zonder te weten voor wie, een stukje op.`, { kant: 'De steen wist het nog.' }); }
     if (j === 937) m(`${this.moa} is oud nu. Elke avond zit ze op de steen. Vanavond kijkt ze op en vraagt: "Zit u daar alleen?" Er komt geen antwoord. Ze blijft tot het donker is, voor het geval van wel.`);
   }
 }

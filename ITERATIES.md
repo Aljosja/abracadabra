@@ -74,3 +74,7 @@ Elke ronde bekeek een nieuwe, onafhankelijke beoordelaar (een sub-agent zonder v
 **Beoordelaar (landschap 5/10):** er is geen lucht, kaartlijnen op het water als je op straat staat, huizen half in de berg, jaar 100 en 900 lijken te veel op elkaar. Gewaagd: *het land slijt zoals hun taal*.
 **Veranderd:** een echte lucht met wolken, zonnegloed en sterren; verre kammen worden blauwer. Oerwoud wordt gekapt, hellingen krijgen terrassen, na 600 komt aanplant in rijen. Huizen staan op een sokkel. En als een klankwet een letter raakt, kalft precies dat eiland af. Het teken op papier verandert niet mee: zo ontstaat spelling.
 
+## Ronde 22: literair redacteur
+**Beoordelaar (8/10):** "moeder" en "stilte" zijn bijna hetzelfde boek met andere namen, elke zin eindigt op dezelfde droge pointe, en niets doet pijn. Gewaagd: *de grap was rouw*.
+**Veranderd:** elk woord heeft een aard (stil, warm, ruw, licht), naar betekenis of anders naar klank; verhalen die niet passen vallen weg en veertig nieuwe, vaak ernstige, komen erbij (`js/aard.js`). Een weduwnaar of weduwe loopt in 108 achteruit weg van een graf, om het zo lang mogelijk te zien. In 163 spelen kinderen het na, in 419 sterft de laatste die weet waarom, in 702 is het een sport met reglement. In 944 loopt iemand achteruit weg van jou. Een reeks pointes geschrapt.
+

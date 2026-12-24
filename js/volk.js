@@ -4,6 +4,7 @@ import { Taal, hoofd, kaal } from './taal.js';
 import { kiesAntwoord } from './antwoord.js';
 import { Vormen } from './vorm.js';
 import { Familie } from './familie.js';
+import { boek } from './aard.js';
 import { gebaar, rite, onthoud } from './gebaren.js';
 import { blik, dag, sage, noodlot } from './komeet.js';
 import { ALLEDAAGS, THEORIEEN, DENKBEELDEN } from './verhalen.js';
@@ -24,7 +25,7 @@ export class Volk {
     this.zeeen = land.zeeen.map(z => ({ ...z, naam: hoofd(this.taal.wortel(r, 3, 5)) }));
     this.toppen = land.letters.filter(l => l.top && l.opp > 120).map(l => ({ x: l.top.x, y: l.top.y, h: l.top.h, letter: l.k, naam: hoofd(this.taal.wortel(r, 3, 5)) }));
     this.gewesten = land.letters.map((l, i) => ({ letter: l.l, naam: hoofd(this.taal.wortel(r, 3, 5)), k: i }));
-    this.verhalen = r.schud(ALLEDAAGS); this.vi = 0;
+    const bk = boek(ALLEDAAGS, woord, r); this.verhalen = bk.rij; this.aard = bk.aard; this.vi = 0;
     this.erf = vorige && vorige.erfNu || ''; this.antwoord = kiesAntwoord(woord, vorige ? [vorige.antwoord] : [], '', this.erf);
     this.boog = this.maakBoog(r); this.vormen = new Vormen(this, toeval('vorm:' + woord)); this.familie = new Familie(this, toeval('familie:' + woord)); this.gehad = new Set();
     this.volgend = 9; this.wetI = 0;
@@ -71,7 +72,7 @@ export class Volk {
     }
     const nieuwEiland = !bewoond.has(b.letter), d = this.sticht(b, bu, r), n = this.naam(d), o = this.naam(bu), G = this.gewesten[b.letter].naam;
     if (!this.redenen || !this.redenen.length) this.redenen = r.schud(VERTREK); const Z = tel(3 + r.int(9)), bet = `"${d.a} ${d.b}"`;
-    if (nieuwEiland) this.meld('oversteek', `Een boot uit ${o} bereikt een onbekend eiland. Ze noemen het ${G} en bouwen er ${n}, wat "${d.a} ${d.b}" betekent.`, 2, d);
+    if (nieuwEiland) this.meld('oversteek', `Een boot uit ${o} vaart verkeerd en blijft. Het eiland heet voortaan ${G}. Het eerste huis heet ${n}, "${d.a} ${d.b}", en 's avonds brandt er licht.`, 2, d);
     else this.meld('stichting', this.redenen.pop()(o, n, Z, bet, this.taal.persoon(r)), 1, d);
   }
 
@@ -215,7 +216,7 @@ const VERTREK = [
   (o, n, Z, b) => `${hoofd(Z)} gezinnen uit ${o} volgen een beek om te zien waar hij heen gaat. Naar ${n}, ${b}, blijkt.`,
   (o, n, Z, b, p) => `${p} wijst op een vlek op de kaart en zegt: "Daar." Het is een vlek. Toch staat er een jaar later ${n}, ${b}.`,
   (o, n, Z, b) => `Om de drukte in ${o} te ontlopen bouwt iedereen tegelijk een buitenhuis op dezelfde plek. Het heet nu ${n}, ${b}.`,
-  (o, n, Z, b) => `${n}, ${b}, wordt gesticht vanuit ${o} met een duidelijk plan. Het plan waait weg. Het dorp blijft.`,
+  (o, n, Z, b) => `Uit ${o} komen mensen met een plan op papier. Het waait de eerste avond weg. Ze gaan bij elkaar zitten, en zo staan de huizen er nog: ${n}, ${b}.`,
 ];
 const DUIDING = [
   ['een stinkende kaas', (v, d) => `In ${d} is "${v}" nu de naam van een kaas. Hij stinkt, maar met overtuiging.`, (v, d) => `"${v}" betekent inmiddels ook: iemand die te lang op bezoek blijft.`],
