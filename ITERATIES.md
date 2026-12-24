@@ -34,3 +34,7 @@ Elke ronde bekeek een nieuwe, onafhankelijke beoordelaar (een sub-agent zonder v
 **Beoordelaar (8/10):** geen herstel na een grafische storing, geluid blijft draaien als het uit staat, volle snelheid achter een open blad.
 **Veranderd:** herstel na contextverlies, geluid gaat echt slapen, 30 beelden per seconde in rust en zes achter een blad, het beeld past zijn scherpte aan het toestel aan. Nieuw: *jouw batterij is hun lampolie*. Onder de 20% gaan ze op rantsoen, en aan de lader beleven ze een tweede zonsopgang die ze voortaan elk jaar vieren.
 
+## Ronde 9: toegankelijkheid
+**Beoordelaar (8/10):** met één Enter kon je per ongeluk je land wissen, bladen melden zich niet, dorpen zijn alleen via het beeld bereikbaar, tekst op water is slecht leesbaar.
+**Veranderd:** dat alles hersteld, plus een dorpenlijst, regen via een knop en een tijdknop die ook op een korte tik werkt. Nieuw: *het land op de tast*. Ga met je ogen dicht over hun kaart: land bromt en trilt, zee zwijgt. En wie niets hoort, ziet het lied: het water rimpelt rond de letter die op dat moment gezongen wordt.
+

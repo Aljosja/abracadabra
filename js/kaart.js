@@ -26,6 +26,7 @@ export function hunKaart(cv, volk, jaar) {
   // wat men niet weet, vult men met dieren
   if (k < .75) { const n = k < .3 ? 3 : 2; for (let q = 0; q < n; q++) for (let p = 0; p < 40; p++) { const x = 50 + r.int(w - 100), y = 45 + r.int(h - 90); if (land[y * w + x] || rand(x, y, 38)) continue; vis(g, x, y, 26 + r() * 16, r, inkt); break; } }
   g.strokeStyle = inkt; g.lineWidth = 2; g.strokeRect(7, 7, w - 14, h - 14); g.lineWidth = 1; g.strokeRect(12, 12, w - 24, h - 24);
+  return (x, y) => { const X = Math.round(x * w), Y = Math.round(y * h), k = X >= 0 && Y >= 0 && X < w && Y < h ? land[Y * w + X] : 0; if (!k) return 0; let d = 1; while (d < 16 && land[Y * w + X + d] && land[Y * w + X - d] && land[(Y + d) * w + X] && land[(Y - d) * w + X]) d++; return .2 + d / 12; }; // voor de tast
 }
 function vis(g, x, y, s, r, inkt) {
   g.save(); g.translate(x, y); if (r.kans(.5)) g.scale(-1, 1); g.strokeStyle = inkt; g.lineWidth = 1.7; g.beginPath(); g.moveTo(-s, 0); g.quadraticCurveTo(-s * .2, -s * .85, s * .6, -s * .1); g.lineTo(s, -s * .5); g.quadraticCurveTo(s * .85, 0, s, s * .4); g.lineTo(s * .6, 0); g.quadraticCurveTo(-s * .2, s * .6, -s, 0); g.stroke();

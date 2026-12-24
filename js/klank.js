@@ -8,15 +8,15 @@ const M = { m: ['n', [250, 1000, 2200]], n: ['n', [250, 1500, 2500]], ng: ['n', 
   s: ['s', 6500, 3, .9], z: ['s', 5600, 3, .5, 1], f: ['s', 4200, .8, .5], v: ['s', 3600, .8, .35, 1], x: ['s', 1700, 2.2, .8], h: ['s', 1300, 1, .4], p: ['p', 700, 1.2, .8], b: ['p', 500, 1.2, .5, 1], t: ['p', 4300, 1.4, .7], d: ['p', 3300, 1.4, .4, 1], k: ['p', 1900, 2.5, .8] };
 const KL = 'aeiouy', TWEE = { ij: 'ij', ei: 'ij', ou: 'ou', au: 'ou', ui: 'ui', eu: 'eu', ie: 'ie', oe: 'oe', aa: 'aa', ee: 'ee', oo: 'oo', uu: 'uu' };
 export function fonemen(tekst) {
-  const u = [];
+  const u = []; const duw = (o, i) => { o.i0 = i; u.push(o); };
   for (const w0 of tekst.toLowerCase().split(/\s+/)) {
     const w = kaal(w0), laatste = [...w].reduce((s, c, i) => KL.includes(c) ? i : s, -1); let eerder = 0;
     for (let i = 0; i < w.length; i++) {
       const c = w[i], d = w.slice(i, i + 2);
-      if (TWEE[d]) { u.push({ v: V[TWEE[d]], lang: 1.5, l: d }); eerder++; i++; continue; }
-      if (d === 'ch') { u.push({ m: M.x, l: d }); i++; continue; } if (d === 'ng') { u.push({ m: M.ng, l: d }); i++; continue; }
-      if (KL.includes(c)) { const open = w[i + 1] === undefined || (!KL.includes(w[i + 1]) && KL.includes(w[i + 2] || '')); let k = c === 'y' ? 'ie' : c; if (c === 'e' && eerder && i === laatste) k = '@'; else if (open && c !== 'y') k = c === 'i' ? 'ie' : c + c; u.push({ v: V[k] || V[c], lang: k === '@' ? .8 : k.length > 1 ? 1.4 : 1, l: c }); eerder++; }
-      else { const q = { c: 'k', q: 'k', x: 'k', g: 'x' }[c] || c; if (w[i - 1] === c) continue; u.push({ m: M[q] || M.h, l: c }); if (c === 'x') u.push({ m: M.s, l: 's' }); }
+      if (TWEE[d]) { duw({ v: V[TWEE[d]], lang: 1.5, l: d }, i); eerder++; i++; continue; }
+      if (d === 'ch') { duw({ m: M.x, l: d }, i); i++; continue; } if (d === 'ng') { duw({ m: M.ng, l: d }, i); i++; continue; }
+      if (KL.includes(c)) { const open = w[i + 1] === undefined || (!KL.includes(w[i + 1]) && KL.includes(w[i + 2] || '')); let k = c === 'y' ? 'ie' : c; if (c === 'e' && eerder && i === laatste) k = '@'; else if (open && c !== 'y') k = c === 'i' ? 'ie' : c + c; duw({ v: V[k] || V[c], lang: k === '@' ? .8 : k.length > 1 ? 1.4 : 1, l: c }, i); eerder++; }
+      else { const q = { c: 'k', q: 'k', x: 'k', g: 'x' }[c] || c; if (w[i - 1] === c) continue; duw({ m: M[q] || M.h, l: c }, i); if (c === 'x') u.push({ m: M.s, l: 's' }); }
     } u.push({ stil: 1 });
   } return u;
 }
@@ -26,7 +26,7 @@ export class Klank {
   get loopt() { return this.aan && this.ac && this.ac.state === 'running'; }
   start() {
     this.aan = true; if (this.ac) { this.ac.resume(); this.m.gain.cancelScheduledValues(0); this.m.gain.setTargetAtTime(.9, this.ac.currentTime, .6); return; }
-    const ac = this.ac = new (window.AudioContext || window.webkitAudioContext)(); this.bouw(ac); this.woord && this.zing(this.woord); this.mompel();
+    const ac = this.ac = new (window.AudioContext || window.webkitAudioContext)(); this.bouw(ac); this.mompel();
   }
   bouw(ac) {
     this.ac = ac; const m = this.m = ac.createGain(); m.gain.value = 0; m.gain.setTargetAtTime(.9, ac.currentTime, 1.2); const comp = ac.createDynamicsCompressor(); m.connect(comp).connect(ac.destination);
@@ -62,9 +62,16 @@ export class Klank {
   }
   stop() { this.aan = false; if (this.ac) { this.m.gain.setTargetAtTime(0, this.ac.currentTime, .3); setTimeout(() => { if (!this.aan) this.ac.suspend(); }, 1500); } }
   grond(w) { return 98 * Math.pow(2, [0, 2, 3, 5, 7, 8, 10][hash(kaal(w) || 'a') % 7] / 12); }
-  zing(woord) { // de eindeloos gerekte uitspraak
-    this.woord = woord; clearTimeout(this.t); if (!this.ac) return; const h = hash(kaal(woord) || 'a'), sch = [0, 0, 3, 5, 7, 3, 0, -2]; let i = 0; const f = fonemen(woord);
-    const volg = () => { if (this.stilte) { this.t = setTimeout(volg, 800); return; } const z = this.stand.zoom, rek = 26 * Math.pow(.16, z), p = f[i % f.length], n = i++, t = this.ac.currentTime + .05, e = this.spreek(this.koor, [p], t, rek, this.grond(woord), .5 * (1 - z * .75), () => sch[(n + h) % sch.length]); this.t = setTimeout(volg, Math.max(120, (e - t) * 1000 + (p.stil ? 1500 : -40))); }; volg();
+  zing(woord) { // de eindeloos gerekte uitspraak; loopt ook zonder geluid door, want het water rimpelt mee
+    this.woord = woord; clearTimeout(this.t); const h = hash(kaal(woord) || 'a'), sch = [0, 0, 3, 5, 7, 3, 0, -2]; let i = 0; const f = fonemen(woord);
+    const volg = () => {
+      if (this.stilte || document.hidden) { this.t = setTimeout(volg, 800); return; } const z = this.stand.zoom, rek = 26 * Math.pow(.16, z), p = f[i % f.length], n = i++; let duur = p.stil ? 1.5 : .13 * rek + .3;
+      if (this.loopt) { const t = this.ac.currentTime + .05; duur = this.spreek(this.koor, [p], t, rek, this.grond(woord), .5 * (1 - z * .75), () => sch[(n + h) % sch.length]) - t + (p.stil ? 1.5 : -.04); }
+      if (!p.stil && this.opLetter) this.opLetter(p.i0, duur); this.t = setTimeout(volg, Math.max(120, duur * 1000));
+    }; volg();
+  }
+  tast(hoog) { // de kust onder je vinger: land bromt, zee zwijgt
+    if (!this.ac || !this.aan) return; if (!this.tb) { const o = this.ac.createOscillator(), g = this.ac.createGain(); o.type = 'triangle'; g.gain.value = 0; o.connect(g); g.connect(this.m); g.connect(this.galm); o.start(); this.tb = { o, g }; } const t = this.ac.currentTime; if (hoog > 0) this.tb.o.frequency.setTargetAtTime(150 * Math.pow(2, Math.min(2, hoog)), t, .03); this.tb.g.gain.setTargetAtTime(hoog > 0 ? .12 : 0, t, .02);
   }
   mompel() { // dichtbij: mensen die plaatsnamen noemen
     clearTimeout(this.mt); const s = this.stand; let w = 900; if (this.aan && this.ac && !this.stilte && s.zoom > .55 && s.namen.length && !document.hidden) { const r = Math.random, k = this.stem([1], [.5], .8, r() * 1.4 - .7), t = this.ac.currentTime + .05; k.uit.gain.value = (s.zoom - .5) * 2.6 * (s.nacht ? .5 : 1); const z = s.namen[Math.floor(r() * s.namen.length)]; k.eind(this.spreek(k, fonemen(r() < .3 && s.woorden ? s.woorden[Math.floor(r() * s.woorden.length)] : z), t, 1.15 + r() * .5, 105 + r() * 150, .6) + .4); w = 900 + r() * 3200; } this.mt = setTimeout(() => this.mompel(), w);

@@ -40,7 +40,7 @@
 </section>
 
 <nav id="balk" hidden>
-  <button id="tijd" type="button" aria-label="Houd vast om de eeuwen sneller te laten gaan"><span id="jaar">jaar 0</span><span id="tijdhint">houd vast voor eeuwen</span></button>
+  <button id="tijd" type="button" aria-describedby="tijdhint" aria-pressed="false"><span id="jaar">jaar 0</span><span id="tijdhint">houd vast voor eeuwen</span></button>
   <div class="knoppen">
     <button type="button" data-blad="kroniek">Kroniek</button>
     <button type="button" data-blad="kaart">Hun kaart</button>
@@ -54,7 +54,7 @@
   <button id="geluid" type="button" aria-label="Geluid aan of uit" aria-pressed="false"></button>
 </div>
 
-<aside id="blad" hidden aria-label="Blad"><button id="dicht" type="button" aria-label="Sluiten">Sluit</button><div id="inhoud" tabindex="-1"></div></aside>
+<aside id="blad" hidden role="dialog" aria-label="Blad"><button id="dicht" type="button" aria-label="Sluiten">Sluit</button><div id="inhoud" tabindex="-1"></div></aside>
 <script type="module" src="js/hoofd.js"></script>
 </body>
 </html>
