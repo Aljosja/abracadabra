@@ -18,7 +18,7 @@ float fbm(vec2 p){ return vn(p)*.5+vn(p*2.03+7.)*.28+vn(p*4.1+3.)*.15+vn(p*8.3)*
 
 // De lucht: verloop, zonnegloed, wolken die dezelfde kant op drijven als hun schaduw. 's Nachts sterren.
 const LUCHT_VS = `#version 300 es
-out vec2 q; void main(){ q=vec2(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.); gl_Position=vec4(q,.9999,1.); }`;
+out vec2 q; void main(){ q=vec2(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.); gl_Position=vec4(q,1.,1.); }`;
 const LUCHT_FS = `#version 300 es
 precision highp float; in vec2 q; out vec4 kleur; uniform mat4 uV; uniform vec4 uLens; ${LICHT}${RUIS}
 void main(){ vec3 d0=vec3((q.x+uLens.z)*uLens.x,(q.y-uLens.w)*uLens.y,-1.); vec3 d=normalize(vec3(dot(vec3(uV[0][0],uV[0][1],uV[0][2]),d0),dot(vec3(uV[1][0],uV[1][1],uV[1][2]),d0),dot(vec3(uV[2][0],uV[2][1],uV[2][2]),d0)));
@@ -44,7 +44,7 @@ void main(){
   bool binnen=all(greaterThan(vP,vec2(0)))&&all(lessThan(vP,uMaat));
   float wolkS = smoothstep(.52,.75,fbm(vP/uHaal*.16+vec2(uTijd*.006,uTijd*.002)))*.22*(1.-uSchets);
   vec4 cu=binnen?texture(uCult,vP/uMaat):vec4(0);
-  float bui=uBui.w*smoothstep(uBui.z*1.15,uBui.z*.5,length(vP-uBui.xy)*(1.+.25*fbm(vP*.12)));
+  float bui=uBui.w<=0.?0.:uBui.w*smoothstep(uBui.z*1.15,uBui.z*.5,length(vP-uBui.xy)*(1.+.25*fbm(vP*.12)));
   if(h>0.){
     float r=h/uHaal; float land=vn(vP*.9)*.6+vn(vP*2.7)*.4;
     float fijn=smoothstep(.45,.08,uDetail); if(fijn>0.){ float hl=length(g); vec2 q=vP*3.1; float k=vn(q); vec2 fg=vec2(vn(q+vec2(.35,0))-k,vn(q+vec2(0,.35))-k); q=vP*9.; k=vn(q); fg+=.6*vec2(vn(q+vec2(.35,0))-k,vn(q+vec2(0,.35))-k); float laagje=sin(h*7.+vn(vP*1.3)*4.); g+=fijn*(fg*(.55+hl*.9)+normalize(g+1e-4)*laagje*.28*smoothstep(.45,1.,hl)); }
@@ -221,10 +221,10 @@ export class Beeld {
     const alg = p => { gl.useProgram(p.p); const u = p.u, f = (n, v) => u[n] && gl.uniform1f(u[n], v); if (u.uVP) gl.uniformMatrix4fv(u.uVP, false, this.VP); if (u.uMaat) gl.uniform2f(u.uMaat, this.W, this.H); if (u.uZon) gl.uniform3fv(u.uZon, zon); if (u.uOog) gl.uniform3fv(u.uOog, this.oog); if (u.uBui) gl.uniform4fv(u.uBui, this.bui); if (u.uZing) gl.uniform4fv(u.uZing, this.zing); if (u.uBeef) gl.uniform4fv(u.uBeef, this.beef || [0, 0, 1, 0]); if (u.uPlons) gl.uniform3fv(u.uPlons, this.plons || [0, 0, 0]);
       f('uNacht', na); f('uTijd', tijd); if (u.uSeiz) gl.uniform2fv(u.uSeiz, this.seiz || [0, 0]); f('uKantel', this.kantel); f('uMist', this.afst * 1.7 + this.W * 1.3 * this.kantel + this.haal * 9); f('uOud', this.oud); f('uRijs', this.rijs); f('uHaal', this.haal); f('uDetail', this.afst * Math.tan(this.fov / 2) * 2 / c.height); f('uSchets', this.schets ? 1 : 0); f('uGroei', this.groei); f('uPx', c.height / (2 * Math.tan(this.fov / 2)));
       if (u.uH) { gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, this.tH); gl.uniform1i(u.uH, 0); } if (u.uCult) { gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, this.tC); gl.uniform1i(u.uCult, 1); gl.activeTexture(gl.TEXTURE0); } };
-    if (this.kantel < .98 && !this.schets) { alg(this.pLucht); const u = this.pLucht.u, t = Math.tan(this.fov / 2); gl.uniformMatrix4fv(u.uV, false, this.V); gl.uniform4f(u.uLens, t * c.width / c.height, t, this.zij || 0, this.voet); gl.depthMask(false); gl.disable(gl.DEPTH_TEST); gl.bindVertexArray(this.leeg = this.leeg || gl.createVertexArray()); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.enable(gl.DEPTH_TEST); gl.depthMask(true); }
     alg(this.pLand); const U = this.pLand.u; gl.uniform3f(U.uPlek, 0, 0, 1); gl.uniform1f(U.uVer, 0); gl.bindVertexArray(this.mesh.vao); gl.drawElements(gl.TRIANGLES, this.mesh.n, gl.UNSIGNED_INT, 0);
     if (this.verre.length && !this.schets) { gl.uniform1f(U.uVer, 1); gl.uniform1f(U.uOud, 0); gl.uniform1f(U.uRijs, 1); for (const v of this.verre) { gl.uniform3f(U.uPlek, v.x, v.z, v.s); gl.uniform2f(U.uMaat, v.W, v.H); gl.uniform1f(U.uHaal, v.haal); gl.uniform1f(U.uDetail, this.afst * Math.tan(this.fov / 2) * 2 / c.height / v.s); gl.uniform1i(U.uCult, 2); gl.bindTexture(gl.TEXTURE_2D, v.t); gl.bindVertexArray(v.vao); gl.drawElements(gl.TRIANGLES, v.n, gl.UNSIGNED_INT, 0); } }
     if (!this.schets) { alg(this.pDing); for (const k in this.dingen) { const d = this.dingen[k]; if (d.aantal && !(k === 'schaap' && this.cam.zoom < .3)) { gl.bindVertexArray(d.vao); gl.drawArraysInstanced(gl.TRIANGLES, 0, d.n, d.aantal); } } }
+    if (this.kantel < .98 && !this.schets) { alg(this.pLucht); const u = this.pLucht.u, t = Math.tan(this.fov / 2); gl.uniformMatrix4fv(u.uV, false, this.V); gl.uniform4f(u.uLens, t * c.width / c.height, t, this.zij || 0, this.voet); gl.depthMask(false); gl.depthFunc(gl.LEQUAL); gl.bindVertexArray(this.leeg = this.leeg || gl.createVertexArray()); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.depthFunc(gl.LESS); gl.depthMask(true); }
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.depthMask(false);
     if (this.vonken.n) { alg(this.pVonk); gl.bindVertexArray(this.vonken.vao); gl.drawArrays(gl.POINTS, 0, this.vonken.n); }
     if (this.bui[3] > .02 && !this.schets) { gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); alg(this.pRegen); gl.bindVertexArray(this.regen.vao); gl.drawArrays(gl.LINES, 0, this.regen.n); }

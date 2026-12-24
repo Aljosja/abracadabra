@@ -80,4 +80,7 @@ Elke ronde bekeek een nieuwe, onafhankelijke beoordelaar (een sub-agent zonder v
 ## Ronde 23: componist
 **Beoordelaar (klank 5/10):** geen boog, jaar 10 klinkt als jaar 900; "oorlog" is 15 dB luider dan "zee"; de dreun is op een telefoon weg; na het zinken zingt de verkeerde letter; iOS-muteknop. Gewaagd: *duizend jaar is één uitspraak*.
 **Veranderd:** het woord wordt niet meer herhaald maar één keer gezegd, in duizend jaar. Elke klank is een tijdperk: de s een ruisende eeuw, de t een windstille met aan het eind één klap. Van binnenuit heet dat het weer. Laat je de jaren gaan, dan hoor je het woord in een minuut voorbijkomen. In 922 rekent iemand uit in welke letter ze wonen, en dat zij in het jaar duizend aan de beurt zijn. Klinkers zijn genormaliseerd, iOS hersteld.
+## Ronde 24: oude telefoons
+**Beoordelaar (8/10):** op een toestel dat op 30 beelden draait wordt het beeld stap voor stap wazig en nooit meer scherp; het slot tekent eindeloos op volle snelheid; de lucht wordt getekend achter land dat hem afdekt. Gewaagd: *de Knippering*.
+**Veranderd:** dat is allemaal hersteld, en namen blijven altijd scherp. En als je scherm uitgaat of je kijkt even in een andere app, is er bij hen een ogenblik niets. Bij terugkomst gaan er oogleden open. Twee klokken missen hetzelfde ogenblik. Pas na 903 weten ze het: u knipperde.
 

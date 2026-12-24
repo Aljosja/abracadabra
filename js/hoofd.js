@@ -31,8 +31,8 @@ const mnd = param.has('maand') ? +param.get('maand') : TEST ? 6 : new Date().get
 let fijnheid = 1;
 // ---------- maat ----------
 function maat() {
-  const d = Math.min(devicePixelRatio || 1, 2) * fijnheid, w = innerWidth, h = fase === 'begin' && window.visualViewport ? Math.round(visualViewport.height) : innerHeight;
-  canvas.style.height = nc.style.height = h + 'px'; for (const c of [canvas, nc]) { c.width = Math.round(w * d); c.height = Math.round(h * d); } nc._d = d;
+  const vol = Math.min(devicePixelRatio || 1, 2), d = vol * fijnheid, w = innerWidth, h = fase === 'begin' && window.visualViewport ? Math.round(visualViewport.height) : innerHeight;
+  canvas.style.height = nc.style.height = h + 'px'; for (const [c, s] of [[canvas, d], [nc, vol]]) { c.width = Math.round(w * s); c.height = Math.round(h * s); } nc._d = vol;
 }
 addEventListener('resize', maat); window.visualViewport && visualViewport.addEventListener('resize', maat);
 
@@ -134,6 +134,12 @@ function kalender() { // één keer per dag, als er iets te vieren valt
 function bewaarNu() { if (!brief && staat.nu && volk) { staat.nu.jaar = volk.jaar; staat.nu.laatst = Date.now(); bewaar(); } }
 addEventListener('visibilitychange', () => { if (document.hidden) { bewaarNu(); if (klank.ac) klank.ac.suspend(); } else { if (klank.ac && klank.aan) klank.ac.resume(); vorig = performance.now(); if (staat.nu && volk && fase === 'leven' && Date.now() - staat.nu.laatst > 3e5) schep(staat.nu.woord, staat.nu); } });
 addEventListener('pagehide', bewaarNu);
+// Je scherm ging uit, of je keek even in een andere app. Voor hen was er heel kort niets.
+let weg = 0; addEventListener('visibilitychange', () => { if (document.hidden) { weg = Date.now(); return; } const s = Date.now() - weg; if (weg && s > 2500 && s < 3e5) knipper(); });
+function knipper() {
+  if (fase !== 'leven' || !volk || toneel || antw || volk.jaar < 30 || volk.jaar > 965) return; if (!rustig) { const l = $('#leden'); l.classList.remove('op'); void l.offsetWidth; l.classList.add('op'); }
+  const K = staat.nu.ingrepen.filter(i => i.type === 'knipper'); if (K.length < 5 && !(K.length && volk.jaar - K[K.length - 1].jaar < 60)) ingreep({ type: 'knipper' });
+}
 
 // ---------- tijd ----------
 const vlieg = (doel, duur = 3, wacht = 0) => { if (rustig) { duur = .01; wacht = 0; } vlucht = { van: { ...beeld.cam }, doel: { ...beeld.cam, ...doel }, t: -wacht, duur }; };
@@ -340,11 +346,11 @@ function zinkend() {
 
 // ---------- beeldlus ----------
 const zacht = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
-let traag = 16, traagSinds = 0;
+let traag = 16, traagSinds = 0, stapVan = 0; // helpt een grover beeld niet (toestel op 30 beelden), dan terug naar scherp en ermee ophouden
 function beeldje(nu) {
   if (!TEST) requestAnimationFrame(beeldje);
-  const druk = vlucht || vingers.size || bui || snel || fase === 'begin' || antw || zinkT !== null, wil = TEST || druk ? 0 : open || !$('#kaartje').hidden ? 160 : 31; if (nu - vorig < wil) return;
-  if (druk && !TEST) { const f = nu - vorig; traag = traag * .95 + Math.min(80, f) * .05; if (traag > 30 && fijnheid > .5 && nu - traagSinds > 2500) { fijnheid *= .82; traag = 16; traagSinds = nu; maat(); } }
+  const druk = vlucht || vingers.size || bui || snel || fase === 'begin' && (rijs < .98 || invoer.value) || antw && !antw.klaar || zinkT !== null, wil = TEST || druk ? 0 : open || !$('#kaartje').hidden ? 160 : 31; if (nu - vorig < wil) return;
+  if (druk && !TEST) { const f = nu - vorig; traag = traag * .95 + Math.min(80, f) * .05; if (traag > 30 && fijnheid > .5 && nu - traagSinds > 2500) { if (stapVan && traag > stapVan * .9) { fijnheid = Math.min(1, fijnheid / .82); traagSinds = 1 / 0; } else { stapVan = traag; fijnheid *= .82; traagSinds = nu; } traag = 16; maat(); } }
   const dt = Math.min(TEST ? .4 : .17, (nu - vorig) / 1000); vorig = nu; tijd += dt;
   if (vlucht) { vlucht.t += dt; const t = klem(vlucht.t / vlucht.duur, 0, 1); if (vlucht.t > 0) { const e = zacht(t), c = beeld.cam, a = vlucht.van, b = vlucht.doel; for (const k of ['x', 'z', 'draai', 'extra']) c[k] = (a[k] || 0) * (1 - e) + (b[k] || 0) * e; const boog = Math.sin(t * Math.PI) * Math.min(.16, Math.hypot(a.x - b.x, a.z - b.z) / (beeld.W * 4)); c.zoom = klem(a.zoom * (1 - e) + b.zoom * e - (vlucht.duur > 1 ? boog : 0), Math.min(0, a.zoom, b.zoom), 1.35); } if (t >= 1) vlucht = null; }
   rijs += (1 - rijs) * Math.min(1, dt * (fase === 'begin' ? 5 : 1.1)); beeld.rijs = rijs; beeld.nacht += ((fase === 'begin' || fase === 'schepping' ? 0 : nachtDoel) - beeld.nacht) * Math.min(1, dt * (TEST ? 3 : .9));
@@ -368,7 +374,7 @@ function beeldje(nu) {
 }
 
 // Verlies van de grafische kaart: alles staat al opgeslagen, dus gewoon opnieuw openen.
-canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); bewaarNu(); }); canvas.addEventListener('webglcontextrestored', () => location.reload());
+canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); if (fase === 'leven' && volk && !toneel && volk.jaar > 30 && volk.jaar < 965) ingreep({ type: 'knipper' }); bewaarNu(); }); canvas.addEventListener('webglcontextrestored', () => location.reload());
 
 // Jouw batterij is hun lampolie.
 if (navigator.getBattery) navigator.getBattery().then(b => {

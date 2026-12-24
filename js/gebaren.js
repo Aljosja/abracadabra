@@ -11,6 +11,15 @@ export function gebaar(v, i, r) {
     regen: `De regendans van ${n} is eenvoudig: één vinger op de grond, stil blijven, tot tien tellen. Er gebeurt niets. "Verkeerde vinger," zegt men.`,
   }[i.w]; if (t) v.meld('gebaar', t, 3, d, { kant: 'Dit was dus een gebruiksaanwijzing. Alleen niet voor ons.', wenk2: { tik: `Tik op ${n}.`, fluister: `Tik op ${n} en fluister iets.` }[i.w] });
 }
+// Je keek even weg. Elk dorp mist hetzelfde ogenblik.
+export function knipper(v, r) {
+  const n = v.knippers = (v.knippers || 0) + 1, L = v.leef, a = v.naam(L[0]), b = v.naam(L[L.length > 1 ? 1 : 0]), p = v.taal.persoon(r), later = v.jaar > 903;
+  const t = later ? [`Vandaag was er weer even niets. Op de markt van ${a} kijkt iedereen omhoog. "Alleen een knippering," zegt ${p}. "Wij doen het ook, de hele dag door."`, `Even niets. Daarna gewoon weer alles. In ${a} zwaait iemand, voor de zekerheid.`][n % 2]
+    : n === 1 ? `Vandaag was er even niets. Geen zwart, geen stilte: niets. In ${a} houdt men het op een wolk. In ${b} liep er net iemand een trap op, en die is nu één tree kwijt.`
+    : n === 2 ? `Weer was er even niets. ${p} legt twee klokken naast elkaar. Ze missen allebei hetzelfde ogenblik. "Dan ligt het niet aan de klokken."`
+    : n === 3 ? `Voor de derde keer is er een ogenblik zoek. In ${a} bewaart men sindsdien van alles twee, voor het geval dat.` : `Er was even niets. Kinderen in ${b} hebben er een spel van gemaakt: wie nog hetzelfde denkt als daarvoor, heeft gewonnen.`;
+  v.meld('knipper', t, 2, null, later ? {} : { kant: 'U knipperde.' });
+}
 // Wat je een keer deed, wordt een gebruik.
 export function rite(v, j) {
   const eerst = v.eerst = v.eerst || {}; for (const w in eerst) if (j === eerst[w].j + 14) {
