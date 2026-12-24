@@ -43,7 +43,8 @@ export class Bebouwing {
     }
     const A = g.getImageData(0, 0, W, H), B = g2.getImageData(0, 0, W, H).data; for (let i = 0; i < W * H; i++) A.data[i * 4 + 3] = B[i * 4];
     // land dat onder akkers ligt is geen bos meer
-    const boom = []; for (const [x, y, s] of this.L.bomen) { const k = ((y | 0) * W + (x | 0)) * 4; if (S && Math.hypot(x - S.x, y - S.y) < haal * .13 ||A.data[k + 1] > 40 || A.data[k] > 60 || A.data[k + 3] > 120) continue; const f = .8 + s * .5; boom.push(x, y, haal * (.05 + s * .035), s * 6, .30 * f, .46 * f, .36 * f, 1); }
+    const boom = [], oer = Math.max(.3, 1 - Math.max(0, v.jaar - 60) / 560); for (const [x, y, s] of this.L.bomen) { if ((x * 7.13 + y * 3.77) % 1 > oer) continue; const k = ((y | 0) * W + (x | 0)) * 4; if (S && Math.hypot(x - S.x, y - S.y) < haal * .13 ||A.data[k + 1] > 40 || A.data[k] > 60 || A.data[k + 3] > 120) continue; const f = .8 + s * .5; boom.push(x, y, haal * (.05 + s * .035), s * 6, .30 * f, .46 * f, .36 * f, 1); }
+    if (v.jaar > 610) for (const d of v.leef) { const r = toeval('aanplant' + v.woord + d.id), a = r() * 6.28, q = haal * (.45 + r() * .25), t = r() * 3, n = Math.min(6, 2 + (v.jaar - 610) / 50 | 0); for (let i = 0; i < n; i++) for (let j = 0; j < 7; j++) { const u = (i - n / 2) * haal * .07, w = (j - 3) * haal * .055, x = d.x + Math.cos(a) * q + u * Math.cos(t) - w * Math.sin(t), y = d.y + Math.sin(a) * q + u * Math.sin(t) + w * Math.cos(t), h = this.h(x, y); if (h > .4 && h < haal * .4 && A.data[((y | 0) * W + (x | 0)) * 4] < 60) boom.push(x, y, haal * .042, i, .36, .52, .34, 1); } } // aanplant, in rijen
     beeld.cultuur({ W, H, data: new Uint8Array(A.data.buffer) }); beeld.zet('huis', huis); beeld.zet('toren', toren); this.schapen = schaap; beeld.zet('boom', boom);
   }
   // veerboten pendelen, elke route een eigen tempo

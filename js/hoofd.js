@@ -157,6 +157,7 @@ function nieuws() {
     if (k.soort === 'fles') vraagFles();
     if (k.soort === 'zinken') { zinkT = tijd; klank.zing(volk.rest); vlieg({ x: land.W / 2, z: land.H / 2, zoom: .02, draai: 0 }, 8, 2.5); }
     if (k.op && !snel) { vlieg({ x: k.op[0], z: k.op[1], zoom: k.z || .56 }, 4); if (k.wenk) wenk(k.wenk); }
+    if (k.soort === 'kalf') { bouw = new Bebouwing(volk); mensen = new Mensen(volk, bouw); bouw.werkBij(beeld); beeld.land(land); }
     if (k.soort === 'stiplos' || k.soort === 'kanaal2') { bouw = new Bebouwing(volk); mensen = new Mensen(volk, bouw); bouw.werkBij(beeld); beeld.land(land); vlieg({ x: land.W / 2, z: land.H / 2, zoom: 0, draai: 0 }, 6, 1.5); }
     if (k.soort === 'besluit') zonHand = null;
     if (k.soort === 'antwoord') eindig(false);

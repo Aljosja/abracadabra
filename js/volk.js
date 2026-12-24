@@ -128,7 +128,7 @@ export class Volk {
     const wet = this.taal.wetten[this.wetI];
     if (wet && wet.jaar <= j) {
       this.wetI++; const d = this.leef.find(d => this.naam(d, j - 2) !== this.naam(d, j));
-      if (d) this.meld('taal', `${wet.n}. ${wet.u} ${this.naam(d, j - 2)} heet voortaan ${this.naam(d, j)}.`, 2, d);
+      if (d) this.meld('taal', `${wet.n}. ${wet.u} ${this.naam(d, j - 2)} heet voortaan ${this.naam(d, j)}.`, 2, d); if (wet.l) this.vormen.slijt = { l: wet.l, j: j + 9 };
     }
     for (const l of this.leen) l.duiding.forEach(f => { if (l.jaar + f.na === j) { const d = this.dorpen[l.dorp]; this.meld('leen', f.t(this.vormVan(l, j), this.naam(d)), 2, d); } });
     if (j >= this.volgend && j < 975 && this.leef.length) {

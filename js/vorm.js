@@ -57,6 +57,7 @@ export class Vormen {
   stap(j, r) {
     const v = this.v, t = v.taal, G = k => v.gewesten[k].naam, zink = v.zonk ? v.zonk.k : -1;
     for (const [y, f, k] of this.lot) if (y === j && k !== zink) { const ds = v.leef.filter(d => d.letter === k); if (ds.length) { const d = r.kies(ds); v.meld('vorm', f(G(k), v.naam(d), t.persoon(r)), 2, d); } }
+    if (this.slijt && j >= this.slijt.j && j < 880) { const l = this.slijt.l; this.slijt = null; this.kalf(l); }
     const P = this.punt; if (P && P.k !== zink) {
       if (j === 476) v.meld('stip', `De stip boven ${G(P.k)} roept de onafhankelijkheid uit. "Wij zitten nergens aan vast," zegt men daar, en dat is zo. Ze wachten nog op een teken van boven. Komt er geen, dan gaan ze.`, 3, null, { op: [P.x, P.y], wenk: 'Regen op de stip houdt hem erbij.', kant: 'Wij waren dus het puntje.' });
       if (j === 512) { if (this.nat(P, 470)) { this.trouw = true; v.meld('stip', `Het regende op de stip, en nergens anders. "Goed, goed," zegt men daar. De stip blijft bij ${G(P.k)}. Er komt een feestdag van één minuut.`, 3); } else {
@@ -67,6 +68,14 @@ export class Vormen {
       if (j === 476) { this.sleuf = sleuf(v.land, v.dorpen); const s = this.sleuf; if (s && s.k !== zink) v.meld('kanaal', `${G(s.k)} wil een kanaal graven, dwars door de dunste plek. Scheelt een dag varen. Er hangt een briefje: "Wie bezwaar heeft, laat het weten vóór 510."`, 3, null, { op: [s.x, s.y], wenk: 'Regen op de sleuf is bezwaar.', kant: 'Wij hebben in onszelf zitten gummen.' }); }
       const s = this.sleuf; if (j === 512 && s && s.k !== zink) { if (this.nat(s, 470)) v.meld('kanaal', `De sleuf van ${G(s.k)} loopt vol regen en modder, drie keer. Men geeft het op. In het verslag staat: "Bezwaar ontvangen. Afzender onbekend."`, 3); else { this.graaf(s); v.meld('kanaal2', `Het kanaal door ${G(s.k)} is open. Boten varen er in een ochtend doorheen. Men noemt het vooruitgang. Van boven gezien is het een spelfout.`, 4, null, { kant: 'Eén kanaal, en de letter lekte leeg.' }); } }
     }
+  }
+  // Verandert een klank, dan kalft het eiland van die letter af. Het teken op papier verandert niet mee: zo ontstaat spelling.
+  kalf(l) {
+    const v = this.v, L = v.land, { W, H, tex, gewest, haal } = L, k = v.gewesten.findIndex((g, i) => kaal(g.letter)[0] === l && !(v.zonk && v.zonk.k === i)); if (k < 0 || this.kalfde && this.kalfde.has(k)) return; const G = L.letters[k]; let b = -1, bs = -1;
+    for (let i = 0; i < W * H; i++) if (gewest[i] === k && tex[i * 4] > 0 && !(gewest[i - 1] === k && gewest[i + 1] === k && gewest[i - W] === k && gewest[i + W] === k)) { const x = i % W, y = i / W | 0, d = Math.hypot(x - G.cx, y - G.cy); if (d <= bs || this.punt && this.punt.cel.includes(i)) continue; if (v.dorpen.some(q => Math.hypot(q.x - x, q.y - y) < haal * .62) || v.familie.steen && Math.hypot(v.familie.steen.x - x, v.familie.steen.y - y) < haal * .6) continue; bs = d; b = i; }
+    if (b < 0) return; const X = b % W, Y = b / W | 0, R = haal * .42; for (let y = -Math.ceil(R); y <= R; y++) for (let x = -Math.ceil(R); x <= R; x++) { const d = Math.hypot(x, y) / R * (.86 + .14 * Math.sin(Math.atan2(y, x) * 5 + k)), i = (Y + y) * W + X + x; if (d > 1 || i < 0 || i >= W * H || X + x < 0 || X + x >= W) continue; const h = -haal * .09 * (1 - d * .8); tex[i * 4] = Math.min(tex[i * 4], h); tex[i * 4 + 1] = Math.min(tex[i * 4 + 1], h); tex[i * 4 + 2] = 0; gewest[i] = -1; }
+    L.bomen = L.bomen.filter(q => Math.hypot(q[0] - X, q[1] - Y) > R); this.anders = true; (this.kalfde = this.kalfde || new Set()).add(k); const n = this.kalfde.size;
+    v.meld('kalf', [`Sinds men de ${l} anders uitspreekt, brokkelt de kust van ${v.gewesten[k].naam} af. Een hele punt is weg. Op papier tekent men hem nog gewoon mee. Zo ontstaat spelling.`, `Ook ${v.gewesten[k].naam} verliest een hoek aan zee, precies nu de ${l} slijt. De schoolmeester laat hem er in dictees voorlopig in.`, `Van ${v.gewesten[k].naam} valt een stuk in het water. Wie de ${l} nog ouderwets uitspreekt, zegt dat het er best nog ligt.`][Math.min(2, n - 1)], 2, null, { op2: [X, Y], kant: 'Wij sleten, en u las het gewoon nog.' });
   }
   dreef(P) { // het losse stuk drijft weg, zover er zee is
     const L = this.v.land, { W, H, tex, gewest, haal } = L, vrij = (dx, dy) => P.cel.every(i => { const x = i % W + dx, y = (i / W | 0) + dy; return x > 3 && y > 3 && x < W - 4 && y < H - 4 && (gewest[y * W + x] < 0 || gewest[y * W + x] === P.k); });

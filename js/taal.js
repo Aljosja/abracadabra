@@ -37,12 +37,12 @@ export class Taal {
   maakWetten() {
     const { V, C } = this, r = this.r, l = [];
     const kl = V.length ? `[${V.join('')}]` : '(?!)', me = C.length ? `[${C.join('')}]` : '(?!)';
-    if (C.length > 1) { const [a, b] = r.schud(C); l.push({ n: `De verzachting van de ${a}`, u: `Tussen klinkers wordt ${a} een ${b}. Niemand gaf toestemming.`, f: w => w.replace(new RegExp(`(?<=${kl})${a}(?=${kl})`, 'g'), b) }); }
-    if (V.length > 1) { const [a, b] = r.schud(V); l.push({ n: 'De grote klinkerverhuizing', u: `De eerste ${a} van een woord schuift op naar ${b}.`, f: w => w.replace(a, b) }); }
+    if (C.length > 1) { const [a, b] = r.schud(C); l.push({ l: a, n: `De verzachting van de ${a}`, u: `Tussen klinkers wordt ${a} een ${b}. Niemand gaf toestemming.`, f: w => w.replace(new RegExp(`(?<=${kl})${a}(?=${kl})`, 'g'), b) }); }
+    if (V.length > 1) { const [a, b] = r.schud(V); l.push({ l: a, n: 'De grote klinkerverhuizing', u: `De eerste ${a} van een woord schuift op naar ${b}.`, f: w => w.replace(a, b) }); }
     if (V.length) l.push({ n: 'De wet van de vermoeide tong', u: 'Een klinker aan het eind van een lang woord valt weg.', f: w => w.length > 4 ? w.replace(new RegExp(kl + '$'), '') : w });
     if (V.length && C.length) l.push({ n: 'De omkering', u: 'Aan het begin ruilen medeklinker en klinker van plaats. De ouderen doen niet mee.', f: w => w.length > 3 ? w.replace(new RegExp(`^(${me})(${kl})(?=${me})`), '$2$1') : w });
-    if (V.length) { const a = r.kies(V); l.push({ n: `De lange ${a}`, u: `Een ${a} vlak voor de laatste letter wordt uitgerekt, vermoedelijk uit verveling.`, f: w => w.replace(new RegExp(`(?<!${a})${a}(?=.$)`), a + a) }); }
-    if (C.length) { const a = r.kies(C); l.push({ n: `De stomme ${a}`, u: `Aan het woordeinde wordt de ${a} nog geschreven in brieven aan de belasting, maar niet meer uitgesproken.`, f: w => w.length > 3 ? w.replace(new RegExp(a + '$'), '') : w }); }
+    if (V.length) { const a = r.kies(V); l.push({ l: a, n: `De lange ${a}`, u: `Een ${a} vlak voor de laatste letter wordt uitgerekt, vermoedelijk uit verveling.`, f: w => w.replace(new RegExp(`(?<!${a})${a}(?=.$)`), a + a) }); }
+    if (C.length) { const a = r.kies(C); l.push({ l: a, n: `De stomme ${a}`, u: `Aan het woordeinde wordt de ${a} nog geschreven in brieven aan de belasting, maar niet meer uitgesproken.`, f: w => w.length > 3 ? w.replace(new RegExp(a + '$'), '') : w }); }
     if (V.length && C.length) l.push({ n: 'De samentrekking', u: 'De klinker in het midden van lange namen verdwijnt. Sommige dorpen verdwijnen bijna mee.', f: w => w.length > 6 ? w.slice(0, 3) + w.slice(3).replace(new RegExp(kl), '') : w });
     if (V.length) { const a = r.kies(V); l.push({ n: `De beleefde ${a}`, u: `Woorden op een medeklinker krijgen er een ${a} bij. Het begon als grap.`, f: w => new RegExp(me + '$').test(w) ? w + a : w }); }
     let j = 96 + r.int(40); const uit = [], proef = []; for (const a of EERST) for (const b of TWEEDE.slice(0, 8)) proef.push(this.lijm(this.lex[a], this.lex[b]));

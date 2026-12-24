@@ -10,11 +10,23 @@ function maal(a, b) { const u = new Array(16); for (let i = 0; i < 4; i++) for (
 const LICHT = `
 uniform vec3 uZon; uniform float uNacht, uTijd, uKantel; uniform vec3 uOog; uniform float uMist; uniform vec2 uSeiz;
 vec3 lucht(vec3 r){ float h=clamp(r.y,0.,1.); vec3 dag=mix(vec3(.98,.90,.80),vec3(.55,.71,.83),pow(h,.45)); vec3 na=mix(vec3(.16,.17,.36),vec3(.035,.045,.14),pow(h,.4)); return mix(dag,na,uNacht); }
-vec3 nevel(vec3 c, vec3 p){ vec3 d=p-uOog; float a=length(d); float m=1.-exp(-pow(a/uMist,2.2)); return mix(c, lucht(normalize(vec3(d.x,abs(d.y)*.15,d.z))), clamp(m,0.,1.)); }`;
+vec3 nevel(vec3 c, vec3 p){ vec3 d=p-uOog; float a=length(d); float m=1.-exp(-pow(a/uMist,2.2)); c=mix(c,mix(vec3(.60,.70,.86),vec3(.07,.09,.24),uNacht),clamp(m*1.5,0.,.42)*(1.-uKantel)); return mix(c, lucht(normalize(vec3(d.x,abs(d.y)*.15,d.z))), clamp(m,0.,1.)); }`;
 const RUIS = `
 float h2(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); }
 float vn(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y); }
 float fbm(vec2 p){ return vn(p)*.5+vn(p*2.03+7.)*.28+vn(p*4.1+3.)*.15+vn(p*8.3)*.07; }`;
+
+// De lucht: verloop, zonnegloed, wolken die dezelfde kant op drijven als hun schaduw. 's Nachts sterren.
+const LUCHT_VS = `#version 300 es
+out vec2 q; void main(){ q=vec2(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.); gl_Position=vec4(q,.9999,1.); }`;
+const LUCHT_FS = `#version 300 es
+precision highp float; in vec2 q; out vec4 kleur; uniform mat4 uV; uniform vec4 uLens; ${LICHT}${RUIS}
+void main(){ vec3 d0=vec3((q.x+uLens.z)*uLens.x,(q.y-uLens.w)*uLens.y,-1.); vec3 d=normalize(vec3(dot(vec3(uV[0][0],uV[0][1],uV[0][2]),d0),dot(vec3(uV[1][0],uV[1][1],uV[1][2]),d0),dot(vec3(uV[2][0],uV[2][1],uV[2][2]),d0)));
+ vec3 c=lucht(d); float y=max(d.y,0.); vec3 L=normalize(uZon); float z=max(dot(normalize(vec3(d.x,d.y*.6,d.z)),normalize(vec3(L.x,.12,L.z))),0.); c+=(1.-uNacht)*(vec3(1.,.78,.5)*pow(z,14.)*.22+vec3(1.,.9,.7)*pow(z,160.)*.35);
+ vec2 p=d.xz/(y+.16)*1.5+uOog.xz*.004+vec2(uTijd*.012,uTijd*.004); float w=fbm(p); float w2=fbm(p*2.3+4.); float k=smoothstep(.50,.72,w+w2*.16-.05); float rand=smoothstep(.0,.10,y);
+ vec3 wit=mix(vec3(1.,.975,.93),vec3(.80,.80,.90),smoothstep(.56,.82,w)); c=mix(c,mix(wit,vec3(.11,.12,.27),uNacht),k*rand*.8);
+ if(uNacht>.3){ vec2 s=vec2(atan(d.x,d.z)*70.,d.y*90.); vec2 g=floor(s); float r=h2(g); float st=smoothstep(.16,.0,length(fract(s)-.5+(vec2(h2(g+3.),h2(g+7.))-.5)*.6))*step(.93,r); c+=vec3(.9,.92,1.)*st*(.5+.5*sin(uTijd*1.7+r*90.))*(1.-k)*smoothstep(.03,.2,y)*uNacht; }
+ kleur=vec4(c,1.); }`;
 
 const LAND_VS = `#version 300 es
 precision highp float; precision highp sampler2D;
@@ -40,11 +52,11 @@ void main(){
     vec3 laag=vec3(.66,.76,.55), mid=vec3(.89,.83,.60), hoog=vec3(.93,.84,.74), top=vec3(.99,.97,.95);
     vec3 b=mix(laag,mid,smoothstep(.04,.24,r+land*.05)); b=mix(b,hoog,smoothstep(.22,.5,r)); b=mix(b,top,smoothstep(.62,.86,r+land*.12));
     float helling=length(g); b=mix(b,vec3(.70,.63,.66),smoothstep(.55,1.25,helling)*.65);
-    float bos=clamp(-t.b,0.,1.)*(1.-uSchets);
+    float bos=clamp(-t.b,0.,1.)*(1.-uSchets)*(1.-.7*smoothstep(.12,.5,uOud));
     b=mix(b,mix(vec3(.40,.56,.42),vec3(.78,.46,.24),uSeiz.y*.85)*(.8+.4*land),bos*(.55+.35*land));
     b=mix(b,vec3(.95,.90,.74),smoothstep(.55,.15,h)*.9);
     b=mix(b,vec3(.50,.70,.40),cu.b*.6);                       // groen na regen
-    b=mix(b,mix(vec3(.93,.80,.42),vec3(.79,.80,.46),step(.5,vn(vP*.55))),cu.g*.75);  // akkers
+    b=mix(b,mix(vec3(.93,.80,.42),vec3(.79,.80,.46),step(.5,vn(vP*.55))),cu.g*.75); { float ter=fract(h/(uHaal*.026)); b*=1.-min(1.,cu.g*1.6)*.2*smoothstep(.2,.5,uOud)*smoothstep(.55,1.,ter)*smoothstep(.16,.5,length(g))*smoothstep(.5,.1,uDetail); }  // akkers, op hellingen in terrassen
     b*=1.+fijn*((vn(vP*14.)-.5)*.22+(vn(vP*5.)-.5)*.16);
     b=mix(b,vec3(.95,.97,1.),uSeiz.x*(1.-uSchets)*smoothstep(2.9,1.1,helling+land*.5)*smoothstep(.02,.16,r+land*.1-.04)*.9*(1.-cu.r));
     float s=mix(1.,schaduw(vP,h),.85); float zonk=smoothstep(-.05,.85,dif)*s*(1.-wolkS*1.6);
@@ -64,7 +76,7 @@ void main(){
     vec3 on=mix(vec3(.62,.80,.80),vec3(.36,.58,.68),smoothstep(0.,1.0,u)); on=mix(on,vec3(.27,.47,.60),smoothstep(.8,3.2,u));
     c=on*(.97+.05*fbm(vP/uHaal*1.1));
     float k=d/(uHaal*.115); float gl=k-uTijd*.10; float w=fwidth(k)+1e-4; float ring=1.-smoothstep(0.,1.4,abs(fract(gl)-.5)/w); float af=exp(-u*2.1);
-    c=mix(c,vec3(.90,.97,.94),ring*af*.55*smoothstep(1.,.35,w));
+    c=mix(c,vec3(.90,.97,.94),ring*af*.55*smoothstep(1.,.35,w)*(.12+.88*uKantel));
     float zd=length(vP-uZing.xy)-uZing.z*uHaal*5.; c+=vec3(.16,.17,.14)*uZing.w*uKantel*exp(-pow(zd/(uHaal*.5),2.))*(.6+.4*sin(zd*3.));
     if(uPlons.z>0.&&uPlons.z<1.){ float pl=length(vP-uPlons.xy); c+=vec3(.3)*(1.-uPlons.z)*smoothstep(.7,1.,sin(pl*3.-uPlons.z*22.))*smoothstep(uPlons.z*uHaal*1.3,uPlons.z*uHaal*.9,pl); }
     c=mix(c,vec3(.97,.99,.96),smoothstep(.9+.5*sin(uTijd*.9+vP.x*.2),.0,d)*.8);
@@ -109,6 +121,7 @@ function bouwsel() {
   vlak(huis, [[w, h, d], [w, h, -d], [w, t, 0]], muur); vlak(huis, [[-w, h, -d], [-w, h, d], [-w, t, 0]], muur);
   vlak(huis, [[-w * 1.12, h * .93, d * 1.2], [w * 1.12, h * .93, d * 1.2], [w * 1.12, t, 0], [-w * 1.12, t, 0]], dak); vlak(huis, [[w * 1.12, h * .93, -d * 1.2], [-w * 1.12, h * .93, -d * 1.2], [-w * 1.12, t, 0], [w * 1.12, t, 0]], dak);
   for (const [x, z, s] of [[-.25, d + .01, 1], [.2, d + .01, 1], [-.25, -d - .01, -1], [.2, -d - .01, -1]]) vlak(huis, s > 0 ? [[x - .08, .14, z], [x + .08, .14, z], [x + .08, .3, z], [x - .08, .3, z]] : [[x + .08, .14, z], [x - .08, .14, z], [x - .08, .3, z], [x + .08, .3, z]], raam);
+  vlak(huis, [[-w, -.6, d], [w, -.6, d], [w, 0, d], [-w, 0, d]], [.60, .56, .58]); vlak(huis, [[w, -.6, -d], [-w, -.6, -d], [-w, 0, -d], [w, 0, -d]], [.60, .56, .58]); vlak(huis, [[w, -.6, d], [w, -.6, -d], [w, 0, -d], [w, 0, d]], [.56, .52, .56]); vlak(huis, [[-w, -.6, -d], [-w, -.6, d], [-w, 0, d], [-w, 0, -d]], [.56, .52, .56]); /* sokkel in de helling */
   const toren = []; const q = .24, H = 1.7;
   for (const [a, b] of [[[-q, q], [q, q]], [[q, q], [q, -q]], [[q, -q], [-q, -q]], [[-q, -q], [-q, q]]]) { vlak(toren, [[a[0], 0, a[1]], [b[0], 0, b[1]], [b[0], H, b[1]], [a[0], H, a[1]]], muur); vlak(toren, [[a[0] * 1.25, H, a[1] * 1.25], [b[0] * 1.25, H, b[1] * 1.25], [0, H + .9, 0]], dak); const m = [(a[0] + b[0]) / 2 * 1.03, (a[1] + b[1]) / 2 * 1.03], e = [(b[0] - a[0]) * .16, (b[1] - a[1]) * .16]; vlak(toren, [[m[0] - e[0], H * .7, m[1] - e[1]], [m[0] + e[0], H * .7, m[1] + e[1]], [m[0] + e[0], H * .88, m[1] + e[1]], [m[0] - e[0], H * .88, m[1] - e[1]]], raam); }
   const boom = [], Z = 5; for (let i = 0; i < Z; i++) { const a = i / Z * 6.283, b = (i + 1) / Z * 6.283; for (const [r, y0, y1] of [[.38, .15, .85], [.27, .55, 1.2]]) vlak(boom, [[Math.sin(a) * r, y0, Math.cos(a) * r], [Math.sin(b) * r, y0, Math.cos(b) * r], [0, y1, 0]], dak); }
@@ -131,7 +144,7 @@ export class Beeld {
     const gl = this.gl = canvas.getContext('webgl2', { antialias: true, alpha: false, preserveDrawingBuffer: false, powerPreference: 'high-performance' });
     if (!gl) throw new Error('geen webgl2');
     this.canvas = canvas; gl.enable(gl.DEPTH_TEST);
-    this.pLand = this.prog(LAND_VS, LAND_FS); this.pDing = this.prog(DING_VS, DING_FS); this.pVonk = this.prog(VONK_VS, VONK_FS); this.pRegen = this.prog(REGEN_VS, REGEN_FS);
+    this.pLucht = this.prog(LUCHT_VS, LUCHT_FS); this.pLand = this.prog(LAND_VS, LAND_FS); this.pDing = this.prog(DING_VS, DING_FS); this.pVonk = this.prog(VONK_VS, VONK_FS); this.pRegen = this.prog(REGEN_VS, REGEN_FS);
     this.cam = { x: 0, z: 0, zoom: 0, draai: 0 }; this.nacht = 0; this.oud = 0; this.rijs = 1; this.bui = [0, 0, 10, 0]; this.zing = [0, 0, 0, 0]; this.zonhoek = 0; this.dingen = {}; this.groei = 1; this.verre = [];
     const b = bouwsel(); for (const k in b) { const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(b[k]), gl.STATIC_DRAW); this.dingen[k] = { buf, n: b[k].length / 9, vao: gl.createVertexArray(), inst: gl.createBuffer(), aantal: 0 }; this.dingVao(this.dingen[k]); }
     this.vonken = { vao: gl.createVertexArray(), buf: gl.createBuffer(), n: 0 }; gl.bindVertexArray(this.vonken.vao); gl.bindBuffer(gl.ARRAY_BUFFER, this.vonken.buf); for (let i = 0; i < 2; i++) { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, 4, gl.FLOAT, false, 32, i * 16); }
@@ -184,10 +197,10 @@ export class Beeld {
   camera() {
     const { cam: c, canvas: k } = this, voet = this.voet = Math.min(.6, (this.voetPx || 0) / (k.clientHeight || 1)), asp = k.width / k.height, fov = .62, z = c.zoom, t = Math.tan(fov / 2);
     const ver = Math.max((this.H + (c.extra || 0)) * .5 / t / (1 - voet), this.W * .5 / (t * asp) / (1 - (this.zijPx || 0) / (k.clientWidth || 1))) * 1.04, dicht = this.haal * 2.6;
-    const afst = Math.exp(Math.log(ver) * (1 - z) + Math.log(dicht) * z), s = Math.max(0, Math.min(1, (z - .1) / .62)), e = s * s * (3 - 2 * s), hel = Math.PI / 2 - .0001 - e * (Math.PI / 2 - .30);
+    const afst = Math.exp(Math.log(ver) * (1 - z) + Math.log(dicht) * z), s = Math.max(0, Math.min(1, (z - .1) / .62)), e = s * s * (3 - 2 * s), hel = Math.PI / 2 - .0001 - e * (Math.PI / 2 - .15);
     this.kantel = 1 - Math.min(1, e * 1.6); const y = Math.max(0, this.hoogte(c.x, c.z)) * e + (e > .5 ? (e - .5) * this.haal * .5 : 0);
     const doel = [c.x, y, c.z], ch = Math.cos(hel), oog = [c.x + Math.sin(c.draai) * ch * afst, y + Math.sin(hel) * afst, c.z + Math.cos(c.draai) * ch * afst];
-    const g = this.hoogte(oog[0], oog[2]) + this.haal * .16; if (oog[1] < g) oog[1] = g;
+    const g = this.hoogte(oog[0], oog[2]) + this.haal * .2; if (oog[1] < g) oog[1] = g;
     const op = [-Math.sin(c.draai) * Math.sin(hel), Math.cos(hel), -Math.cos(c.draai) * Math.sin(hel)];
     this.oog = oog; this.doel = doel; this.afst = afst; this.V = kijk(oog, doel, V3.norm(op)); this.P = perspectief(fov, asp, Math.max(.3, afst * .02), afst * 6 + this.W * 9); this.P[9] = -voet; this.zij = (this.zijPx || 0) / (k.clientWidth || 1); this.P[8] = this.zij; this.VP = maal(this.P, this.V); this.fov = fov;
   }
@@ -208,6 +221,7 @@ export class Beeld {
     const alg = p => { gl.useProgram(p.p); const u = p.u, f = (n, v) => u[n] && gl.uniform1f(u[n], v); if (u.uVP) gl.uniformMatrix4fv(u.uVP, false, this.VP); if (u.uMaat) gl.uniform2f(u.uMaat, this.W, this.H); if (u.uZon) gl.uniform3fv(u.uZon, zon); if (u.uOog) gl.uniform3fv(u.uOog, this.oog); if (u.uBui) gl.uniform4fv(u.uBui, this.bui); if (u.uZing) gl.uniform4fv(u.uZing, this.zing); if (u.uBeef) gl.uniform4fv(u.uBeef, this.beef || [0, 0, 1, 0]); if (u.uPlons) gl.uniform3fv(u.uPlons, this.plons || [0, 0, 0]);
       f('uNacht', na); f('uTijd', tijd); if (u.uSeiz) gl.uniform2fv(u.uSeiz, this.seiz || [0, 0]); f('uKantel', this.kantel); f('uMist', this.afst * 1.7 + this.W * 1.3 * this.kantel + this.haal * 9); f('uOud', this.oud); f('uRijs', this.rijs); f('uHaal', this.haal); f('uDetail', this.afst * Math.tan(this.fov / 2) * 2 / c.height); f('uSchets', this.schets ? 1 : 0); f('uGroei', this.groei); f('uPx', c.height / (2 * Math.tan(this.fov / 2)));
       if (u.uH) { gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, this.tH); gl.uniform1i(u.uH, 0); } if (u.uCult) { gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, this.tC); gl.uniform1i(u.uCult, 1); gl.activeTexture(gl.TEXTURE0); } };
+    if (this.kantel < .98 && !this.schets) { alg(this.pLucht); const u = this.pLucht.u, t = Math.tan(this.fov / 2); gl.uniformMatrix4fv(u.uV, false, this.V); gl.uniform4f(u.uLens, t * c.width / c.height, t, this.zij || 0, this.voet); gl.depthMask(false); gl.disable(gl.DEPTH_TEST); gl.bindVertexArray(this.leeg = this.leeg || gl.createVertexArray()); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.enable(gl.DEPTH_TEST); gl.depthMask(true); }
     alg(this.pLand); const U = this.pLand.u; gl.uniform3f(U.uPlek, 0, 0, 1); gl.uniform1f(U.uVer, 0); gl.bindVertexArray(this.mesh.vao); gl.drawElements(gl.TRIANGLES, this.mesh.n, gl.UNSIGNED_INT, 0);
     if (this.verre.length && !this.schets) { gl.uniform1f(U.uVer, 1); gl.uniform1f(U.uOud, 0); gl.uniform1f(U.uRijs, 1); for (const v of this.verre) { gl.uniform3f(U.uPlek, v.x, v.z, v.s); gl.uniform2f(U.uMaat, v.W, v.H); gl.uniform1f(U.uHaal, v.haal); gl.uniform1f(U.uDetail, this.afst * Math.tan(this.fov / 2) * 2 / c.height / v.s); gl.uniform1i(U.uCult, 2); gl.bindTexture(gl.TEXTURE_2D, v.t); gl.bindVertexArray(v.vao); gl.drawElements(gl.TRIANGLES, v.n, gl.UNSIGNED_INT, 0); } }
     if (!this.schets) { alg(this.pDing); for (const k in this.dingen) { const d = this.dingen[k]; if (d.aantal && !(k === 'schaap' && this.cam.zoom < .3)) { gl.bindVertexArray(d.vao); gl.drawArraysInstanced(gl.TRIANGLES, 0, d.n, d.aantal); } } }

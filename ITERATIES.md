@@ -70,4 +70,7 @@ Elke ronde bekeek een nieuwe, onafhankelijke beoordelaar (een sub-agent zonder v
 ## Ronde 20: conceptueel kunstenaar
 **Beoordelaar (8/10):** de kern is: wie spreekt, maakt een plek waar anderen moeten wonen, met te weinig letters. Knipogen naar een kijker verklappen 903 te vroeg. Een woord is te makkelijk herroepbaar. Gewaagd: *jij woont op hún antwoord*.
 **Veranderd:** bij "Zeg iets terug" heb jij alleen de letters die zij teruggaven, en je mag er één meesmokkelen. Zij deden hetzelfde. Weggaan mag, terugnemen niet: een verlaten land blijft in de zee en in het gesprek liggen ("Hier wacht nog iemand") en je kunt terug. Geschrapt: alle regels vóór 903 waarin ze een kijker vermoeden, vier kalenderdagen, het stopcontact.
+## Ronde 21: landschapsschilder
+**Beoordelaar (landschap 5/10):** er is geen lucht, kaartlijnen op het water als je op straat staat, huizen half in de berg, jaar 100 en 900 lijken te veel op elkaar. Gewaagd: *het land slijt zoals hun taal*.
+**Veranderd:** een echte lucht met wolken, zonnegloed en sterren; verre kammen worden blauwer. Oerwoud wordt gekapt, hellingen krijgen terrassen, na 600 komt aanplant in rijen. Huizen staan op een sokkel. En als een klankwet een letter raakt, kalft precies dat eiland af. Het teken op papier verandert niet mee: zo ontstaat spelling.
 
