@@ -182,7 +182,7 @@ export class Beeld {
     const gl = this.gl, { W, H } = this, st = W > 300 ? 1.5 : 1, nx = Math.ceil(W / st), ny = Math.ceil(H / st), v = [], id = [];
     for (let y = 0; y <= ny; y++) for (let x = 0; x <= nx; x++) v.push(x / nx * W, y / ny * H);
     for (let y = 0; y < ny; y++) for (let x = 0; x < nx; x++) { const a = y * (nx + 1) + x, b = a + 1, c = a + nx + 1, d = c + 1; id.push(a, c, b, b, c, d); }
-    const R = Math.max(W, H) * 14, q = v.length / 2; v.push(-R, -R, R, -R, R, 0, -R, 0, -R, H, R, H, R, R, -R, R, 0, 0, 0, H, W, 0, W, H);
+    const R = Math.max(W, H) * 14, q = v.length / 2, n = .6; v.push(-R, -R, R, -R, R, n, -R, n, -R, H - n, R, H - n, R, R, -R, R, n, n, n, H - n, W - n, n, W - n, H - n); // iets overlappen, anders schemert er een naad
     const k = i => q + i; id.push(k(0), k(3), k(1), k(1), k(3), k(2), k(4), k(7), k(5), k(5), k(7), k(6), k(3), k(4), k(8), k(8), k(4), k(9), k(10), k(11), k(2), k(2), k(11), k(5));
     gl.bindVertexArray(this.mesh.vao); gl.bindBuffer(gl.ARRAY_BUFFER, this.mesh.vb); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(v), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, this.mesh.ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint32Array(id), gl.STATIC_DRAW); this.mesh.n = id.length;

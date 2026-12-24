@@ -104,4 +104,7 @@ Elke ronde bekeek een nieuwe, onafhankelijke beoordelaar (een sub-agent zonder v
 ## Ronde 31: foutenjager, tweede keer
 **Beoordelaar (9/10):** zes nagespeelde fouten: een geparkeerd land kon het jaartal van een ander land krijgen, "Ze wachten hier op je" was niet altijd waar, oude toestand lekte naar het volgende land, in het donker sloeg je dorpen over, de kalender liep door achter het zwart, en verweerde eilanden konden onbewoonbaar worden. Gewaagd: *het woord is bezet*.
 **Veranderd:** alle zes hersteld. Zeg je een woord waar nog iemand op je wacht, ook uit een ouder gesprek, dan komt er geen nieuw land: je vaart het oude weer binnen. In de kroniek staat: "Het werd nog eens gezegd."
+## Ronde 32: de eerste dertig seconden
+**Beoordelaar (5/10 voor de opening):** eerst leeg blauw, dan negen seconden wachten op de eerste mens, en niets laat zien dat "Dermom" uit "moeder" komt. Een tik tijdens de aanvlucht brak hem af. Gewaagd: *ze dobberen er al*.
+**Veranderd:** op seconde nul ligt er een boot met precies eenenveertig mensen op de lege zee. Elke letter die je typt rijst voor hun boeg op en ze roeien erheen; wis je hem, dan zinkt hun land en dobberen ze weer (`js/dobber.js`). Bij de landing komen de letters zichtbaar van de eilanden los en vormen de naam van het eerste dorp. De aanvlucht is korter en gaat na een tik verder. Gedeelde links hebben een plaatje.
 

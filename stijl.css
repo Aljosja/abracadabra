@@ -95,3 +95,4 @@ body:not([data-fase=begin]) #begin{opacity:0;pointer-events:none}body:not([data-
 body.open #boven{visibility:hidden}
 .plank{display:flex;gap:0;overflow-x:auto;margin:6px -18px 0;padding:0 18px 10px;scrollbar-width:none;overscroll-behavior-x:contain}.plank figure{flex:0 0 158px;margin:0;padding-right:16px}.plank canvas{width:100%;display:block;border-bottom:9px solid #a98a63;box-shadow:16px 0 0 -0px transparent;margin-right:0}.plank figure canvas{width:calc(100% + 16px);max-width:none}.plank b{display:block;margin-top:10px;line-height:1.2}
 #opnieuw{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom));white-space:nowrap}
+#vraag,#hint{position:relative;z-index:1}
