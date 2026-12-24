@@ -52,4 +52,7 @@ Elke ronde bekeek een nieuwe, onafhankelijke beoordelaar (een sub-agent zonder v
 ## Ronde 14: animator
 **Beoordelaar (8/10):** je ziet de 41 mensen nooit; de beloofde boot landt nergens; 903 heeft geen spel; boten varen door bergen. Gewaagd: *ze kijken op*.
 **Veranderd:** er zijn mensen (`js/mensen.js`). Jaar 0 is een leeg land met één boot, en je kunt natellen dat er eenenveertig uitstappen. Daarna lopen ze door de dorpen en zie je negen eeuwen lang alleen hun haar. In 903 staat alles stil, dan kantelen alle gezichten naar jou. De camera stijgt, de gezichten worden lichtpunten op de halen van de letter, en dan pas lezen ze hardop. De antwoordboten worden over de bergen gedragen.
+## Ronde 15: laptopgebruiker
+**Beoordelaar (uniek 8, desktop 5):** het blad bedekt het woord, de muis is een stomme vinger, pijltjes werken tijdens lezen of juist niet. Gewaagd: *het toetsenbord is hun noodlot*.
+**Veranderd:** druk een letter in en dat eiland beeft; een letter die ze niet hebben rolt als onbekende klank over zee; typ hun hele woord en iedereen staat vier tellen stil. Een telefoon schudden schudt het land. Het blad schuift het land opzij in plaats van eroverheen. Een kroniekregel aanwijzen laat het dorp oplichten, erop tikken brengt je erheen. Op brede schermen loopt de tijd door naast de open kroniek. Muiscursors, rechts slepen en shift met pijltjes draait en kantelt.
 

@@ -48,6 +48,17 @@ const DAGEN = {
 };
 export function dag(v, i, r) { const f = DAGEN[i.d]; if (!f) return; const d = dorp(v, r); v.feest = v.jaar; v.meld('feest', f(v.naam(d)), 3, d, { kant: 'Ergens boven ons was het dus ook feest.' }); if (['stil', 'goedevrijdag'].includes(i.d)) v.kroniek[v.kroniek.length - 1].kant = 'Ook daar was het stil, die dag.'; }
 
+// Een toets op jouw toetsenbord is daar een natuurverschijnsel.
+export function noodlot(v, i, r) {
+  const n = v.bevingen = (v.bevingen || 0) + 1, p = v.taal.persoon(r);
+  if (i.type === 'beef') {
+    const k = i.k < 0 ? null : v.gewesten[i.k], d = v.leef.filter(d => i.k < 0 || d.letter === i.k)[0], g = k ? k.naam : 'Het hele land', al = k ? k.naam : 'overal';
+    const t = i.k < 0 ? `Het hele land wordt heen en weer geschud, alsof iemand wil horen of er iets in zit. ${p} telt na afloop de schapen. Het klopt.` : [`${g} beeft, kort en precies één keer. Alle borden vallen, behalve één. ${p} noteert: "Het voelde alsof er op ons gedrukt werd."`, `Ook ${g} krijgt nu een schok. Men begint het patroon te zoeken. ${p} vermoedt een patroon van zesentwintig.`, `${g} schudt. De klok slaat vanzelf, de soep staat op de muur. In de andere eilanden heeft niemand iets gemerkt.`, `Een beving op ${g}. ${p} tekent alle bevingen op een rij en leest de rij per ongeluk hardop. Het klinkt bijna als iets.`][Math.min(3, n - 1)];
+    v.meld('beving', t, 2, d || null, { kant: k ? 'Eén toets.' : `Het was dus een zak, of een hand.` });
+  } else if (i.type === 'klank') v.meld('beving', r.kies([`Ver op zee klinkt een geluid dat op de eilanden niet bestaat. Een paar mensen proberen het na te doen en moeten ervan niezen.`, `Er rolt een golf aan zonder wind, met een klank erin die niemand kan opschrijven. ${p} laat er in het verslag een gaatje voor open.`, `De honden luisteren naar het westen. De mensen horen niets, maar hun eigen alfabet voelt die dag wat krap.`]), 2, null, { kant: `Het was een ${i.l}. Hadden wij die maar gehad.` });
+  else v.meld('stil', `Op een gewone middag staat iedereen op alle eilanden tegelijk stil. Een halve hap, een halve zin, een halve stap. Het duurt vier tellen. Daarna wil niemand het erover hebben, maar men groet elkaar de rest van de week iets vriendelijker.`, 3, null, { kant: 'Toen zei u het dus nog een keer. Wij hebben het wel gehoord.' });
+}
+
 // Wie van een eerder land komt, heeft iets onthouden. Bijna goed.
 export function sage(v, j, r) {
   const o = v.vorige; if (!o) return; const w = o._w || (o._w = v.taal.leen(o.woord)), a = o._a || (o._a = v.taal.leen(o.antwoord)), nu = x => v.taal.nu(x, 0, j, 0), d = v.leef[0] && v.naam(v.leef[0]), n = o.n || 1, p = () => v.taal.persoon(r);

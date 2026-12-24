@@ -18,8 +18,8 @@ float fbm(vec2 p){ return vn(p)*.5+vn(p*2.03+7.)*.28+vn(p*4.1+3.)*.15+vn(p*8.3)*
 
 const LAND_VS = `#version 300 es
 precision highp float; precision highp sampler2D;
-layout(location=0) in vec2 a; uniform mat4 uVP; uniform vec2 uMaat; uniform sampler2D uH; uniform float uOud, uRijs; uniform vec3 uPlek; out vec2 vP; out vec3 vW;
-void main(){ vec2 uv=a/uMaat; vec4 t=textureLod(uH,uv,0.); float h=mix(t.x,t.y,uOud)*uRijs; bool in_=all(greaterThanEqual(a,vec2(0)))&&all(lessThanEqual(a,uMaat)); float y=in_?max(h,0.):0.; vP=a; vW=vec3(a.x*uPlek.z+uPlek.x,y*uPlek.z,a.y*uPlek.z+uPlek.y); gl_Position=uVP*vec4(vW,1.); }`;
+layout(location=0) in vec2 a; uniform mat4 uVP; uniform vec2 uMaat; uniform sampler2D uH; uniform float uOud, uRijs, uTijd; uniform vec4 uBeef; uniform vec3 uPlek; out vec2 vP; out vec3 vW;
+void main(){ vec2 uv=a/uMaat; vec4 t=textureLod(uH,uv,0.); float h=mix(t.x,t.y,uOud)*uRijs; bool in_=all(greaterThanEqual(a,vec2(0)))&&all(lessThanEqual(a,uMaat)); float y=in_?max(h,0.):0.; y*=1.+uBeef.w*smoothstep(uBeef.z,uBeef.z*.7,length(a-uBeef.xy))*sin(uTijd*47.+a.x*.7)*.3; vP=a; vW=vec3(a.x*uPlek.z+uPlek.x,y*uPlek.z,a.y*uPlek.z+uPlek.y); gl_Position=uVP*vec4(vW,1.); }`;
 const LAND_FS = `#version 300 es
 precision highp float; precision highp sampler2D;
 in vec2 vP; in vec3 vW; out vec4 kleur; uniform vec2 uMaat; uniform sampler2D uH, uCult; uniform float uOud, uRijs, uHaal, uDetail; uniform vec4 uBui, uZing; uniform float uSchets, uVer; uniform vec3 uPlons;
@@ -82,10 +82,10 @@ void main(){
 const DING_VS = `#version 300 es
 precision highp float; precision highp sampler2D;
 layout(location=0) in vec3 a; layout(location=1) in vec3 n; layout(location=2) in vec3 k; layout(location=3) in vec4 i; layout(location=4) in vec4 j; // i: x z schaal draai, j: rgb + soort
-uniform mat4 uVP; uniform vec2 uMaat; uniform sampler2D uH; uniform float uOud,uRijs,uTijd,uGroei; out vec3 vN,vK,vW; out float vL,vS; uniform vec3 uZon, uOog; uniform float uHaal;
+uniform mat4 uVP; uniform vec2 uMaat; uniform sampler2D uH; uniform float uOud,uRijs,uTijd,uGroei; out vec3 vN,vK,vW; out float vL,vS; uniform vec3 uZon, uOog; uniform float uHaal; uniform vec4 uBeef;
 void main(){ float c=cos(i.w),s=sin(i.w); vec3 p=a*i.z*uGroei; p.xz=mat2(c,s,-s,c)*p.xz; vec4 t=textureLod(uH,i.xy/uMaat,0.); float h=mix(t.x,t.y,uOud)*uRijs; float y=max(h,0.);
  vS=1.; { vec2 d=normalize(uZon.xz); float tn=uZon.y/length(uZon.xz), st=uHaal*.08; for(int q=0;q<9;q++){ vec4 u=textureLod(uH,(i.xy+d*st)/uMaat,0.); float hh=mix(u.x,u.y,uOud)*uRijs; vS=min(vS,1.-clamp((hh-y-.5-st*tn)/(st*.2+.3),0.,1.)); st*=1.45; } }
- if(j.w>1.5){ y=(j.w>2.5?y:0.)+.05+sin(uTijd*1.6+i.x)*.05; } if(j.w>0.&&j.w<.95) y+=j.w*uHaal*.09; vW=vec3(i.x+p.x,y+p.y,i.y+p.z); vN=vec3(mat2(c,s,-s,c)*n.xz,n.y).xzy; vK=k.x<0.?j.rgb*(-k.x):k; vL=k.x<0.?0.:k.y>2.?1.:0.; if(j.w<-.5){ vec3 b0=vec3(i.x,y+uHaal*.031,i.y), f=normalize(uOog-b0), rr=normalize(cross(vec3(0.,1.,.002),f)), uu=cross(f,rr); vW=b0+(rr*a.x+uu*a.y+f*(a.z+1.))*i.z; vN=vec3(0.,1.,0.); vS=1.; } gl_Position=uVP*vec4(vW,1.); }`;
+ y*=1.+uBeef.w*smoothstep(uBeef.z,uBeef.z*.7,length(i.xy-uBeef.xy))*sin(uTijd*47.+i.x*.7)*.3; if(j.w>1.5){ y=(j.w>2.5?y:0.)+.05+sin(uTijd*1.6+i.x)*.05; } if(j.w>0.&&j.w<.95) y+=j.w*uHaal*.09; vW=vec3(i.x+p.x,y+p.y,i.y+p.z); vN=vec3(mat2(c,s,-s,c)*n.xz,n.y).xzy; vK=k.x<0.?j.rgb*(-k.x):k; vL=k.x<0.?0.:k.y>2.?1.:0.; if(j.w<-.5){ vec3 b0=vec3(i.x,y+uHaal*.031,i.y), f=normalize(uOog-b0), rr=normalize(cross(vec3(0.,1.,.002),f)), uu=cross(f,rr); vW=b0+(rr*a.x+uu*a.y+f*(a.z+1.))*i.z; vN=vec3(0.,1.,0.); vS=1.; } gl_Position=uVP*vec4(vW,1.); }`;
 const DING_FS = `#version 300 es
 precision highp float; in vec3 vN,vK,vW; in float vL,vS; out vec4 kleur; ${LICHT}
 void main(){ vec3 n=normalize(vN); float d=smoothstep(-.3,.9,dot(n,normalize(uZon))); vec3 b=mix(min(vK,1.),vec3(.22,.20,.32),vL); b=mix(b,vec3(.95,.97,1.),uSeiz.x*smoothstep(.25,.6,n.y)*.9); vec3 c=b*mix(vec3(.52,.5,.72),vec3(1.1,1.02,.86),d*vS); vec3 na=b*vec3(.16,.18,.36)*(.6+.6*n.y); na+=b*vec3(.55,.30,.12)*(.5+.5*max(n.y,0.)); na=mix(na,vec3(1.,.78,.40),vL); c=mix(c,na,uNacht); kleur=vec4(nevel(c,vW),1.); }`;
@@ -182,18 +182,18 @@ export class Beeld {
   // zoom 0 = recht boven (lezen), zoom 1 = tussen de huizen (wonen)
   camera() {
     const { cam: c, canvas: k } = this, voet = this.voet = Math.min(.6, (this.voetPx || 0) / (k.clientHeight || 1)), asp = k.width / k.height, fov = .62, z = c.zoom, t = Math.tan(fov / 2);
-    const ver = Math.max((this.H + (c.extra || 0)) * .5 / t / (1 - voet), this.W * .5 / (t * asp)) * 1.04, dicht = this.haal * 2.6;
+    const ver = Math.max((this.H + (c.extra || 0)) * .5 / t / (1 - voet), this.W * .5 / (t * asp) / (1 - (this.zijPx || 0) / (k.clientWidth || 1))) * 1.04, dicht = this.haal * 2.6;
     const afst = Math.exp(Math.log(ver) * (1 - z) + Math.log(dicht) * z), s = Math.max(0, Math.min(1, (z - .1) / .62)), e = s * s * (3 - 2 * s), hel = Math.PI / 2 - .0001 - e * (Math.PI / 2 - .30);
     this.kantel = 1 - Math.min(1, e * 1.6); const y = Math.max(0, this.hoogte(c.x, c.z)) * e + (e > .5 ? (e - .5) * this.haal * .5 : 0);
     const doel = [c.x, y, c.z], ch = Math.cos(hel), oog = [c.x + Math.sin(c.draai) * ch * afst, y + Math.sin(hel) * afst, c.z + Math.cos(c.draai) * ch * afst];
     const g = this.hoogte(oog[0], oog[2]) + this.haal * .16; if (oog[1] < g) oog[1] = g;
     const op = [-Math.sin(c.draai) * Math.sin(hel), Math.cos(hel), -Math.cos(c.draai) * Math.sin(hel)];
-    this.oog = oog; this.doel = doel; this.afst = afst; this.V = kijk(oog, doel, V3.norm(op)); this.P = perspectief(fov, asp, Math.max(.3, afst * .02), afst * 6 + this.W * 9); this.P[9] = -voet; this.VP = maal(this.P, this.V); this.fov = fov;
+    this.oog = oog; this.doel = doel; this.afst = afst; this.V = kijk(oog, doel, V3.norm(op)); this.P = perspectief(fov, asp, Math.max(.3, afst * .02), afst * 6 + this.W * 9); this.P[9] = -voet; this.zij = (this.zijPx || 0) / (k.clientWidth || 1); this.P[8] = this.zij; this.VP = maal(this.P, this.V); this.fov = fov;
   }
   projecteer(x, y, z) { const m = this.VP, w = m[3] * x + m[7] * y + m[11] * z + m[15]; if (w <= 0) return null; return [((m[0] * x + m[4] * y + m[8] * z + m[12]) / w * .5 + .5) * this.canvas.clientWidth, (.5 - (m[1] * x + m[5] * y + m[9] * z + m[13]) / w * .5) * this.canvas.clientHeight, w]; }
   straal(sx, sy) {
     const nx = sx / this.canvas.clientWidth * 2 - 1, ny = 1 - sy / this.canvas.clientHeight * 2, V = this.V, asp = this.canvas.width / this.canvas.height, t = Math.tan(this.fov / 2);
-    const d = [nx * t * asp, (ny - this.voet) * t, -1]; return V3.norm([V[0] * d[0] + V[1] * d[1] + V[2] * d[2], V[4] * d[0] + V[5] * d[1] + V[6] * d[2], V[8] * d[0] + V[9] * d[1] + V[10] * d[2]]);
+    const d = [(nx + this.zij) * t * asp, (ny - this.voet) * t, -1]; return V3.norm([V[0] * d[0] + V[1] * d[1] + V[2] * d[2], V[4] * d[0] + V[5] * d[1] + V[6] * d[2], V[8] * d[0] + V[9] * d[1] + V[10] * d[2]]);
   }
   raak(sx, sy, plat) { // schermpunt → landpunt
     const d = this.straal(sx, sy), o = this.oog; if (d[1] > -.01) return null; const T = -o[1] / d[1]; if (plat) return [o[0] + d[0] * T, o[2] + d[2] * T];
@@ -204,7 +204,7 @@ export class Beeld {
     const h = this.zonhoek, kt = 1 - this.kantel, az = Math.atan2(-Math.sin(h + .75) * .85, -Math.cos(h) * .9), wil = Math.PI / 2 - this.cam.draai + 1.0; let da = wil - az; while (da > Math.PI) da -= 2 * Math.PI; while (da < -Math.PI) da += 2 * Math.PI;
     const hz = az + da * kt * .92, zon = V3.norm([Math.cos(hz), .72 - .1 * kt, Math.sin(hz)]);
     const na = this.nacht, l = [.55 * (1 - na) + .035 * na, .71 * (1 - na) + .045 * na, .83 * (1 - na) + .14 * na], ho = [.98 * (1 - na) + .16 * na, .9 * (1 - na) + .17 * na, .8 * (1 - na) + .36 * na], m = .75; gl.clearColor(...l.map((v, i) => v * (1 - m) + ho[i] * m), 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-    const alg = p => { gl.useProgram(p.p); const u = p.u, f = (n, v) => u[n] && gl.uniform1f(u[n], v); if (u.uVP) gl.uniformMatrix4fv(u.uVP, false, this.VP); if (u.uMaat) gl.uniform2f(u.uMaat, this.W, this.H); if (u.uZon) gl.uniform3fv(u.uZon, zon); if (u.uOog) gl.uniform3fv(u.uOog, this.oog); if (u.uBui) gl.uniform4fv(u.uBui, this.bui); if (u.uZing) gl.uniform4fv(u.uZing, this.zing); if (u.uPlons) gl.uniform3fv(u.uPlons, this.plons || [0, 0, 0]);
+    const alg = p => { gl.useProgram(p.p); const u = p.u, f = (n, v) => u[n] && gl.uniform1f(u[n], v); if (u.uVP) gl.uniformMatrix4fv(u.uVP, false, this.VP); if (u.uMaat) gl.uniform2f(u.uMaat, this.W, this.H); if (u.uZon) gl.uniform3fv(u.uZon, zon); if (u.uOog) gl.uniform3fv(u.uOog, this.oog); if (u.uBui) gl.uniform4fv(u.uBui, this.bui); if (u.uZing) gl.uniform4fv(u.uZing, this.zing); if (u.uBeef) gl.uniform4fv(u.uBeef, this.beef || [0, 0, 1, 0]); if (u.uPlons) gl.uniform3fv(u.uPlons, this.plons || [0, 0, 0]);
       f('uNacht', na); f('uTijd', tijd); if (u.uSeiz) gl.uniform2fv(u.uSeiz, this.seiz || [0, 0]); f('uKantel', this.kantel); f('uMist', this.afst * 1.7 + this.W * 1.3 * this.kantel + this.haal * 9); f('uOud', this.oud); f('uRijs', this.rijs); f('uHaal', this.haal); f('uDetail', this.afst * Math.tan(this.fov / 2) * 2 / c.height); f('uSchets', this.schets ? 1 : 0); f('uGroei', this.groei); f('uPx', c.height / (2 * Math.tan(this.fov / 2)));
       if (u.uH) { gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, this.tH); gl.uniform1i(u.uH, 0); } if (u.uCult) { gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, this.tC); gl.uniform1i(u.uCult, 1); gl.activeTexture(gl.TEXTURE0); } };
     alg(this.pLand); const U = this.pLand.u; gl.uniform3f(U.uPlek, 0, 0, 1); gl.uniform1f(U.uVer, 0); gl.bindVertexArray(this.mesh.vao); gl.drawElements(gl.TRIANGLES, this.mesh.n, gl.UNSIGNED_INT, 0);
