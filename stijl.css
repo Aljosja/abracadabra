@@ -63,6 +63,7 @@ body:not([data-fase=begin]) #begin{opacity:0;pointer-events:none}body:not([data-
 .wb{columns:2 130px;margin:8px 0;padding:0;list-style:none}.wb li{padding:2px 0;break-inside:avoid}.wb i{color:var(--inkt2)}
 .zaal{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:22px 14px;margin-top:16px}.zaal figure{margin:0}.zaal canvas{width:100%;height:auto;background:var(--vel2);display:block}.zaal b{display:block;margin-top:8px;line-height:1.2}
 .keten{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;margin:6px 0 12px;font-size:19px}.keten small{font:400 13px var(--sans);color:var(--inkt2)}
+.oer{font-size:42px;line-height:1.1;font-weight:700;letter-spacing:.04em;margin:4px 0!important}
 .fluister{display:flex;gap:8px;margin:10px 0}.fluister input{flex:1;min-width:0;border:0;border-bottom:2px solid var(--inkt);background:none;padding:8px 2px;font-size:19px;border-radius:0}
 .vol,.fluister button{background:var(--inkt);color:var(--licht);padding:11px 18px;border-radius:3px;font-weight:700}
 .dialoog{list-style:none;padding:0;margin:16px 0}.dialoog li{margin:0 0 16px;font-size:30px;line-height:1.1;font-weight:700}.dialoog li small{display:block;font:400 14px/1.4 var(--sans);color:var(--inkt2)}.dialoog .zij{text-align:right;font-style:italic;font-weight:400;color:var(--rood)}

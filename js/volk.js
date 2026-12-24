@@ -28,12 +28,13 @@ export class Volk {
 
   meld(soort, tekst, gewicht = 1, dorp = null, extra = {}) { this.kroniek.push({ jaar: this.jaar, soort, tekst, g: gewicht, dorp: dorp ? dorp.id : null, ...extra }); }
   naam(d, j = this.jaar) { return hoofd(this.taal.nu(d.bron, d.jaar, Math.max(j, d.jaar), d.letter)); }
+  lexNu(g = 0) { const o = {}; for (const k in this.taal.lex) o[k] = this.taal.nu(this.taal.lex[k], 0, this.jaar, g); return o; }
   gewest(d) { return this.gewesten[d.letter]; }
   inwoners() { return this.dorpen.reduce((s, d) => s + Math.round(d.inw), 0); }
 
   sticht(plek, uit, r) {
-    const n = this.taal.naam(r);
-    const d = { id: this.dorpen.length, plek, x: plek.x, y: plek.y, letter: plek.letter, jaar: this.jaar, bron: n.bron, a: n.a, b: n.b, inw: uit ? 30 : 41, uit: uit ? uit.id : null, groei: 1 + (plek.rivier ? .45 : 0) + (plek.kust ? .25 : 0) + r() * .5, denk: r.kies(DENKBEELDEN), regens: 0 };
+    const n = this.taal.naam(r, this.jaar, plek.letter);
+    const d = { id: this.dorpen.length, plek, x: plek.x, y: plek.y, letter: plek.letter, jaar: this.jaar, bron: n.bron, a: n.a, b: n.b, va: n.va, vb: n.vb, inw: uit ? 30 : 41, uit: uit ? uit.id : null, groei: 1 + (plek.rivier ? .45 : 0) + (plek.kust ? .25 : 0) + r() * .5, denk: r.kies(DENKBEELDEN), regens: 0 };
     plek.bezet = true; this.dorpen.push(d); if (uit) this.wegen.push([uit.id, d.id]);
     return d;
   }
@@ -57,7 +58,7 @@ export class Volk {
     const v = (jaar, soort, f, gew = 3) => b.push({ jaar: jaar + r.int(14), soort, f, gew });
     v(118, 'teken', () => `Om schapen uit elkaar te houden krijgt elk eiland een eigen brandmerk. Men tekent gewoon de kust na. Dat is het makkelijkst.`);
     v(196, 'schrift', () => `De brandmerken worden nu ook op kruiken gezet, en dan op brieven. Elk merk staat voor een klank. Er zijn ${tel(this.taal.letters.length)} letters. Meer eilandvormen zijn er niet, dus meer letters ook niet.`);
-    v(262, 'eerste', () => `Oudst bewaarde tekst van de eilanden, gekrast in een kaasplank: "${this.taal.lex.nee}, ${this.taal.lex.schaap} ${this.taal.lex.nee}." Vertaling: nee, schaap, nee.`);
+    v(262, 'eerste', () => `Oudst bewaarde tekst van de eilanden, gekrast in een kaasplank: "${this.lexNu().nee}, ${this.lexNu().schaap} ${this.lexNu().nee}." Vertaling: nee, schaap, nee.`);
     v(318, 'kaart', () => `${g[0]} tekent de eerste kaart. De kust klopt nergens, maar er staat wel een mooie vis op.`);
     v(389, 'theorie', () => `Waarom heeft het land deze vorm? ${g[1]} denkt het te weten: ${T[0]}`);
     v(452, 'theorie', () => `${g[2]} weerspreekt ${g[1]} in een boek van negenhonderd bladzijden. De ware verklaring: ${T[1]}`);
@@ -65,6 +66,9 @@ export class Volk {
     else if (zee) v(521, 'zee', () => `Landmeters lopen helemaal rond de ${zee.naam} en komen uit waar ze begonnen. Een zee binnen in een eiland. ${g[3]}: "Dit kan geen toeval zijn, maar ik weet niet wat het dan wel is."`);
     else v(521, 'rand', () => `Landmeters stellen vast dat geen twee eilanden dezelfde vorm hebben. ${g[3]}: "Dat is of heel gewoon, of heel bijzonder." De zaal gaat verdeeld naar huis.`);
     v(588, 'kaart', () => `De Grote Opmeting is klaar. Voor het eerst passen alle ${tel(n)} eilanden op één vel. Kinderen leggen het vel op de kop en krijgen straf.`);
+    v(618, 'homoniem', () => { const x = this.taal.botsing(this.jaar); return x ? `Door slijtage klinken "${x[1]}" en "${x[2]}" nu precies gelijk: ${x[0]}. In ${this.naam(this.dorpen[0])} leidt dat binnen een week tot een ongeluk, een huwelijk en een nieuw recept.` : `Een taalkundige meldt dat geen enkel woord op de eilanden hetzelfde klinkt als een ander. Hij klinkt zelf een beetje teleurgesteld.`; }, 2);
+    v(700, 'oervorm', () => `${g[6]} legt duizend versleten woorden naast elkaar en rekent terug. Alle zouden afstammen van één Oervorm. Voorlopig luidt die ${this.taal.oervorm(this.jaar, this.leen.length)}, met een sterretje, omdat niemand het ooit heeft horen zeggen.`);
+    v(826, 'oervorm', () => this.leen.length ? `${g[6]} klaagt dat er woorden in de taal zitten die nergens van afstammen, zoals "${this.vormVan(this.leen[0])}". "Alsof iemand ze van buiten naar binnen heeft gegooid." Zonder die woorden wordt de Oervorm ${this.taal.oervorm(this.jaar)}.` : `De Oervorm is weer iets completer: ${this.taal.oervorm(this.jaar)}. ${g[6]} zegt hem hardop op het balkon en krijgt kippenvel, maar het was ook koud.`);
     v(655, 'theorie', () => `Congres over de Vorm. De aanhang van ${g[1]} en die van ${g[2]} verlaten de zaal door verschillende deuren. Een derde groep blijft zitten en meent: ${T[2]}`);
     v(731, 'vlieger', () => `${g[4]} laat zich aan een vlieger ophijsen boven ${this.toppen[0] ? this.toppen[0].naam : 'de kust'}. Terug op de grond zegt ${g[4].split(' ')[0]} drie dagen niets, en dan: "Het is netjes."`);
     v(792, 'spot', () => `De Academie noemt de waarneming van ${g[4]} "hoogteziekte met een potlood". Vliegers worden belast.`);
@@ -105,7 +109,7 @@ export class Volk {
       for (let k = 0; k < this.verhalen.length; k++) {
         const v = this.verhalen[this.vi++ % this.verhalen.length]; if (v.van > j || v.tot < j) continue;
         const d = r.kies(this.dorpen), a = this.dorpen.filter(x => x !== d), e = a.length ? r.kies(a) : null; if (v.twee && !e) continue;
-        this.meld(v.s || 'dag', v.f({ d: this.naam(d), e: e && this.naam(e), p: this.taal.persoon(r), q: this.taal.persoon(r), n: 2 + r.int(11), tel, G: this.gewest(d).naam, berg: (this.toppen[d.letter % this.toppen.length] || { naam: this.naam(d) }).naam, L: this.taal.letters.length, lex: this.taal.lex, r, woord: g => this.taal.lex[g], W: this.taal.woord, inw: this.inwoners() }), v.g || 1, d);
+        this.meld(v.s || 'dag', v.f({ d: this.naam(d), e: e && this.naam(e), p: this.taal.persoon(r), q: this.taal.persoon(r), n: 2 + r.int(11), tel, G: this.gewest(d).naam, berg: (this.toppen[d.letter % this.toppen.length] || { naam: this.naam(d) }).naam, L: this.taal.letters.length, lex: this.lexNu(d.letter), r, woord: g => this.taal.lex[g], W: this.taal.woord, inw: this.inwoners() }), v.g || 1, d);
         this.verhalen.splice((this.vi - 1) % this.verhalen.length, 1); break;
       }
     }

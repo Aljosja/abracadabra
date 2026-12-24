@@ -44,8 +44,9 @@ export class Taal {
     if (C.length) { const a = r.kies(C); l.push({ n: `De stomme ${a}`, u: `Aan het woordeinde wordt de ${a} nog geschreven in brieven aan de belasting, maar niet meer uitgesproken.`, f: w => w.length > 3 ? w.replace(new RegExp(a + '$'), '') : w }); }
     if (V.length && C.length) l.push({ n: 'De samentrekking', u: 'De klinker in het midden van lange namen verdwijnt. Sommige dorpen verdwijnen bijna mee.', f: w => w.length > 6 ? w.slice(0, 3) + w.slice(3).replace(new RegExp(kl), '') : w });
     if (V.length) { const a = r.kies(V); l.push({ n: `De beleefde ${a}`, u: `Woorden op een medeklinker krijgen er een ${a} bij. Het begon als grap.`, f: w => new RegExp(me + '$').test(w) ? w + a : w }); }
-    let j = 96 + r.int(40); const uit = [];
-    for (const w of r.schud(l)) { uit.push({ ...w, jaar: j, gewest: r.kans(.35) ? r.int(2) : -1 }); j += 78 + r.int(62); if (j > 900) break; }
+    let j = 96 + r.int(40); const uit = [], proef = []; for (const a of EERST) for (const b of TWEEDE.slice(0, 8)) proef.push(this.lijm(this.lex[a], this.lex[b]));
+    for (const w of r.schud(l)) {
+      if (proef.filter(p => net(w.f(p)) !== p).length < proef.length * .06) continue; /* een wet die niets doet is geen wet */ uit.push({ ...w, jaar: j, gewest: r.kans(.35) ? r.int(2) : -1 }); j += 78 + r.int(62); if (j > 900) break; }
     return uit;
   }
   // Laat een vorm oud worden van jaar a tot jaar b; geeft alle tussenvormen.
@@ -58,7 +59,19 @@ export class Taal {
     return keten;
   }
   nu(w, a, b, g) { const k = this.verloop(w, a, b, g); return k[k.length - 1].v; }
-  naam(r) { const a = r.kies(EERST), b = r.kies(TWEEDE); return { a, b, bron: this.lijm(this.lex[a], this.lex[b]) }; }
+  naam(r, jaar = 0, gewest = 0) { const a = r.kies(EERST), b = r.kies(TWEEDE), va = this.nu(this.lex[a], 0, jaar, gewest), vb = this.nu(this.lex[b], 0, jaar, gewest); return { a, b, va, vb, bron: this.lijm(va, vb) }; }
+  // Volksetymologie: de bewoners horen er heel andere woorden in.
+  volks(d, jaar) {
+    const r = toeval('volks' + d.bron + d.id), n = this.nu(d.bron, d.jaar, jaar, d.letter), over = (a, b) => { let k = 0; while (k < a.length && a[k] === b[k]) k++; return k; };
+    const k = [...EERST.filter(x => x !== d.a), ...DINGEN].map(b => ({ b, s: over(n, this.nu(this.lex[b], 0, jaar, d.letter)) + r() })).sort((a, b) => b.s - a.s)[0]; return k.b;
+  }
+  // Woorden die door het slijten hetzelfde zijn gaan klinken.
+  botsing(jaar) { const m = new Map(); for (const g of [...DINGEN, ...TWEEDE]) { const v = this.nu(this.lex[g], 0, jaar, 0); if (m.has(v)) return [v, m.get(v), g]; m.set(v, g); } return null; }
+  // De Oervorm: geleerden rekenen terug naar het woord waar alles van afstamt.
+  oervorm(jaar, vervuiling = 0) {
+    const w = this.woord, r = toeval('oer' + w), volg = r.schud([...w].map((_, i) => i)), n = Math.max(1, Math.min(w.length, Math.floor((jaar - 690) / 200 * w.length + .6)));
+    const u = [...w].map(() => '?'); volg.slice(0, n).forEach(i => { u[i] = w[i]; }); if (vervuiling && jaar < 880) { const i = volg[0]; u[i] = r.kies(this.letters); } return '*' + u.join('');
+  }
   lijm(a, b) { // geen onuitspreekbare naden
     const kl = c => KL.includes(c);
     if (this.V.length && !kl(a[a.length - 1]) && !kl(b[0]) && a.length > 2) a = a.slice(0, -1);
