@@ -6,6 +6,7 @@ import { Vormen } from './vorm.js';
 import { Familie } from './familie.js';
 import { boek } from './aard.js';
 import { verhaal as weerzien, herhaald } from './eerder.js';
+import { versta, aanspraak } from './spreek.js';
 import { tijdperken } from './klank.js';
 import { gebaar, rite, onthoud, knipper, geluisterd } from './gebaren.js';
 import { blik, dag, sage, noodlot } from './komeet.js';
@@ -106,7 +107,7 @@ export class Volk {
     else if (zee) v(521, 'zee', () => `Landmeters lopen helemaal rond de ${zee.naam} en komen uit waar ze begonnen. Een zee binnen in een eiland. ${g[3]}: "Dit kan geen toeval zijn, maar ik weet niet wat het dan wel is."`);
     else v(521, 'rand', () => `Landmeters stellen vast dat geen twee eilanden dezelfde vorm hebben. ${g[3]}: "Dat is of heel gewoon, of heel bijzonder." De zaal gaat verdeeld naar huis.`);
     v(588, 'kaart', () => `De Grote Opmeting is klaar. Voor het eerst passen alle ${tel(n)} eilanden op één vel. Kinderen leggen het vel op de kop en krijgen straf.`);
-    v(618, 'homoniem', () => { const x = this.taal.botsing(this.jaar); return x ? `Door slijtage klinken "${x[1]}" en "${x[2]}" nu precies gelijk: ${x[0]}. In ${this.naam(this.leef[0])} leidt dat binnen een week tot een ongeluk, een huwelijk en een nieuw recept.` : `Een taalkundige meldt dat geen enkel woord op de eilanden hetzelfde klinkt als een ander. Hij klinkt zelf een beetje teleurgesteld.`; }, 2);
+    v(618, 'homoniem', () => { const x = this.taal.botsing(this.jaar, (this.leef[0] || {}).letter); return x ? `Door slijtage klinken "${x[1]}" en "${x[2]}" nu precies gelijk: ${x[0]}. In ${this.naam(this.leef[0])} leidt dat binnen een week tot een ongeluk, een huwelijk en een nieuw recept.` : `Een taalkundige meldt dat geen enkel woord op de eilanden hetzelfde klinkt als een ander. Hij klinkt zelf een beetje teleurgesteld.`; }, 2);
     v(700, 'oervorm', () => `${g[6]} legt duizend versleten woorden naast elkaar en rekent terug. Alle zouden afstammen van één Oervorm. Voorlopig luidt die ${this.oer(this.leen.length)}, met een sterretje, omdat niemand het ooit heeft horen zeggen.`);
     v(826, 'oervorm', () => this.leen.length ? `${g[6]} klaagt dat er woorden in de taal zitten die nergens van afstammen, zoals "${this.vormVan(this.leen[0])}". "Alsof iemand ze van buiten naar binnen heeft gegooid." Zonder die woorden wordt de Oervorm ${this.oer()}.` : `De Oervorm is weer iets completer: ${this.oer()}. ${g[6]} zegt hem hardop op het balkon en krijgt kippenvel, maar het was ook koud.`);
     v(655, 'theorie', () => `Congres over de Vorm. De aanhang van ${g[1]} en die van ${g[2]} verlaten de zaal door verschillende deuren. Een derde groep blijft zitten en meent: ${T[2]}`);
@@ -205,6 +206,7 @@ export class Volk {
       this.meld('flesvondst', `Bij ${this.naam(d)} spoelt een fles aan met één naam erin. ${mis.length ? `Een deel van de krabbels zegt hun niets. Ze houden het op ${hoofd(v)}` : `Ze lezen hem hardop: ${hoofd(v)}`}. De fles gaat op een plank, voor het geval er iemand om komt vragen.`, 3, d);
     }
     if (i.type === 'fluister') {
+      const zin = versta(this, i.woord, d); if (zin) { if (aanspraak(this, d, i.woord, zin, r) === 'regen') { d.regens++; this.regens++; d.inw *= 1.1; this.nat.push({ x: d.x, y: d.y, jaar: this.jaar }); } return; }
       const v = this.taal.leen(i.woord), D = r.schud(DUIDING)[0];
       this.leen.push({ bron: i.woord, vorm: v, jaar: this.jaar, dorp: d.id, duiding: [{ na: 24 + r.int(10), t: D[1] }, { na: 95 + r.int(30), t: D[2] }], bet: D[0] });
       const mis = [...new Set(kaal(i.woord))].filter(l => !this.taal.letters.includes(l));

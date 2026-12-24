@@ -74,7 +74,7 @@ export class Taal {
     const k = [...EERST.filter(x => x !== d.a), ...DINGEN].map(b => ({ b, s: over(n, this.nu(this.lex[b], 0, jaar, d.letter)) + r() })).sort((a, b) => b.s - a.s)[0]; return k.b;
   }
   // Woorden die door het slijten hetzelfde zijn gaan klinken.
-  botsing(jaar) { const m = new Map(); for (const g of [...DINGEN, ...TWEEDE]) { const v = this.nu(this.lex[g], 0, jaar, 0); if (m.has(v)) return [v, m.get(v), g]; m.set(v, g); } return null; }
+  botsing(jaar, g = 0) { const m = new Map(); for (const k of [...DINGEN, ...TWEEDE]) { const v = this.nu(this.lex[k], 0, jaar, g); if (m.has(v)) return [v, m.get(v), k]; m.set(v, k); } return null; }
   // De Oervorm: geleerden rekenen terug naar het woord waar alles van afstamt.
   oervorm(jaar, vervuiling = 0) {
     const w = this.woord, r = toeval('oer' + w), volg = r.schud([...w].map((_, i) => i)), n = Math.max(1, Math.min(w.length, Math.floor((jaar - 690) / 200 * w.length + .6)));

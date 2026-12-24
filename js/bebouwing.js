@@ -35,8 +35,8 @@ export class Bebouwing {
       P.slice(0, n).forEach((p, i) => { if (S && Math.hypot(p[0] - S.x, p[1] - S.y) < haal * .16) return; const f = .85 + (i * 37 % 10) / 33; huis.push(p[0], p[1], p[2], p[3], dk[0] * f, dk[1] * f, dk[2] * f, 0); });
       if (v.jaar > 170 && (d.id % 3 === 0 || d.inw > 900)) toren.push(d.x, d.y, haal * .06, d.id, dk[0], dk[1], dk[2], 0);
       const opp = Math.min(1, d.inw / 900), R = haal * (.32 + .5 * opp);
-      for (let i = 0; i < 5 + opp * 9; i++) { const a = r() * 6.28, q = R * (.35 + r() * .75), x = d.x + Math.cos(a) * q, y = d.y + Math.sin(a) * q, h = this.h(x, y), s = haal * (.1 + r() * .1), t = r() * 3; if (h < .5 || h > haal * .3) continue; g.save(); g.translate(x, y); g.rotate(t); g.fillStyle = `rgb(0,${150 + r.int(100)},0)`; g.fillRect(-s, -s * .55, s * 2, s * 1.1); g.restore(); if (r.kans(.6)) schaap.push(x, y, haal * .034, a * 3, 1, 1, 1, 0), schaap.push(x + 1.1, y + .7, haal * .032, a * 5, 1, 1, 1, 0); }
-      bol(g2, d.x, d.y, haal * (.3 + .55 * opp), '255,255,255', .4 + .5 * opp);
+      for (let i = 0; i < 5 + opp * 9; i++) { const a = r() * 6.28, q = R * (.35 + r() * .75), x = d.x + Math.cos(a) * q, y = d.y + Math.sin(a) * q, h = this.h(x, y), s = haal * (.1 + r() * .1), t = r() * 3; if (h < .5 || h > haal * .3) continue; g.save(); g.translate(x, y); g.rotate(t); g.fillStyle = `rgb(0,${150 + r.int(100)},0)`; g.fillRect(-s, -s * .55, s * 2, s * 1.1); g.restore(); if (r.kans(.6) && !(d.kaal > v.jaar)) schaap.push(x, y, haal * .034, a * 3, 1, 1, 1, 0), schaap.push(x + 1.1, y + .7, haal * .032, a * 5, 1, 1, 1, 0); }
+      if (!(d.dut > v.jaar)) bol(g2, d.x, d.y, haal * (d.wakker > v.jaar ? 1.5 : 1) * (.3 + .55 * opp), '255,255,255', .4 + .5 * opp);
     }
     if (v.jaar > 24) for (const [a, b] of v.wegen) {
       const p = this.pad(v.dorpen[a], v.dorpen[b]); g.strokeStyle = 'rgb(255,0,0)'; g.lineWidth = Math.min(1.5, .7 + v.jaar / 900); g.beginPath(); let nat = true, over = [];

@@ -107,4 +107,7 @@ Elke ronde bekeek een nieuwe, onafhankelijke beoordelaar (een sub-agent zonder v
 ## Ronde 32: de eerste dertig seconden
 **Beoordelaar (5/10 voor de opening):** eerst leeg blauw, dan negen seconden wachten op de eerste mens, en niets laat zien dat "Dermom" uit "moeder" komt. Een tik tijdens de aanvlucht brak hem af. Gewaagd: *ze dobberen er al*.
 **Veranderd:** op seconde nul ligt er een boot met precies eenenveertig mensen op de lege zee. Elke letter die je typt rijst voor hun boeg op en ze roeien erheen; wis je hem, dan zinkt hun land en dobberen ze weer (`js/dobber.js`). Bij de landing komen de letters zichtbaar van de eilanden los en vormen de naam van het eerste dorp. De aanvlucht is korter en gaat na een tik verder. Gedeelde links hebben een plaatje.
+## Ronde 33: taalkundige en cryptogrammenmaker
+**Beoordelaar (8/10):** de taal is er om te lezen, zelf iets zeggen kan niet. Fluister je een woord uit hun eigen woordenlijst, dan verstaan ze het niet. De woordenlijst toont stiekem één dialect. Gewaagd: *spreek ze aan*.
+**Veranderd:** woorden zijn aantikbaar: je hoort ze en ze schuiven in het fluisterveld, hooguit drie. Zeg je iets in hun taal, dan verstaan ze je (`js/spreek.js`). "Slaap" dooft de lampen, "schaap nee" stuurt de kudde weg, op "moeder" zeggen alle moeders tegelijk "Ja?". Met een verouderd woord klink je als iemands oma, met een woord van de overkant krijgt de overkant de schuld. Klinken twee woorden gelijk, dan verstaat de helft iets anders. De woordenlijst heeft nu beide dialecten.
 
