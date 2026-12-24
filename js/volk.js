@@ -157,6 +157,7 @@ export class Volk {
     }
     for (const l of this.leen) l.duiding.forEach(f => { if (l.jaar + f.na === j) { const d = this.dorpen[l.dorp]; this.meld('leen', f.t(this.vormVan(l, j), this.naam(d)), 2, d); } });
     if (this.strand) { const l = this.strand, n = this.naam(this.leef[0] || this.dorpen[0]); const t = { 88: `Op het strand van ${n} ligt een ${l}. Niemand bracht hem. Ze wassen het zout eraf en leggen hem in een kist, op wol.`, 430: `De kist met de ${l} gaat bij een brand als eerste naar buiten. Niemand vroeg erom, niemand vroeg waarom.`, 799: `Een kind mag de ${l} één keer vasthouden. Hij is lichter dan het dacht.`, 958: `De kist gaat open. Moeten ze hem gebruiken? Er wordt lang gezwegen. Dan knikt ${this.familie.moa || this.geleerden[5]}.` }[j]; if (t) this.meld('strand', t, j === 88 || j === 958 ? 3 : 2); }
+    if (j === 911) this.meld('stenen', `Op het strand liggen vijf stenen die niemand er ooit heeft neergelegd. In oud schrift staat er wat ieder kind kan lezen: verhaal, kaart, taal, museum, gesprek. ${this.taal.persoon(r)} legt een hand op de tweede, en voelt dat hij warm is van iemands vinger.`, 3);
     if (this.eenklank && j === 40) this.meld('eenklank', `Er is hier maar één klank, dus alle namen lijken op elkaar. Men zegt ze daarom langer. Voor het verste dorp heb je een diepe adem nodig.`, 3);
     if (j >= this.volgend && j < 975 && this.leef.length) {
       this.volgend = j + 6 + r.int(5);

@@ -92,4 +92,7 @@ Elke ronde bekeek een nieuwe, onafhankelijke beoordelaar (een sub-agent zonder v
 ## Ronde 27: iemand die rare woorden invoert
 **Beoordelaar (8/10):** "god" kreeg als antwoord "dood", "xx" gaf louter dorpen die X heten, "zelfmoord" kreeg een grappenboek. Gewaagd: *de aangespoelde letter*.
 **Veranderd:** bij enkele beladen woorden spoelt een letter aan die niemand bracht. Ze bewaren hem eeuwen, zonder grap en zonder verklaring. Pas in het antwoord blijkt waarvoor: god wordt goed, dood wordt door, rouw wordt trouw. Die woorden brokkelen niet af en kunnen niet verdrinken. Bij woorden over zelfdoding stopt het spel en staat er het nummer van 113. Een woord met één klank krijgt dorpen met steeds langere namen.
+## Ronde 28: ontwerper van de schil
+**Beoordelaar (schil 4/10):** de tabbalk verraadt de app, alle bladen zijn hetzelfde lila paneel. Gewaagd: *de balk is hun kust*.
+**Veranderd:** onderaan ligt een strand. De vijf knoppen zijn stenen met hun eigen woord in hun eigen schrift erop, met klein het Nederlands eronder. Het zand is nat tot waar de jaren gekomen zijn. Bladen hebben een kustlijn als bovenrand en zijn van bast, dan riet, dan drukwerk (`js/schil.js`). In 911 vinden zij de stenen, en die zijn warm van iemands vinger.
 
