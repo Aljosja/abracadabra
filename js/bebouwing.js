@@ -29,7 +29,7 @@ export class Bebouwing {
     g.globalCompositeOperation = 'source-over'; g.fillStyle = '#000'; g.fillRect(0, 0, W, H); g2.fillStyle = '#000'; g2.fillRect(0, 0, W, H); g.globalCompositeOperation = g2.globalCompositeOperation = 'lighter'; g.lineCap = g.lineJoin = 'round';
     const bol = (c, x, y, r, k, a) => { const q = c.createRadialGradient(x, y, 0, x, y, r); q.addColorStop(0, `rgba(${k},${a})`); q.addColorStop(.5, `rgba(${k},${a * .45})`); q.addColorStop(1, `rgba(${k},0)`); c.fillStyle = q; c.fillRect(x - r, y - r, r * 2, r * 2); };
     for (const n of v.nat) { const a = 1 - (v.jaar - n.jaar) / 160; if (a > 0) bol(g, n.x, n.y, haal * 1.3, '0,0,255', a * .9); }
-    for (const d of v.leef) {
+    for (const d of v.jaar < 1 ? [] : v.leef) {
       const n = Math.max(3, Math.min(64, Math.round(3 + d.inw / 34))), P = this.plekken(d), r = toeval('dorp' + d.id + v.woord), dk = DAK[(d.letter + r.int(2)) % DAK.length];
       P.slice(0, n).forEach((p, i) => { const f = .85 + (i * 37 % 10) / 33; huis.push(p[0], p[1], p[2], p[3], dk[0] * f, dk[1] * f, dk[2] * f, 0); });
       if (v.jaar > 170 && (d.id % 3 === 0 || d.inw > 900)) toren.push(d.x, d.y, haal * .06, d.id, dk[0], dk[1], dk[2], 0);

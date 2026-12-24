@@ -49,4 +49,7 @@ Elke ronde bekeek een nieuwe, onafhankelijke beoordelaar (een sub-agent zonder v
 ## Ronde 13: scepticus, dag twee
 **Beoordelaar (uniek 8, terugkomen 5):** wie vroeg sluit krijgt de fles nooit; dag 7 is gelijk aan dag 4; het tweede woord herhaalt het eerste; de kalender bestaat niet. Gewaagd: *jij bent hun komeet*.
 **Veranderd:** elk bezoek is een licht aan hun hemel (`js/komeet.js`). Ze geven je een naam, houden een almanak bij en voorspellen je terugkomst, meestal verkeerd. Kom je laat, dan had de helft een kaars aangehouden. Jouw seizoen is het hunne (sneeuw op bergen en daken, herfstbossen) en op vijftien dagen in het jaar gebeurt er iets wat ze zelf niet snappen. Vanaf het tweede land reizen de Lezers mee: een sekte die te vroeg gelijk heeft. Fles wordt later alsnog gevraagd.
+## Ronde 14: animator
+**Beoordelaar (8/10):** je ziet de 41 mensen nooit; de beloofde boot landt nergens; 903 heeft geen spel; boten varen door bergen. Gewaagd: *ze kijken op*.
+**Veranderd:** er zijn mensen (`js/mensen.js`). Jaar 0 is een leeg land met één boot, en je kunt natellen dat er eenenveertig uitstappen. Daarna lopen ze door de dorpen en zie je negen eeuwen lang alleen hun haar. In 903 staat alles stil, dan kantelen alle gezichten naar jou. De camera stijgt, de gezichten worden lichtpunten op de halen van de letter, en dan pas lezen ze hardop. De antwoordboten worden over de bergen gedragen.
 

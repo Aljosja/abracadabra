@@ -82,10 +82,10 @@ void main(){
 const DING_VS = `#version 300 es
 precision highp float; precision highp sampler2D;
 layout(location=0) in vec3 a; layout(location=1) in vec3 n; layout(location=2) in vec3 k; layout(location=3) in vec4 i; layout(location=4) in vec4 j; // i: x z schaal draai, j: rgb + soort
-uniform mat4 uVP; uniform vec2 uMaat; uniform sampler2D uH; uniform float uOud,uRijs,uTijd,uGroei; out vec3 vN,vK,vW; out float vL,vS; uniform vec3 uZon; uniform float uHaal;
+uniform mat4 uVP; uniform vec2 uMaat; uniform sampler2D uH; uniform float uOud,uRijs,uTijd,uGroei; out vec3 vN,vK,vW; out float vL,vS; uniform vec3 uZon, uOog; uniform float uHaal;
 void main(){ float c=cos(i.w),s=sin(i.w); vec3 p=a*i.z*uGroei; p.xz=mat2(c,s,-s,c)*p.xz; vec4 t=textureLod(uH,i.xy/uMaat,0.); float h=mix(t.x,t.y,uOud)*uRijs; float y=max(h,0.);
  vS=1.; { vec2 d=normalize(uZon.xz); float tn=uZon.y/length(uZon.xz), st=uHaal*.08; for(int q=0;q<9;q++){ vec4 u=textureLod(uH,(i.xy+d*st)/uMaat,0.); float hh=mix(u.x,u.y,uOud)*uRijs; vS=min(vS,1.-clamp((hh-y-.5-st*tn)/(st*.2+.3),0.,1.)); st*=1.45; } }
- if(j.w>1.5){ y=.05+sin(uTijd*1.6+i.x)*.05; } if(j.w>0.&&j.w<.95) y+=j.w*uHaal*.09; vW=vec3(i.x+p.x,y+p.y,i.y+p.z); vN=vec3(mat2(c,s,-s,c)*n.xz,n.y).xzy; vK=k.x<0.?j.rgb*(-k.x):k; vL=k.x<0.?0.:k.y>2.?1.:0.; gl_Position=uVP*vec4(vW,1.); }`;
+ if(j.w>1.5){ y=(j.w>2.5?y:0.)+.05+sin(uTijd*1.6+i.x)*.05; } if(j.w>0.&&j.w<.95) y+=j.w*uHaal*.09; vW=vec3(i.x+p.x,y+p.y,i.y+p.z); vN=vec3(mat2(c,s,-s,c)*n.xz,n.y).xzy; vK=k.x<0.?j.rgb*(-k.x):k; vL=k.x<0.?0.:k.y>2.?1.:0.; if(j.w<-.5){ vec3 b0=vec3(i.x,y+uHaal*.031,i.y), f=normalize(uOog-b0), rr=normalize(cross(vec3(0.,1.,.002),f)), uu=cross(f,rr); vW=b0+(rr*a.x+uu*a.y+f*(a.z+1.))*i.z; vN=vec3(0.,1.,0.); vS=1.; } gl_Position=uVP*vec4(vW,1.); }`;
 const DING_FS = `#version 300 es
 precision highp float; in vec3 vN,vK,vW; in float vL,vS; out vec4 kleur; ${LICHT}
 void main(){ vec3 n=normalize(vN); float d=smoothstep(-.3,.9,dot(n,normalize(uZon))); vec3 b=mix(min(vK,1.),vec3(.22,.20,.32),vL); b=mix(b,vec3(.95,.97,1.),uSeiz.x*smoothstep(.25,.6,n.y)*.9); vec3 c=b*mix(vec3(.52,.5,.72),vec3(1.1,1.02,.86),d*vS); vec3 na=b*vec3(.16,.18,.36)*(.6+.6*n.y); na+=b*vec3(.55,.30,.12)*(.5+.5*max(n.y,0.)); na=mix(na,vec3(1.,.78,.40),vL); c=mix(c,na,uNacht); kleur=vec4(nevel(c,vW),1.); }`;
@@ -117,7 +117,12 @@ function bouwsel() {
   vlak(boot, [[-.4, .35, .02], [.45, .35, .02], [.02, 1.35, .02]], zl); vlak(boot, [[.45, .35, -.02], [-.4, .35, -.02], [.02, 1.35, -.02]], zl);
   const schaap = []; const wol = [.99, .97, .93], kop = [.2, .18, .24]; const doos = (x0, x1, y0, y1, z0, z1, k) => { vlak(schaap, [[x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]], k); vlak(schaap, [[x1, y0, z0], [x0, y0, z0], [x0, y1, z0], [x1, y1, z0]], k); vlak(schaap, [[x0, y1, z1], [x1, y1, z1], [x1, y1, z0], [x0, y1, z0]], k); vlak(schaap, [[x1, y0, z1], [x1, y0, z0], [x1, y1, z0], [x1, y1, z1]], k); vlak(schaap, [[x0, y0, z0], [x0, y0, z1], [x0, y1, z1], [x0, y1, z0]], k); };
   doos(-.5, .4, .25, .8, -.28, .28, wol); doos(.36, .68, .45, .85, -.15, .15, kop); for (const [x, z] of [[-.35, -.18], [-.35, .18], [.25, -.18], [.25, .18]]) doos(x - .05, x + .05, 0, .25, z - .05, z + .05, kop);
-  return { huis, toren, boom, boot, schaap };
+  // mens: jas, hoofd, haar. Van boven zie je alleen het haar.
+  const mens = [], huid = [.93, .74, .60], haar = [.30, .20, .20], blok = (u, r0, r1, y0, y1, k, top) => { for (let i = 0; i < 6; i++) { const a = i * 1.0472, b = a + 1.0472; vlak(u, [[Math.sin(a) * r0, y0, Math.cos(a) * r0], [Math.sin(b) * r0, y0, Math.cos(b) * r0], [Math.sin(b) * r1, y1, Math.cos(b) * r1], [Math.sin(a) * r1, y1, Math.cos(a) * r1]], k); vlak(u, [[Math.sin(a) * r1, y1, Math.cos(a) * r1], [Math.sin(b) * r1, y1, Math.cos(b) * r1], [0, y1 + .01, 0]], top || k); } };
+  blok(mens, .24, .13, 0, .66, dak); blok(mens, .14, .15, .66, .86, huid); blok(mens, .17, .10, .86, 1, haar);
+  const gezicht = [], rond = (x, y, r, z, k) => { for (let i = 0; i < 10; i++) { const a = i * .6283, b = a + .6283; vlak(gezicht, [[x, y, z], [x + Math.cos(a) * r, y + Math.sin(a) * r, z], [x + Math.cos(b) * r, y + Math.sin(b) * r, z]], k); } };
+  rond(0, .12, 1.12, 0, haar); rond(0, 0, .96, .05, [.99, .83, .70]); rond(-.34, .12, .13, .1, haar); rond(.34, .12, .13, .1, haar); rond(0, -.38, .17, .1, [.62, .28, .28]);
+  return { huis, toren, boom, boot, schaap, mens, gezicht };
 }
 
 export class Beeld {
