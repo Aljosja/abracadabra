@@ -29,6 +29,10 @@ const NA = [
   (p, n) => `U hoeft niets te doen. Ik wou alleen dat er iemand was die het niet doorvertelt.`,
   (p, n) => `Wij hebben het goed in ${n}. Voor het geval u zich dat afvroeg.`,
 ];
+// Hen vind je op geen kaart en nergens in beeld. Alleen hier.
+const ONDER = [
+  (p, n) => `Wij zijn er nog. Het is hier alleen wat stiller.`, (p, n) => `Je wordt er niet nat van, hoor. Dat dacht ik ook altijd.`, (p, n) => `Boven missen ze ons. Dat voel je hier als een soort warme stroom.`, (p, n) => `Ik ben ${p}. Dat schrijf je met de letter die jullie niet meer hebben.`, (p, n) => `We zetten 's avonds nog lampen uit. Zie je ze? Nee. Maar je luistert.`, (p, n) => `Zeg tegen hen dat ze niet om hoeven te varen.`, (p, n) => `De kinderen hebben vissen aan een touwtje. Dat ging eigenlijk vanzelf.`,
+];
 export class Donker {
   constructor(o) { this.o = o; this.aan = false; }
   open() {
@@ -42,12 +46,13 @@ export class Donker {
     w.onkeydown = e => { if (e.key === 'Escape') { e.stopPropagation(); this.dicht(); return; } const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key]; if (!d) return; e.preventDefault(); e.stopPropagation(); this.o.wek(); this.loop(d); };
   }
   hoogte(x, y) { const L = this.o.land(); x |= 0; y |= 0; return x < 0 || y < 0 || x >= L.W || y >= L.H ? -1 : L.tex[(y * L.W + x) * 4]; }
+  get diep() { const v = this.o.volk(), z = v.zonk; if (!z) return []; return v.dorpen.filter(d => d.letter === z.k && d.weg === z.jaar).slice(0, 5); }
   punt(x, y) { const s = this.stip; if (s.some(q => Math.hypot(q[0] - x, q[1] - y) < 5)) return; s.push([x, y]); this.g.fillStyle = 'rgba(233,166,79,.6)'; this.g.beginPath(); this.g.arc(x, y, 1.5, 0, 7); this.g.fill(); }
-  bij(x, y) { const v = this.o.volk(), H = this.o.land().haal; let b = null, bd = H * .42; for (const d of v.leef) { const q = Math.hypot(d.x - x, d.y - y); if (q < bd) { bd = q; b = d; } } if (b && b !== this.nu) this.zeg(b); else if (!b && this.nu && Math.hypot(this.nu.x - x, this.nu.y - y) > H * .8) this.nu = null; }
-  loop([dx, dy]) { const v = this.o.volk(), a = this.plek || v.leef[0]; if (!this.plek) { this.zeg(a, 1); return; } let b = null, bs = 1e9; for (const d of v.leef) { if (d === a) continue; const x = d.x - a.x, y = d.y - a.y, m = x * dx + y * dy, z = Math.abs(x * dy) + Math.abs(y * dx); if (m <= 0) continue; const s = m + z * 2.2; if (s < bs) { bs = s; b = d; } } if (b) { const n = 24; for (let i = 0; i <= n; i++) { const x = a.x + (b.x - a.x) * i / n, y = a.y + (b.y - a.y) * i / n; if (this.hoogte(x, y) > 0) this.punt(this.x0 + x * this.k, this.y0 + y * this.k); } this.zeg(b, 1); } else this.t.textContent = 'Hier houdt het land op. Je hoort alleen water.'; }
+  bij(x, y) { const v = this.o.volk(), H = this.o.land().haal; let b = null, bd = H * .42; for (const d of [...v.leef, ...this.diep]) { const q = Math.hypot(d.x - x, d.y - y); if (q < bd) { bd = q; b = d; } } if (b && b !== this.nu) this.zeg(b); else if (!b && this.nu && Math.hypot(this.nu.x - x, this.nu.y - y) > H * .8) this.nu = null; }
+  loop([dx, dy]) { const v = this.o.volk(), a = this.plek || v.leef[0]; if (!this.plek) { this.zeg(a, 1); return; } let b = null, bs = 1e9; for (const d of [...v.leef, ...this.diep]) { if (d === a) continue; const x = d.x - a.x, y = d.y - a.y, m = x * dx + y * dy, z = Math.abs(x * dy) + Math.abs(y * dx); if (m <= 0) continue; const s = m + z * 2.2; if (s < bs) { bs = s; b = d; } } if (b) { const n = 24; for (let i = 0; i <= n; i++) { const x = a.x + (b.x - a.x) * i / n, y = a.y + (b.y - a.y) * i / n; if (this.hoogte(x, y) > 0) this.punt(this.x0 + x * this.k, this.y0 + y * this.k); } this.zeg(b, 1); } else this.t.textContent = 'Hier houdt het land op. Je hoort alleen water.'; }
   zeg(d, stap) {
-    if (!stap && this.wacht > performance.now()) return; this.nu = this.plek = d; this.wacht = performance.now() + 1500; const v = this.o.volk(), n = v.naam(d), p = v.taal.persoon(this.r).split(' ')[0], i = this.gehoord++, z = this.rij[i % this.rij.length](p, n); this.t.replaceChildren(this.o.el('small', {}, `${n}, op de ${v.gewesten[d.letter].letter}`), `“${z}”`);
-    const pan = Math.max(-1, Math.min(1, d.x / this.o.land().W * 2 - 1)); this.o.klank.los(`${n} ${v.lexNu(d.letter).slaap || n}`, 1.6, 105 + (d.id * 37 % 110), .5, 0, pan);
+    if (!stap && this.wacht > performance.now()) return; this.nu = this.plek = d; this.wacht = performance.now() + 1500; const v = this.o.volk(), onder = !!d.weg, n = onder ? v.kaleNaam(d, d.weg - 1) : v.naam(d), p = v.taal.persoon(this.r).split(' ')[0], i = this.gehoord++, z = onder ? ONDER[(this.od = (this.od ?? -1) + 1) % ONDER.length](p, n) : this.rij[i % this.rij.length](p, n); this.t.replaceChildren(this.o.el('small', {}, onder ? `${n}, onder water` : `${n}, op de ${v.gewesten[d.letter].letter}`), `“${z}”`);
+    const pan = Math.max(-1, Math.min(1, d.x / this.o.land().W * 2 - 1)); this.o.klank.los(`${n} ${v.lexNu(d.letter).slaap || n}`, 1.6, (onder ? 70 : 105) + (d.id * 37 % 110) * (onder ? .4 : 1), onder ? .3 : .5, 0, pan); if (onder) this.o.klank.adem && navigator.vibrate && navigator.vibrate([8, 60, 8]);
   }
   dicht() { if (!this.aan) return; this.aan = false; this.o.klank.tast(0); this.w.remove(); this.o.klaar(this.gehoord); }
 }
