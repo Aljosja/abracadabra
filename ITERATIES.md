@@ -110,4 +110,7 @@ Elke ronde bekeek een nieuwe, onafhankelijke beoordelaar (een sub-agent zonder v
 ## Ronde 33: taalkundige en cryptogrammenmaker
 **Beoordelaar (8/10):** de taal is er om te lezen, zelf iets zeggen kan niet. Fluister je een woord uit hun eigen woordenlijst, dan verstaan ze het niet. De woordenlijst toont stiekem één dialect. Gewaagd: *spreek ze aan*.
 **Veranderd:** woorden zijn aantikbaar: je hoort ze en ze schuiven in het fluisterveld, hooguit drie. Zeg je iets in hun taal, dan verstaan ze je (`js/spreek.js`). "Slaap" dooft de lampen, "schaap nee" stuurt de kudde weg, op "moeder" zeggen alle moeders tegelijk "Ja?". Met een verouderd woord klink je als iemands oma, met een woord van de overkant krijgt de overkant de schuld. Klinken twee woorden gelijk, dan verstaat de helft iets anders. De woordenlijst heeft nu beide dialecten.
+## Ronde 34: filmmaker
+**Beoordelaar (regie 5/10):** wie niets doet kijkt naar een stilstaand kader, het licht vertelt geen tijd, automatische vluchten pakken jouw kader af. Gewaagd: *duizend jaar is één dag, in één opname*.
+**Veranderd:** in jaar 0 is het dageraad, in 500 staat de zon op zijn hoogst, daarna zakt hij. Rond 806 valt de schaduw van de ene letter over de dorpen van de volgende ("de vroege avond"), in 874 trekt iemand de schaduwrand over met krijt: "Een berg heeft geen handschrift." In 903 stijgt de camera en zie je wat die schaduw wierp: jouw woord, donker op goud water. Laat je los, dan loopt de camera langzaam verder; kijk je zelf rond, dan blijft hij van jou.
 
