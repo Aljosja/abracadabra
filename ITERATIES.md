@@ -119,4 +119,7 @@ Elke ronde bekeek een nieuwe, onafhankelijke beoordelaar (een sub-agent zonder v
 ## Ronde 36: prestaties en batterij
 **Beoordelaar (gemeten):** de goudglans van 903 werd altijd uitgerekend, schaduwen ook waar niets te zien is, en het land herbouwde zichzelf midden in een camerabeweging. Gewaagd: *de korrel*.
 **Veranderd:** het beeld van boven kost ruim de helft minder rekenwerk, zonder een pixel verschil. Herbouwen wacht tot de camera stilstaat. Na lange rust daalt het aantal beelden. En rond 640 ontdekt een geleerde dat een vallende knoop springt: "Tussen twee ogenblikken is er niets. 58 keer per tel." Dat getal is de gemeten beeldsnelheid van jouw toestel. Elk toestel heeft zijn eigen natuurconstante.
+## Ronde 37: kind van negen, tweede keer
+**Beoordelaar (als speelgoed 5/10):** daken, mensen, bomen en de zee zwijgen als je erop tikt, een schaap vasthouden wordt regen, en een letter verdrinken gebeurt zonder dat je mensen ziet vluchten. Gewaagd: *belletje trekken*.
+**Veranderd:** tik op een dak en er wordt opengedaan: links kijken, rechts kijken, niemand. Klop een ritme en het dorp klopt het terug, huis na huis. Eeuwen later is jouw ritme hun manier van aankloppen, en in 947 kloppen zij het van binnenuit op jouw scherm. Tik je dan, dan doe je open (`js/klop.js`). Mensen springen op, bomen ritselen, de zee plonst, bij te zware regen vlucht men zichtbaar en een schaap is weer een schaap.
 
