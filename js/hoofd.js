@@ -309,7 +309,7 @@ function tik(x, y) {
   if (klop.terug) { klop.terug = null; if (!rustig) { const g = el('div', { id: 'deur' }); document.body.append(g); setTimeout(() => g.remove(), 2600); } ingreep({ type: 'open' }); return; }
   if (open && open !== 'dorp') { sluit(); return; } if (voel(x, y)) return; let b = null, bd = 44; for (const d of volk.leef) { const p = beeld.projecteer(d.x, beeld.hoogte(d.x, d.y), d.y); if (!p) continue; const a = Math.min(Math.hypot(p[0] - x, p[1] - y), Math.hypot(p[0] - x, p[1] - 22 - y)); if (a < bd) { bd = a; b = d; } }
   const grond = !antw && beeld.cam.zoom > .35 && beeld.raak(x, y), vondst = grond && vind(grond, { volk, beeld, bouw, kudde, klank, boten: bootNu }); if (vondst && (!b || bd > 26)) { toonRegel({ jaar: volk.jaar, tekst: vondst.tekst, g: 2 }); return; }
-  if (b) { klank.klok(b.letter); toonDorp(b); vlieg({ x: b.x, z: b.y, zoom: Math.max(beeld.cam.zoom, .66) }, 2.2); } else if (open) sluit(); else if (!antw && voel2(grond)) return; else if (beeld.cam.zoom < .38 && !antw) { const p = beeld.raak(x, y); if (p) vlieg({ x: p[0], z: p[1], zoom: .6 }, 3); }
+  if (b) { klank.speel(volk.naam(b), .9); toonDorp(b); vlieg({ x: b.x, z: b.y, zoom: Math.max(beeld.cam.zoom, .66) }, 2.2); } else if (open) sluit(); else if (!antw && voel2(grond)) return; else if (beeld.cam.zoom < .38 && !antw) { const p = beeld.raak(x, y); if (p) vlieg({ x: p[0], z: p[1], zoom: .6 }, 3); }
 }
 
 // ---------- bladen ----------
