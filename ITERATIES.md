@@ -143,4 +143,7 @@ Elke ronde bekeek een nieuwe, onafhankelijke beoordelaar (een sub-agent zonder v
 ## Ronde 44: toegankelijkheid, tweede keer
 **Beoordelaar (8/10):** de deur, de daken, de vlek en het wegvegen werken niet zonder vinger; de schermstoot trekt zich niets aan van "minder beweging"; letters groeien niet mee met de browser; knoppen zijn te laag. Gewaagd: *wat alleen het donker en de stilte weten*.
 **Veranderd:** alles wat een veeg of vasthouden vroeg, heeft nu ook een knop. Tekst staat in rem. En wie minder ziet of hoort, krijgt méér: met je ogen dicht kom je op het verdronken eiland, waar ze nog wonen en doorpraten, op geen kaart en nergens in beeld. Staat het geluid uit, dan voeren de dorpelingen gesprekken in gebaren, met ondertiteling: roddels die niemand hardop zegt. Met geluid aan houden ze hun handen stil.
+## Ronde 45: scepticus, tweede keer
+**Beoordelaar (8/10, eerste drie minuten 4/10):** eerst te stil, dan vier verhalen in zes seconden; het woord verdwijnt meteen in het donker; een kaartje legt na een minuut de tijd stil; en de verborgen dingen vind je nooit. Gewaagd: *zij doen het voor*.
+**Veranderd:** een regel blijft staan tot je hem gelezen kunt hebben, en de jaren lopen zolang langzamer. Een nieuw land begint altijd bij daglicht, en rond het jaar 33 gaat de camera één keer omhoog zodat je je woord terugziet. De fles onderbreekt niets meer. Alle aanwijzingen zijn weg: iemand op het eiland doet het gebaar voor, en een lichtkring laat zien waar zijn vinger zit (`js/voordoen.js`). Knoppen die je de eerste eeuw niet nodig hebt, komen later.
 

@@ -10,7 +10,7 @@ export function gebaar(v, i, r) {
     nacht: `Op een oude tekening van de hemel staat rechtsboven een klein maantje, met een rondje eromheen. ${p} drukt erop. Het is een tekening. "Bij een echte," zegt ${p.split(' ')[0]}, "was het nu nacht geworden."`,
     adem: `${p} uit ${n} vaart de open zee op, steekt een vinger in het water en houdt hem daar. "Zolang ik niet loslaat," zegt ${p.split(' ')[0]}, "gaat de wind niet liggen." De wind gaat liggen. "Hij moet van de andere kant komen."`,
     regen: `De regendans van ${n} is eenvoudig: één vinger op de grond, stil blijven, tot tien tellen. Er gebeurt niets. "Verkeerde vinger," zegt men.`,
-  }[i.w]; if (t) v.meld('gebaar', t, 3, d, { kant: 'Dit was dus een gebruiksaanwijzing. Alleen niet voor ons.', wenk2: { tik: `Tik op ${n}.`, fluister: `Tik op ${n} en fluister iets.` }[i.w] });
+  }[i.w]; if (t) v.meld('gebaar', t, 3, d, { kant: 'Dit was dus een gebruiksaanwijzing. Alleen niet voor ons.', w: i.w });
 }
 // Je keek even weg. Elk dorp mist hetzelfde ogenblik.
 export function knipper(v, r) {

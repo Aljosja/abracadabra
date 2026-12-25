@@ -48,5 +48,6 @@ export function klopverhaal(v, i, d) { v.klop = { r: i.r, jaar: v.jaar }; v.meld
 export function klopstap(v, j) {
   const k = v.klop; if (k && j === k.jaar + 90 && j < 940) v.meld('klop', `Aankloppen gaat op de eilanden zo: ${tel(k.r)}. Wie het anders doet, komt van elders, of heeft haast.`, 2);
   if (k && j === k.jaar + 260 && j < 940) v.meld('klop', `Een pasgeborene wordt begroet met ${tel(k.r)}, zachtjes, op het hout van de wieg. "Dan weet die dat er iemand is."`, 2);
+  if (!k && j === 72) { const d = v.leef[0]; v.meld('gebaar', `Een kind in ${v.naam(d)} klopt op een deur en rent weg. De deur gaat open. Niemand. "Nog eens," zegt een ander kind.`, 3, d, { w: 'klop' }); }
   if (j === 947) v.meld('aanklop', k ? `Op een avond gaan ze met zijn allen op het hoogste punt staan en kloppen op de lucht, zoals zij dat geleerd hebben: ${tel(k.r)}.` : `Op een avond gaan ze met zijn allen op het hoogste punt staan en kloppen op de lucht. Drie keer, want ze weten niet hoe het hoort.`, 4);
 }
