@@ -158,4 +158,7 @@ Elke ronde bekeek een nieuwe, onafhankelijke beoordelaar (een sub-agent zonder v
 ## Ronde 49: laatste foutencontrole
 **Beoordelaar (9/10):** vier hele levens op vier schermmaten, herladen in negen jaren. Geen fouten in de gewone gang, wel daarbuiten: op lage schermen ligt de slottekst over hun antwoord, wie een land verlaat neemt een knop en een kaartje mee, een vlekeiland heet na herladen anders, en Escape doet het niet als je met je ogen dicht zit.
 **Veranderd:** alle vijf gerepareerd.
+## Ronde 50: iemand die hem cadeau krijgt
+**Beoordelaar (9/10):** hun antwoord ontroert, maar er staan te snel knoppen onder. Een lichtschrift in de nacht verklapt het slot, jaartallen springen terug, en een letter die ze niet hebben verdwijnt zonder uitleg. Slotgebaar: *één blijft wakker*.
+**Veranderd:** alle vijf verholpen. En wie de app dichtdoet na hun antwoord en later terugkomt, vindt een donkere zee met één lantaarn. Die maakt de anderen wakker, tot het antwoord er weer staat. "Er is iemand opgebleven."
 
