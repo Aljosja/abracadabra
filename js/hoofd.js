@@ -328,7 +328,7 @@ function voel(x, y) {
 }
 function voel2(q) { // wat overblijft: ruïnes, bomen, open zee
   const h = land.haal, zeg = t => { toonRegel({ jaar: volk.jaar, tekst: t, g: 2 }); return true; }; if (!q || beeld.cam.zoom < .38) return false; if (beeld.hoogte(q[0], q[1]) <= 0) { beeld.plons = [q[0], q[1], 0]; klank.tik(1); return true; }
-  if (volk.eerder && land.plekken.some(p => Math.hypot(p.x - q[0], p.y - q[1]) < h * .25)) return zeg('Een muur van vroeger. Hij is nog warm van de zon. Of niet van de zon.'); if (land.bomen.some(b => Math.hypot(b[0] - q[0], b[1] - q[1]) < h * .07)) { klank.tik(1); return zeg(['Er valt een dennenappel. Verder is het windstil.', 'De boom schudt. Er vliegen twee vogels uit, en één vlieger van heel lang geleden.', 'De boom ritselt terug.'][mensN++ % 3]); } return false;
+  if (volk.eerder && land.plekken.some(p => Math.hypot(p.x - q[0], p.y - q[1]) < h * .25)) return zeg('Een muur van vroeger. In de voegen groeit iets wat hier verder nergens groeit.'); if (land.bomen.some(b => Math.hypot(b[0] - q[0], b[1] - q[1]) < h * .07)) { klank.tik(1); return zeg(['Er valt een dennenappel. Verder is het windstil.', 'De boom schudt. Er vliegen twee vogels uit, en één vlieger van heel lang geleden.', 'De boom ritselt terug.'][mensN++ % 3]); } return false;
 }
 function tik(x, y) { voor.stop(); if (!$('#kaartje').hidden) { $('#niemand').click(); return; }
   if (klop.terug) { doeOpen(); return; }

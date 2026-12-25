@@ -152,4 +152,7 @@ Elke ronde bekeek een nieuwe, onafhankelijke beoordelaar (een sub-agent zonder v
 ## Ronde 47: PWA en privacy
 **Beoordelaar (8/10):** beschadigde opslag zet de app voorgoed vast, een volle opslag wordt verzwegen, een update kan oude en nieuwe code mengen, en in de deelbare link staat een naam zonder dat dat gezegd wordt. Offline werkt, en er gaat niets naar andere servers. Gewaagd: *drijfgoed*.
 **Veranderd:** elk veld in de opslag wordt gekeurd en het onbruikbare apart gelegd. Bewaart je toestel niets, dan zeggen zij het. Een nieuwe versie wacht tot je geen land open hebt. En op Android deel je een appje naar de geïnstalleerde app (overal elders: plak het, of doe het via het museum) en het spoelt aan. Alleen de letters die zij hebben overleven de zee. Er komt een vereniging die eeuwen nadenkt over de resten van je boodschappenlijst. Het bericht zelf wordt niet bewaard en verlaat je toestel nooit (`js/drijf.js`).
+## Ronde 48: eindredacteur
+**Beoordelaar (9/10, alleen tekst):** twintig ingrepen. Dezelfde clou op twee plekken, "niemand vroeg waarom" te vaak, hij en zij waar niemand dat kan weten, zes jaar die er eenentwintig hadden moeten zijn, en één sjabloonzin die bij elk nieuw eiland terugkomt.
+**Veranderd:** alle twintig overgenomen. Elk eiland begint nu anders: met een bui, een geit, twee zussen, een raam, of een nacht die een winter werd.
 

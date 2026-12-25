@@ -15,7 +15,7 @@ export function drijfstap(v, j) {
   const D = v.drijf; if (!D) return; const d = v.dorpen[D.d] && !v.dorpen[D.d].weg ? v.dorpen[D.d] : v.leef[0], n = v.naam(d), p = () => v.taal.persoon(toeval(`drijf${v.zaad}${j}`)), w = D.r, een = w[0], twee = w[1] || w[0], laat = w.at(-1), na = j - D.jaar;
   if (na === 12) v.meld('drijf', `Het vel is droog. ${p()} denkt dat het een recept is. De buurman denkt een routebeschrijving. Ze koken er een dag op en lopen er daarna achteraan. Beide keren komen ze ergens uit.`, 2, d);
   if (na === 55) v.meld('drijf', w.length > 1 ? `In ${n} bestaat nu een vereniging die zich afvraagt waarom ${twee} ná ${een} komt. Er zijn al twee stromingen. De ene vindt het logisch.` : `In ${n} bestaat nu een vereniging die zich afvraagt wat er vóór ${een} stond. Er zijn al twee stromingen.`, 2, d);
-  if (na === 140) v.meld('drijf', `"${hoofd(een)}, ${laat}," zeggen moeders in ${n} als ze de deur uitgaan. Het betekent ongeveer: vergeet niets. Niemand weet meer waarom.`, 3, d);
+  if (na === 140) v.meld('drijf', `"${hoofd(een)}, ${laat}," zeggen moeders in ${n} als ze de deur uitgaan. Het betekent ongeveer: vergeet niets.`, 3, d);
   if (na === 260) v.meld('drijf', `Van het vel is alleen een hoekje over. Het ligt in een doosje met watten. Het doosje is inmiddels ook oud.`, 2, d);
   if (j === 911 && na > 14) v.meld('drijf', `Het hoekje is opnieuw bekeken, nu men beter leest. ${p()} denkt dat het gewoon een briefje was, van iemand die iets niet wilde vergeten. Het doosje krijgt nieuwe watten. "Juist dan," zegt ${p().split(' ')[0]}.`, 3, d);
 }
