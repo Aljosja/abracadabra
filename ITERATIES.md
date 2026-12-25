@@ -131,4 +131,7 @@ Elke ronde bekeek een nieuwe, onafhankelijke beoordelaar (een sub-agent zonder v
 ## Ronde 40: geluidsontwerper en componist
 **Beoordelaar (8/10, de klank zelf 6/10):** klokken en belletjes staan in een andere toonsoort dan het land, klinken als een menu en veranderen in duizend jaar niet; een geroepen letter verdwijnt onder de klok; op een telefoon blijft van een dreun niets over. Gewaagd: *jouw woord is hun toonladder*.
 **Veranderd:** elke letter heeft één vaste toon en andere tonen bestaan op de eilanden niet. Gebeurtenissen, klokken, dorpsnamen, het koor en het antwoord spelen hun eigen spelling. Eerst wordt er geneuried, daarna is er een snaar en een canon, na 720 een orgel. Verdrinkt een letter, dan valt er voortaan een rust, en zij houden dat voor ritme. Nergens uitgelegd. Verder: hardere stemmen, puin in de dreun, en een plop bij een geweigerde letter.
+## Ronde 41: foutenjager, derde keer
+**Beoordelaar:** vijftien fouten, gevonden door te proberen de rondes 37 tot 40 stuk te maken. Onder meer: "knikker" en "smartelijk" werden geweigerd en "kindermishandeling" juist niet; een verdronken letter kwam via de kist toch weer mee; inkt viel door nadat de kaart dicht was; kloppen in 902 verstoorde de stilte van 903; en een vlek kon op echt land vallen.
+**Veranderd:** alle vijftien gerepareerd. De laatste werd een verhaal: valt je vlek op een dorp, dan staat dat dorp eeuwenlang op geen enkele kaart en krijgt het beleefde brieven dat het niet bestaat. In 904 komt iedereen kijken. De soep staat klaar.
 

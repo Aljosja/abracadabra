@@ -30,12 +30,12 @@ export function hunKaart(cv, volk, jaar) {
   const terug = (x, y, zee) => { let u = null, bd = 1e9; for (const q of net) { if (!zee && !q[2]) continue; const d = (q[3] - x) ** 2 + (q[4] - y) ** 2; if (d < bd) { bd = d; u = q; } } return u ? [u[0], u[1]] : [x * schaal, y * schaal]; };
   if (tijd === 2) { for (let i = 1; i < nk; i++) plak(g, i * w / nk, 0, i * w / nk, h); for (let i = 1; i < nr; i++) plak(g, 0, i * h / nr, w, i * h / nr); }
   if (tijd === 3) { g.strokeStyle = 'rgba(44,39,72,.16)'; g.lineWidth = 1; for (let x = 12; x < w; x += 72) lijn(g, x, 12, x, h - 12); for (let y = 12; y < h; y += 72) lijn(g, 12, y, w - 12, y); }
-  const V = volk.vlek && volk.vlek.jaar <= jaar ? volk.vlek : null, vp = V && [Math.max(40, Math.min(w - 40, V.x * schaal)), Math.max(40, Math.min(h - 40, V.y * schaal))];
+  const V = volk.vlek && volk.vlek.jaar <= jaar ? volk.vlek : null, vd = V && V.dorp != null && terug(V.x, V.y), vp = V && (vd || [Math.max(40, Math.min(w - 40, V.x * schaal)), Math.max(40, Math.min(h - 40, V.y * schaal))]);
   g.fillStyle = inkt; g.strokeStyle = papier; g.lineJoin = 'round'; g.textAlign = 'center';
   const vak = []; if (vp) vak.push([vp[0] - 34, vp[1] - 26, vp[0] + 34, vp[1] + 30]);
   const leeg = b => b[0] > 20 && b[1] > 20 && b[2] < w - 20 && b[3] < h - 20 && !vak.some(v => b[0] < v[2] && b[2] > v[0] && b[1] < v[3] && b[3] > v[1]);
   for (const t of volk.toppen) if (tijd < 3 && bekend.has(t.letter)) { const [x, y] = terug(t.x, t.y); g.strokeStyle = inkt; g.lineWidth = 1.6; for (const [a, b, s] of [[0, 0, 11], [-12, 5, 8], [11, 6, 7]]) { g.beginPath(); g.moveTo(x + a - s, y + b + s * .7); g.lineTo(x + a, y + b - s * .8); g.lineTo(x + a + s, y + b + s * .7); g.stroke(); g.beginPath(); g.moveTo(x + a, y + b - s * .8); g.lineTo(x + a + s * .3, y + b + s * .6); g.stroke(); } }
-  for (const d of volk.leef) if (d.jaar <= jaar) {
+  for (const d of volk.leef) if (d.jaar <= jaar && !(vd && d.id === V.dorp)) {
     const [x, y] = terug(d.x, d.y), eigen = tijd === 0 && d === thuis; g.fillStyle = '#b8432f'; g.beginPath(); g.arc(x, y, eigen ? 9 : 3.4, 0, 7); g.fill(); if (jaar >= 903) continue; const n = volk.naam(d, jaar), hw = n.length * (eigen ? 9 : 6.6), hh = eigen ? 34 : 21; let b = null, bm = 1e9;
     // namen horen in de zee, met een lijntje; het land moet leesbaar blijven
     for (const R of tijd < 2 ? [0, 26] : [26, 44, 66, 92, 124]) for (let q = 0; q < 12; q++) { const X = x + Math.cos(q * .5236) * (R + (R && hw * Math.abs(Math.cos(q * .5236)))), Y = y - (R ? 0 : 7) + Math.sin(q * .5236) * R, v = [X - hw, Y - hh, X + hw, Y + 5]; if (!leeg(v)) continue; let m = R * .02; if (tijd > 1) for (let i = 0; i <= 6; i++) for (let j = 0; j <= 2; j++) if (land[Math.round(v[1] + j * hh / 2) * w + Math.round(v[0] + i * hw / 3)]) m++; if (m < bm) { bm = m; b = [X, Y, v, R]; } if (!R) break; }
@@ -60,7 +60,7 @@ function roos(g, x, y, R, a, inkt, los) { g.save(); g.translate(x, y); g.rotate(
 // Jouw vlek. Eerst nat, dan een eiland, dan een feit.
 export function druppel(g, x, y, R, hs, kleur) { g.fillStyle = kleur; g.beginPath(); for (let i = 0; i <= 40; i++) { const a = i / 40 * 6.283, m = R * (.82 + .2 * Math.sin(a * 3 + 1) * hs(1, 2) + .16 * Math.sin(a * 5 + 2) + .1 * hs(i % 40, 7)); g.lineTo(x + Math.cos(a) * m, y + Math.sin(a) * m); } g.closePath(); g.fill(); }
 function vlek(g, x, y, V, jaar, hs, inkt, volk, papier) {
-  const na = jaar - V.jaar; if (na < 9) { druppel(g, x, y, 20, hs, '#1f1a35'); for (const [a, b, c] of [[26, -9, 3], [-20, 19, 4], [14, 27, 2]]) { g.beginPath(); g.arc(x + a, y + b, c, 0, 7); g.fill(); } return; }
+  const na = jaar - V.jaar; if (na < 9 || V.dorp != null) { druppel(g, x, y, 20, hs, '#1f1a35'); for (const [a, b, c] of [[26, -9, 3], [-20, 19, 4], [14, 27, 2]]) { g.beginPath(); g.arc(x + a, y + b, c, 0, 7); g.fill(); } return; }
   druppel(g, x, y, 20, hs, inkt); druppel(g, x, y, 17.6, hs, '#d9c79a'); if (na < 130) { g.strokeStyle = inkt; g.lineWidth = 1.4; for (const a of [-6, 5]) { g.beginPath(); g.moveTo(x + a - 5, y + 4); g.lineTo(x + a, y - 6); g.lineTo(x + a + 5, y + 4); g.stroke(); } } if (jaar < 903) schrijf(g, volk, V.naam, x, y + 40, 21, jaar, inkt, papier);
 }
 function vis(g, x, y, s, r, inkt) {

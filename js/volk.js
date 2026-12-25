@@ -23,7 +23,7 @@ export const EINDE = 1000;
 const TEL = ['nul', 'één', 'twee', 'drie', 'vier', 'vijf', 'zes', 'zeven', 'acht', 'negen', 'tien', 'elf', 'twaalf', 'dertien', 'veertien'];
 // Eén letter mag mee naar het volgende land. Zo wordt hun alfabet per gesprek groter.
 // De kist krimpt nooit: elk land legt er één letter bij. Wat het nieuwe woord zelf al heeft, blijft gewoon dicht.
-export function erfenis(landen, nieuwWoord) { const kist = []; for (const g of landen) { const k = [...'enaitrodslghvkmubpwjzcfyxq'].find(l => kaal(g.woord).includes(l) && !kist.includes(l)); if (k) kist.push(k); } const heb = kaal(nieuwWoord); return kist.filter(l => !heb.includes(l)).join(''); }
+export function erfenis(landen, nieuwWoord) { const kist = []; for (const g of landen) { const k = [...'enaitrodslghvkmubpwjzcfyxq'].find(l => kaal(g.woord).includes(l) && !kist.includes(l) && (l !== g.kwijt || g.bleef)); if (k) kist.push(k); } const heb = kaal(nieuwWoord), z = landen[landen.length - 1], weg = z && z.kwijt && !z.bleef ? z.kwijt : ''; return kist.filter(l => l !== weg && !heb.includes(l)).join(''); }
 export const tel = n => TEL[n] || String(n);
 
 export class Volk {
@@ -71,7 +71,7 @@ export class Volk {
     for (let i = 0; i < W * H; i++) if (gewest[i] === k) { cel.push(i); oud.push(tex[i * 4], tex[i * 4 + 1], tex[i * 4 + 2]); const d = -.35 - .25 * Math.min(1, tex[i * 4] / L.haal * 3); tex[i * 4] = tex[i * 4 + 1] = d; tex[i * 4 + 2] = 0; gewest[i] = -1; }
     this.zonk = { k, l, uniek, jaar: this.jaar, naam: G.naam, cel, oud }; L.plekken = L.plekken.filter(p => p.letter !== k); this.zeeen = this.zeeen.filter(z => z.letter !== k); this.toppen = this.toppen.filter(t => t.letter !== k); L.bomen = L.bomen && L.bomen.filter(b => gewest[(b[1] | 0) * W + (b[0] | 0)] >= 0);
     let v = 0; for (const d of this.dorpen) if (d.letter === k && !d.weg) { v += d.inw; d.weg = this.jaar; } const over = this.leef; over.forEach(d => { d.inw += v * .8 / over.length; }); this.wegen = this.wegen.filter(([a, b]) => !this.dorpen[a].weg && !this.dorpen[b].weg);
-    if (uniek) { this.taal.verlies(l, this.jaar, this.wetI++); const af = n => n.split(' ').map(x => hoofd(this.taal.zonder(x.toLowerCase(), this.jaar))).join(' '); this.geleerden.forEach((n, i) => { this.geleerden[i] = af(n); }); for (const o of [...this.gewesten, ...this.toppen, ...this.zeeen]) if (o.k !== k) o.naam = af(o.naam); }
+    if (uniek) { this.taal.verlies(l, this.jaar, this.wetI++); const af = n => n.split(' ').map(x => hoofd(this.taal.zonder(x.toLowerCase(), this.jaar))).join(' '); this.geleerden.forEach((n, i) => { this.geleerden[i] = af(n); }); for (const o of [...this.gewesten, ...this.toppen, ...this.zeeen, ...(this.vlek ? [this.vlek] : [])]) if (o.k !== k) o.naam = af(o.naam); }
     this.meld('zinken', `${G.naam} staat er niet meer. Het water sluit zich, kalm, alsof het iets doorstreept. Wie op tijd in een boot zat, kijkt niet om.${uniek ? ` Met het eiland verdwijnt de letter die ernaar getekend was. Niemand op de eilanden zal hem nog kunnen schrijven.` : ` Ergens ligt nog een eiland met dezelfde vorm. Daar slaapt voorlopig niemand goed.`}`, 4, null, { kant: `Hier stond iets.` });
   }
   zonkVerhaal(j) {
@@ -225,9 +225,18 @@ export class Volk {
     }
   }
   // Een vlek op de kaart. Kaarten liegen niet, dus moet er een eiland zijn.
-  maakVlek(i, r) { if (this.vlek || this.jaar >= 588 || this.jaar < 318) return; this.vlek = { x: i.x, y: i.y, jaar: this.jaar, naam: hoofd(this.taal.wortel(r, 3, 5)) }; this.meld('vlek', `Er zit een vlek op de kaart. De tekenaar zweert dat die er gisteren niet zat, en dat de inktpot dicht was. Men laat hem drogen.`, 3); }
+  maakVlek(i, r) { if (this.vlek || this.jaar >= 588 || this.jaar < 318) return; this.vlek = { x: i.x, y: i.y, jaar: this.jaar, naam: hoofd(this.taal.wortel(r, 3, 5)) }; const G = this.land.gewest[(i.y | 0) * this.land.W + (i.x | 0)]; if (G >= 0) { const [d] = this.dichtst(i.x, i.y); if (d) { this.vlek.dorp = d.id; this.vlek.x = d.x; this.vlek.y = d.y; } } this.meld('vlek', `Er zit een vlek op de kaart. De tekenaar zweert dat die er gisteren niet zat, en dat de inktpot dicht was. Men laat hem drogen.`, 3); }
   vlekVerhaal(j) {
     const V = this.vlek, r = toeval(`vlek|${this.zaad}|${j}`), p = () => this.taal.persoon(r), n = V.naam, op = { op: [V.x, V.y], z: .5 }, m = (t, g = 2, x) => this.meld('vlek', t, g, null, x);
+    if (V.dorp != null) { // de vlek viel op mensen
+      const d = this.dorpen[V.dorp]; if (!d || d.weg) return; const s = this.naam(d), q = (t, g = 2) => this.meld('vlek', t, g, d);
+      if (j === V.jaar + 9) q(`Bij het overtekenen is ${s} onder de vlek gebleven. Op de kaart is daar nu inkt. In ${s} merkt men er niets van. Alleen komt er geen bezoek meer.`, 3);
+      if (j === V.jaar + 34) q(`${s} krijgt een beleefde brief: het bestaat niet. Of men de brief wil terugsturen als hij verkeerd bezorgd is.`, 3);
+      if (j === V.jaar + 72) q(`${s} schrijft terug dat het wél bestaat, en dat het brood er zelfs goed is. Het antwoord luidt dat brieven uit ${s} helaas niet in behandeling genomen kunnen worden.`);
+      if (j === Math.max(596, V.jaar + 90)) q(`De Opmeting logeert drie nachten in ${s}, eet er goed, en noteert: hier is niets.`, 3);
+      if (j === 742) q(`${s} betaalt al eeuwen geen belasting en is het mooiste dorp van de eilanden. Niemand daar begint nog over de kaart.`);
+      if (j === 904) q(`Nu iedereen de kaart leest, ziet men waar de inkt zit. Vierhonderd mensen lopen naar ${s} om te kijken of het er is. Het is er. De soep staat klaar. "We dachten al," zegt ${p()}, "dat er een keer iemand zou komen."`, 4); return;
+    }
     if (j === V.jaar + 9) m(`Bij het overtekenen is de vlek netjes meegenomen, met een kustlijn eromheen. Hij heet ${n}. "Het stond er toch al," zegt de tekenaar.`, 3);
     if (j === V.jaar + 34) m(`Drie boten varen naar ${n}. Ze zoeken elf dagen. ${p()} zegt bij terugkomst dat het er mooi is, maar moeilijk aan te leggen.`, 3, op);
     if (j === V.jaar + 72) m(`${p()} vertelt van een oudtante die uit ${n} kwam. Ze sprak er nooit over. Dat vindt men heel ${n}s.`);

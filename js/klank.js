@@ -87,7 +87,7 @@ export class Klank {
   }
   // Speelt een woord zoals het gespeld wordt. Een verdronken letter blijft een rust; zij houden dat voor ritme.
   speel(tekst, g = 1, tel = .34, pan = 0) {
-    if (!this.loopt || this.stilte) return; const L = [...tekst.toLowerCase()].slice(0, 14); g *= 1.6; const j = this.stand.jaar, b = this.grond(this.woord || 'a') * 2, t = this.ac.currentTime + .03, weg = this.weg >= 0 ? kaal(this.woord)[this.weg] : ''; let q = 0;
+    if (!this.loopt || this.stilte) return; const L = [...tekst.toLowerCase()].slice(0, 14); g *= 1.6; const j = this.stand.jaar, b = this.grond(this.woord || 'a') * 2, t = this.ac.currentTime + .03, wl = kaal(this.woord || ''), wg = this.weg >= 0 ? wl[this.weg] : '', weg = wg && wl.split(wg).length === 2 ? wg : ''; let q = 0;
     const st = j < 400 ? [[0, 1, 0]] : j < 800 ? [[0, 1, 0], [2, .5, 12]] : [[0, 1, 0], [2, .55, 12], [4, .5, -12]]; L.forEach((l, i) => { const k = kaal(l); if (!k) { q += tel; return; } const d = tel * ('aeiou'.includes(k) ? 1.5 : .85); if (k !== weg) for (const [na, v, o] of st) this.noot(b * Math.pow(2, (this.halve(k) + o) / 12), t + q + na * tel * 1.2, g * v, d * .95, pan + (na ? (na === 2 ? .4 : -.4) : 0)); q += d; });
   }
   plop() { if (!this.loopt) return; const t = this.ac.currentTime, o = this.ac.createOscillator(), e = this.ac.createGain(); o.frequency.setValueAtTime(420, t); o.frequency.exponentialRampToValueAtTime(190, t + .09); e.gain.setValueAtTime(.2, t); e.gain.exponentialRampToValueAtTime(1e-4, t + .13); o.connect(e).connect(this.m); o.start(t); o.stop(t + .15); }

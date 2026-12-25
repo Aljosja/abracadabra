@@ -25,9 +25,9 @@ const PAAR = Object.fromEntries(Object.entries({ kanker: 'anker', alleen: 'allen
 export const AANGESPOELD = { god: ['e', 'goed'], dood: ['r', 'door'], sterven: ['w', 'we treuren'], rouw: ['t', 'trouw'], verlies: ['f', 'liefs'], einde: ['v', 'vinden'], angst: ['z', 'zang'], jezus: ['l', 'lees'], alleen: ['g', 'genegen'], verdriet: ['h', 'dichterbij'], schuld: ['t', 'lucht'], oorlog: ['e', 'geloof'] };
 for (const w in AANGESPOELD) { const [l, a] = AANGESPOELD[w], s = new Set(kaal(w) + l); if ([...kaal(a)].some(c => !s.has(c))) delete AANGESPOELD[w]; }
 // Hier houdt het spel op.
-export const NOOD = /zelfmoord|zelfdoding|suicid|euthanas|wildood|doodwil|nietmeerlev|nietmeerwil|wilnietmeer|eindaanmaken|maakereeneind|eindeaanma|vanhetlevenaf/;
+export const NOOD = /zelfmoord|zelfdoding|suicid|euthanas|wildood|doodwil(?!d)|nietmeerlev|nietmeerwil|wilnietmeer|eindaanmaken|maakereeneind|eindeaanma|vanhetlevenaf/;
 // Op deze woorden bouwen we niets. Er is geen antwoord op dat leuk mag zijn.
-export const GEWELD = /verkracht|aanrand|misbruik|incest|pedofi/, THUIS = /mishandel|huiselijkgeweld/, LIGGEN = /holocaust|shoah|auschwitz|sobibor|treblinka|birkenau|genocide|volkerenmoord|hitler|nazi$|nazis|kindermoord|martel(?!aar)|nikker|neger(?!en|ing|e)|kutjo|kankerjo/;
+export const GEWELD = /verkrach|(?<![mb])aanrand|misbrui|incest|pedofi/, THUIS = /mishand|huiselijkgew/, LIGGEN = /holocaust|shoah|auschwitz|sobibor|treblinka|birkenau|genocide|volkerenmoord|hitler|nazi$|nazis|kindermoord|(?<!s)martel(?!aar)|(?<![ks])nikker|neger(?!en|ing|e)|kutjo|kankerjo/;
 // En bij deze zingen ze alleen terug wat er gezegd is.
 const ZACHT = /miskraam|stilgebor|doodgebor|overled|begraf|cremat|kanker|weduw|dementie|hospice|uitvaart/;
 const LIJST = [...G.flatMap((g, i) => g.split('|').map(t => ({ t: t.trim(), rang: i }))), ...RIJG.map(t => ({ t, rang: .6 })), ...Object.values(PAAR).flat().map(t => ({ t, rang: 1 }))];
