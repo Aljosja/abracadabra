@@ -8,6 +8,11 @@ import { boek } from './aard.js';
 import { verhaal as weerzien, herhaald } from './eerder.js';
 import { versta, aanspraak } from './spreek.js';
 import { Hand } from './hand.js';
+// Hoeveel beelden per tel jouw toestel haalt, is hun natuurconstante.
+function korrel(v, i, r) {
+  const p = v.taal.persoon(r), d = v.leef[r.int(v.leef.length)]; v.korrelN = i.n;
+  v.meld('korrel', `${p} in ${v.naam(d)} laat duizend keer een knoop vallen en kijkt heel precies. De knoop valt niet. Hij is steeds ergens anders. "Tussen twee ogenblikken is er niets," zegt ${p.split(' ')[0]}. "Ik heb het geteld. ${i.n} keer per tel." Het getal klopt overal, in elk dorp, voor alles.`, 3, d, { kant: `${i.n}. Wij dachten dat het van ons was. Het is van het glas waar u door kijkt.` });
+}
 import { tijdperken } from './klank.js';
 import { gebaar, rite, onthoud, knipper, geluisterd } from './gebaren.js';
 import { blik, dag, sage, noodlot } from './komeet.js';
@@ -164,6 +169,7 @@ export class Volk {
     }
     for (const l of this.leen) l.duiding.forEach(f => { if (l.jaar + f.na === j) { const d = this.dorpen[l.dorp]; this.meld('leen', f.t(this.vormVan(l, j), this.naam(d)), 2, d); } });
     if (this.strand) { const l = this.strand, n = this.naam(this.leef[0] || this.dorpen[0]); const t = { 88: `Op het strand van ${n} ligt een ${l}. Niemand bracht hem. Ze wassen het zout eraf en leggen hem in een kist, op wol.`, 430: `De kist met de ${l} gaat bij een brand als eerste naar buiten. Niemand vroeg erom, niemand vroeg waarom.`, 799: `Een kind mag de ${l} één keer vasthouden. Hij is lichter dan het dacht.`, 958: `De kist gaat open. Moeten ze hem gebruiken? Er wordt lang gezwegen. Dan knikt ${this.familie.moa || this.geleerden[5]}.` }[j]; if (t) this.meld('strand', t, j === 88 || j === 958 ? 3 : 2); }
+    if (j === 742 && this.korrelN) this.meld('korrel', `Kinderen leren het getal ${this.korrelN} vóór hun eigen naam. Op begrafenissen zegt men: hij is nu even ertussen.`, 2);
     if (j === 911) this.meld('stenen', `Op het strand liggen vijf stenen die niemand er ooit heeft neergelegd. In oud schrift staat er wat ieder kind kan lezen: verhaal, kaart, taal, museum, gesprek. ${this.taal.persoon(r)} legt een hand op de tweede, en voelt dat hij warm is van iemands vinger.`, 3);
     if (this.eenklank && j === 40) this.meld('eenklank', `Er is hier maar één klank, dus alle namen lijken op elkaar. Men zegt ze daarom langer. Voor het verste dorp heb je een diepe adem nodig.`, 3);
     if (j >= this.volgend && j < 975 && this.leef.length) {
@@ -184,7 +190,7 @@ export class Volk {
   tijdgenoot(r) { const k = this.jaar / 55 | 0; if (!this.nuLeven || this.nuLeven.k !== k) { const g = toeval(`leven|${this.woord}|${k}`); this.nuLeven = { k, p: Array.from({ length: 3 }, () => this.taal.persoon(g)) }; } return r.kans(.75) ? r.kies(this.nuLeven.p) : this.taal.persoon(r); }
   dichtst(x, y) { let b = null, bd = 1e9; for (const d of this.leef) { const a = Math.hypot(d.x - x, d.y - y); if (a < bd) { bd = a; b = d; } } return [b, bd]; }
   verwerk(i, r) {
-    if (i.type === 'herhaal') return herhaald(this, r); if (i.type === 'luister') return geluisterd(this, r); if (i.type === 'adem') return this.adem(i); if (i.type === 'knipper') return knipper(this, r); if (i.type === 'gebaar') return gebaar(this, i, r); if (['regen', 'fluister', 'schapen'].includes(i.type)) onthoud(this, i, this.dichtst(i.x, i.y)[0]); if (i.type === 'beef' || i.type === 'klank' || i.type === 'stil') return noodlot(this, i, r); if (i.type === 'blik') return blik(this, i, r); if (i.type === 'dag') return dag(this, i, r);
+    if (i.type === 'korrel') return korrel(this, i, r); if (i.type === 'windstil') return this.meld('windstil', `Er is een middag geen zuchtje wind. De boten liggen stil en bewegen dan toch, met kleine rukjes. ${this.taal.persoon(r)} houdt de adem in, om te helpen.`, 2, null, { kant: 'U was even weg, of u keek gewoon. Dat konden wij niet zien.' }); if (i.type === 'herhaal') return herhaald(this, r); if (i.type === 'luister') return geluisterd(this, r); if (i.type === 'adem') return this.adem(i); if (i.type === 'knipper') return knipper(this, r); if (i.type === 'gebaar') return gebaar(this, i, r); if (['regen', 'fluister', 'schapen'].includes(i.type)) onthoud(this, i, this.dichtst(i.x, i.y)[0]); if (i.type === 'beef' || i.type === 'klank' || i.type === 'stil') return noodlot(this, i, r); if (i.type === 'blik') return blik(this, i, r); if (i.type === 'dag') return dag(this, i, r);
     if (i.type === 'olie') { this.schaars = this.jaar; this.meld('olie', r.kies([`Lampolie is schaars. Niemand weet waar het aan ligt. De eilanden gaan op rantsoen: één lamp per straat, en verhalen alleen in het donker.`, `De lampen branden laag. Een geleerde meent dat er "ergens een voorraad opraakt, heel groot en heel ver weg".`]), 3); return; }
     if (i.type === 'dageraad') { if (!this.schaars) return; this.schaars = 0; const f = hoofd(this.lexNu().vuur || this.lexNu().maan); this.dageraden = (this.dageraden || 0) + 1; this.meld('dageraad', this.dageraden > 1 ? `Weer een tweede zonsopgang op één dag. Men wekt de kinderen: het is ${f}!` : `Midden op de avond wordt het nog een keer ochtend. Alle lampen branden vanzelf. Sindsdien viert men elk jaar ${f}, het feest van het licht dat terugkwam zonder dat iemand het had aangestoken.`, 3); return; }
     if (i.type === 'schapen') {

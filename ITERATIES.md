@@ -116,4 +116,7 @@ Elke ronde bekeek een nieuwe, onafhankelijke beoordelaar (een sub-agent zonder v
 ## Ronde 35: schrijver en redacteur
 **Beoordelaar (als proza 6/10):** de droge slotzin is een tic, verlies kost niets, stichtingen en één kanttekening keren woordelijk terug. Gewaagd: *de hand die schrijft*.
 **Veranderd:** de kroniek heeft nu zeven sterfelijke schrijvers, elk met een eigen handschrift en blinde vlek (`js/hand.js`). In 171 breekt een regel middenin een woord af, dan elf lege jaren, dan een andere hand: "Ik maak haar zin niet af." Een moeder verzwijgt een boot, haar kind verbetert het. Een verliefde schrijver wordt later doorgestreept en nog later toch voorgelezen. In 906 beseft de zevende dat er al die tijd iemand meelas. Verder: vervolgverhalen met een vaste plek (de lege stoel), stilte na een regel die mag nagalmen, minder grappen achteraf.
+## Ronde 36: prestaties en batterij
+**Beoordelaar (gemeten):** de goudglans van 903 werd altijd uitgerekend, schaduwen ook waar niets te zien is, en het land herbouwde zichzelf midden in een camerabeweging. Gewaagd: *de korrel*.
+**Veranderd:** het beeld van boven kost ruim de helft minder rekenwerk, zonder een pixel verschil. Herbouwen wacht tot de camera stilstaat. Na lange rust daalt het aantal beelden. En rond 640 ontdekt een geleerde dat een vallende knoop springt: "Tussen twee ogenblikken is er niets. 58 keer per tel." Dat getal is de gemeten beeldsnelheid van jouw toestel. Elk toestel heeft zijn eigen natuurconstante.
 

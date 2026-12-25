@@ -142,6 +142,7 @@ function les() {
 }
 function kalender() { // één keer per dag, als er iets te vieren valt
   if (tijd < dagNog || volk.jaar < 26 || volk.jaar > 940 || snel || open || vlucht || donker.aan) return; dagNog = tijd + 14; if (flesNog) { flesNog = false; vraagFles(); return; } if (les()) return;
+  { const I = staat.nu.ingrepen, heb = t => I.some(i => i.type === t); if (volk.jaar > 636 && volk.jaar < 840 && tel60.n > 90 && !heb('korrel')) { ingreep({ type: 'korrel', n: klem(Math.round(1000 / (tel60.som / tel60.n)), 5, 240) }); return; } if (windstil() && volk.jaar > 60 && !heb('windstil')) { ingreep({ type: 'windstil' }); return; } }
   const d = param.get('dag') ?? (TEST ? '' : welkeDag()); if (d && !staat.nu.ingrepen.some(i => i.type === 'dag' && i.d === d)) ingreep({ type: 'dag', d });
 }
 function bewaarNu() { if (!brief && staat.nu && volk) { staat.nu.jaar = volk.jaar; staat.nu.laatst = Date.now(); bewaar(); } }
@@ -188,7 +189,7 @@ function nieuws() {
 function loop(dt) {
   if (!volk || adem || donker.aan || !$('#kaartje').hidden || volk.jaar >= EINDE || (open && !snel && !(open === 'kroniek' && breed())) || toneel || (volk.jaar < 1 && !snel && (vlucht || beeld.cam.zoom > .3 && mensen.bezig(tijd)))) return;
   const v = snel ? 15 : volk.jaar >= 900 && volk.jaar < 906 ? .5 : volk.jaar < 24 ? 3.4 : volk.jaar < 130 ? 2.3 : 1.8; rest += dt * v; let n = 0; while (rest >= 1 && n++ < 12) { rest--; volk.stap(); if (volk.kroniek.length > teller && volk.kroniek[volk.kroniek.length - 1].g >= 4) break; }
-  if (n) { jaartal(); if (volk.jaar - laatsteBouw >= (snel ? 24 : 8) || volk.dorpen.length !== bouw.nd) { bouw.nd = volk.dorpen.length; laatsteBouw = volk.jaar; bouw.werkBij(beeld); } nieuws(); if (volk.jaar % 20 === 0) bewaarNu(); }
+  if (n) { jaartal(); const wacht = (vlucht || vingers.size) && !TEST && volk.jaar - laatsteBouw < 60; if (!wacht && (volk.jaar - laatsteBouw >= (snel ? 24 : 8) || volk.dorpen.length !== bouw.nd)) { bouw.nd = volk.dorpen.length; laatsteBouw = volk.jaar; bouw.werkBij(beeld); } nieuws(); if (volk.jaar % 20 === 0) bewaarNu(); }
 }
 const tk = $('#tijd'), laatLos = () => { snel = false; if (volk && volk.jaar < EINDE) $('#tijdhint').textContent = 'laat de jaren gaan'; $('#regel').setAttribute('aria-live', 'polite'); tk.classList.remove('snel'); tk.setAttribute('aria-pressed', 'false'); };
 let tijdDruk = 0; const hard = () => { if (toneel) return; snel = true; $('#tijdhint').textContent = 'sta stil'; $('#regel').setAttribute('aria-live', 'off'); tk.classList.add('snel'); tk.setAttribute('aria-pressed', 'true'); };
@@ -393,18 +394,20 @@ function zinkend() {
 const zacht = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 let raakT = 0; for (const t of ['pointerdown', 'wheel', 'keydown']) addEventListener(t, () => { raakT = tijd; }, { capture: true, passive: true });
 const kadert = () => !TEST && raakT > 0 && tijd - raakT < 7; // jij bent zelf aan het kijken: dan blijft de camera van jou
+let stappen = 0; const tel60 = { som: 0, n: 0 }, windstil = () => !TEST && !snel && fase === 'leven' && !toneel && !antw && tijd - raakT > 150 && raakT > 0; // na lange rust: minder beelden, zuiniger
 let traag = 16, traagSinds = 0, stapVan = 0; // helpt een grover beeld niet (toestel op 30 beelden), dan terug naar scherp en ermee ophouden
 function beeldje(nu) {
   if (!TEST) requestAnimationFrame(beeldje);
-  if (adem) ademen(); const druk = vlucht || vingers.size || bui || snel || fase === 'begin' && (rijs < .98 || invoer.value) || antw && !antw.klaar || zinkT !== null, wil = TEST || druk ? 0 : open || !$('#kaartje').hidden ? 160 : 31; if (nu - vorig < wil) return;
-  if (druk && !TEST) { const f = nu - vorig; traag = traag * .95 + Math.min(80, f) * .05; if (traag > 30 && fijnheid > .5 && nu - traagSinds > 2500) { if (stapVan && traag > stapVan * .9) { fijnheid = Math.min(1, fijnheid / .82); traagSinds = 1 / 0; } else { stapVan = traag; fijnheid *= .82; traagSinds = nu; } traag = 16; maat(); } }
+  if (adem) ademen(); const druk = vlucht || vingers.size || bui || snel || fase === 'begin' && (rijs < .98 || invoer.value) || antw && !antw.klaar || zinkT !== null, wil = TEST || druk ? 0 : open || !$('#kaartje').hidden ? 160 : windstil() ? 90 : 31; if (nu - vorig < wil) return;
+  if (druk && !snel && nu - vorig < 200) { tel60.som += nu - vorig; if (++tel60.n > 400) { tel60.som /= 2; tel60.n /= 2; } }
+  if (druk && !TEST) { const f = nu - vorig; traag = traag * .95 + Math.min(80, f) * .05; if (traag > 30 && fijnheid > .5 && nu - traagSinds > 2500) { if (stapVan && ++stappen >= 2 && traag > stapVan * .9) { fijnheid = Math.min(1, fijnheid / .82 / .82); traagSinds = 1 / 0; } else { stapVan = stapVan || traag; fijnheid *= .82; traagSinds = nu; } traag = 16; maat(); } }
   const dt = Math.min(TEST ? .4 : .17, (nu - vorig) / 1000); vorig = nu; tijd += dt;
   if (vlucht) { vlucht.t += dt; const t = klem(vlucht.t / vlucht.duur, 0, 1); if (vlucht.t > 0) { const e = zacht(t), c = beeld.cam, a = vlucht.van, b = vlucht.doel; for (const k of ['x', 'z', 'draai', 'extra']) c[k] = (a[k] || 0) * (1 - e) + (b[k] || 0) * e; const boog = Math.sin(t * Math.PI) * Math.min(.16, Math.hypot(a.x - b.x, a.z - b.z) / (beeld.W * 4)); c.zoom = klem(a.zoom * (1 - e) + b.zoom * e - (vlucht.duur > 1 ? boog : 0), Math.min(0, a.zoom, b.zoom), 1.35); } if (t >= 1) vlucht = null; }
   rijs += (1 - rijs) * Math.min(1, dt * (fase === 'begin' ? 5 : 1.1)); beeld.rijs = rijs; beeld.nacht += ((fase === 'begin' || fase === 'schepping' ? 0 : nachtDoel) - beeld.nacht) * Math.min(1, dt * (TEST ? 3 : .9));
   if (fase === 'leven' || fase === 'brief') {
     loop(dt); beeld.oud = klem(volk.jaar / 1100, 0, .92); beeld.dag = klem(volk.jaar / 960, 0, .985); beeld.goud = (beeld.goud || 0) + ((toneel && toneel.s ? 1 : volk.jaar >= 903 && volk.jaar < 916 ? .55 : 0) - (beeld.goud || 0)) * Math.min(1, dt * .5);
     // laat je het los, dan loopt de camera zelf langzaam verder
-    if (!vlucht && !toneel && !antw && !open && !bui && !adem && !vingers.size && !rustig && !TEST && beeld.cam.zoom > .3 && tijd - raakT > 18) beeld.cam.draai += dt * .014 * Math.min(1, (tijd - raakT - 18) / 6) * (volk.woord.length % 2 ? 1 : -1); if (volk.jaar >= 972 && !nachtDoel) zonneschijn();
+    if (!vlucht && !toneel && !antw && !open && !bui && !adem && !vingers.size && !rustig && !TEST && beeld.cam.zoom > .3 && tijd - raakT > 18 && !windstil()) beeld.cam.draai += dt * .014 * Math.min(1, (tijd - raakT - 18) / 6) * (volk.woord.length % 2 ? 1 : -1); if (volk.jaar >= 972 && !nachtDoel) zonneschijn();
     if (zang) { const q = (tijd - zang.t) / zang.d; beeld.zing = [zang.x, zang.y, q * .75, q < 1 ? Math.sin(q * 3.14) : 0]; }
     if (bui) zwaar(); if (zinkT !== null) zinkend();
     if (bui) { const p = beeld.raak(...bui.sp); if (p) { bui.p[0] += (p[0] - bui.p[0]) * .12; bui.p[1] += (p[1] - bui.p[1]) * .12; } } const st = beeld.bui; if (bui) { st[0] = bui.p[0]; st[1] = bui.p[1]; } st[2] = land.haal * .95; st[3] += ((bui ? 1 : 0) - st[3]) * Math.min(1, dt * 5);
