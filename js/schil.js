@@ -2,7 +2,7 @@
 import { schrijf } from './kaart.js';
 import { toeval } from './toeval.js';
 const STEEN = ['kroniek', 'kaart', 'taal', 'museum', 'gesprek'];
-export function stenenWoord(volk, naam) { const S = volk._steen = volk._steen || {}; if (!S[naam]) { const r = toeval('steen' + naam + volk.woord); S[naam] = volk.eenklank ? volk.eenklank.repeat(2 + STEEN.indexOf(naam)) : volk.taal.wortel(r, 3, 5); } return volk.taal.nu(S[naam], 60, Math.max(60, volk.jaar), 0); }
+export function stenenWoord(volk, naam) { const S = volk._steen = volk._steen || {}; if (!S[naam]) { const r = toeval('steen' + naam + volk.woord), was = new Set(volk.taal.gebruikt); S[naam] = volk.eenklank ? volk.eenklank.repeat(2 + STEEN.indexOf(naam)) : volk.taal.wortel(r, 3, 5); volk.taal.gebruikt = was; } return volk.taal.nu(S[naam], 60, Math.max(60, volk.jaar), 0); }
 export function strand(cv, deel, nacht, tijd) {
   const d = Math.min(2, devicePixelRatio || 1), W = cv.clientWidth, H = cv.clientHeight; if (!W) return; if (cv.width !== Math.round(W * d) || cv.height !== Math.round(H * d)) { cv.width = Math.round(W * d); cv.height = Math.round(H * d); } const g = cv.getContext('2d'); g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, W, H);
   const zand = nacht ? '#3a3458' : '#ead8b4', nat = nacht ? '#2b2647' : '#cdb48a', X = deel * W, kust = x => 11 + Math.sin(x * .021 + 1) * 3.4 + Math.sin(x * .053 + tijd * .25) * 1.6 + Math.sin(x * .11) * .9;

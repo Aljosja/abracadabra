@@ -155,4 +155,7 @@ Elke ronde bekeek een nieuwe, onafhankelijke beoordelaar (een sub-agent zonder v
 ## Ronde 48: eindredacteur
 **Beoordelaar (9/10, alleen tekst):** twintig ingrepen. Dezelfde clou op twee plekken, "niemand vroeg waarom" te vaak, hij en zij waar niemand dat kan weten, zes jaar die er eenentwintig hadden moeten zijn, en één sjabloonzin die bij elk nieuw eiland terugkomt.
 **Veranderd:** alle twintig overgenomen. Elk eiland begint nu anders: met een bui, een geit, twee zussen, een raam, of een nacht die een winter werd.
+## Ronde 49: laatste foutencontrole
+**Beoordelaar (9/10):** vier hele levens op vier schermmaten, herladen in negen jaren. Geen fouten in de gewone gang, wel daarbuiten: op lage schermen ligt de slottekst over hun antwoord, wie een land verlaat neemt een knop en een kaartje mee, een vlekeiland heet na herladen anders, en Escape doet het niet als je met je ogen dicht zit.
+**Veranderd:** alle vijf gerepareerd.
 

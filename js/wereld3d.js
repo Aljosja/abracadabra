@@ -206,7 +206,7 @@ export class Beeld {
 
   // zoom 0 = recht boven (lezen), zoom 1 = tussen de huizen (wonen)
   camera() {
-    const { cam: c, canvas: k } = this, voet = this.voet = Math.min(.72, (this.voetPx || 0) / (k.clientHeight || 1)), asp = k.width / k.height, fov = .62, z = c.zoom, t = Math.tan(fov / 2);
+    const { cam: c, canvas: k } = this, voet = this.voet = Math.min(this.voetMax || .72, (this.voetPx || 0) / (k.clientHeight || 1)), asp = k.width / k.height, fov = .62, z = c.zoom, t = Math.tan(fov / 2);
     const ver = Math.max((this.H + (c.extra || 0)) * .5 / t / (1 - voet), this.W * .5 / (t * asp) / (1 - (this.zijPx || 0) / (k.clientWidth || 1))) * 1.04, dicht = this.haal * 2.6;
     const afst = Math.exp(Math.log(ver) * (1 - z) + Math.log(dicht) * z), s = Math.max(0, Math.min(1, (z - .1) / .62)), e = s * s * (3 - 2 * s), hel = Math.PI / 2 - .0001 - e * (Math.PI / 2 - .15);
     this.kantel = 1 - Math.min(1, e * 1.6); const y = Math.max(0, this.hoogte(c.x, c.z)) * e + (e > .5 ? (e - .5) * this.haal * .5 : 0);

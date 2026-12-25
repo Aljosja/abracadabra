@@ -119,3 +119,5 @@ body.open #boven{visibility:hidden}
 .zeepost textarea{display:block;width:100%;box-sizing:border-box;min-height:92px;font:400 1.0625rem/1.4 var(--serif);color:var(--inkt);background:rgba(255,255,255,.45);border:1.5px solid var(--inkt2);border-radius:4px;padding:10px 12px;margin:4px 0 0}
 .inlink{font:400 .875rem/1.35 var(--sans);opacity:.85;margin:8px 0 0}#slot .rij[hidden]+.inlink{display:none}
 .zaal b{hyphens:auto;overflow-wrap:anywhere}
+#slot{bottom:calc(var(--balk,110px) + 12px)}#jaar,#tijdhint{white-space:nowrap}@keyframes dichtgaan{from{opacity:0}}
+@media(max-height:620px){#slottekst{font-size:1.0625rem;margin-bottom:8px;max-width:52ch}.inlink{font-size:.8125rem;margin-top:4px}#doeopen{top:22%}body[data-fase=leven]:has(#slot:not([hidden])) .knoppen{display:none}}
