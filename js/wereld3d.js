@@ -36,7 +36,7 @@ layout(location=0) in vec2 a; uniform mat4 uVP; uniform vec2 uMaat; uniform samp
 void main(){ vec2 uv=a/uMaat; vec4 t=textureLod(uH,uv,0.); float h=mix(t.x,t.y,uOud)*uRijs; bool in_=all(greaterThanEqual(a,vec2(0)))&&all(lessThanEqual(a,uMaat)); float y=in_?max(h,0.):0.; y*=1.+uBeef.w*smoothstep(uBeef.z,uBeef.z*.7,length(a-uBeef.xy))*sin(uTijd*47.+a.x*.7)*.3; vP=a; vW=vec3(a.x*uPlek.z+uPlek.x,y*uPlek.z,a.y*uPlek.z+uPlek.y); gl_Position=uVP*vec4(vW,1.); }`;
 const LAND_FS = `#version 300 es
 precision highp float; precision highp sampler2D;
-in vec2 vP; in vec3 vW; out vec4 kleur; uniform vec2 uMaat; uniform sampler2D uH, uCult; uniform float uOud, uRijs, uHaal, uDetail; uniform vec4 uBui, uZing; uniform float uSchets, uVer, uTop; uniform vec3 uPlons;
+in vec2 vP; in vec3 vW; out vec4 kleur; uniform vec2 uMaat; uniform sampler2D uH, uCult; uniform float uOud, uRijs, uHaal, uDetail; uniform vec4 uBui, uZing; uniform float uSchets, uVer, uTop; uniform vec3 uPlons; uniform sampler2D uStok; uniform vec4 uStrand;
 ${LICHT}${RUIS}
 float H(vec2 p){ vec2 q=clamp(p,vec2(.5),uMaat-.5); vec4 t=texture(uH,q/uMaat); float h=mix(t.x,t.y,uOud)*uRijs; vec2 b=max(max(-p,p-uMaat),0.); return h-length(b)*.5; }
 float schaduw(vec2 p,float h){ vec2 d=normalize(uZon.xz); float t=uZon.y/length(uZon.xz), s=1.; float st=.7; for(int i=0;i<18;i++){ if(s<=0.||h+st*t>uTop) break; float hh=H(p+d*st); s=min(s,1.-clamp((hh-h-st*t)/(st*.16+.25),0.,1.)); st*=1.28; } return s; }
@@ -61,6 +61,7 @@ void main(){
     b=mix(b,mix(vec3(.93,.80,.42),vec3(.79,.80,.46),step(.5,vn(vP*.55))),cu.g*.75); { float ter=fract(h/(uHaal*.026)); b*=1.-min(1.,cu.g*1.6)*.2*smoothstep(.2,.5,uOud)*smoothstep(.55,1.,ter)*smoothstep(.16,.5,length(g))*smoothstep(.5,.1,uDetail); }  // akkers, op hellingen in terrassen
     b*=1.+fijn*((vn(vP*14.)-.5)*.22+(vn(vP*5.)-.5)*.16);
     b=mix(b,vec3(.95,.97,1.),uSeiz.x*(1.-uSchets)*smoothstep(2.9,1.1,helling+land*.5)*smoothstep(.02,.16,r+land*.1-.04)*.9*(1.-cu.r));
+
     float s=dif>-.05?mix(1.,schaduw(vP,h),.85):1.; float zonk=smoothstep(-.05,.85,dif)*s*(1.-wolkS*1.6);
     float lg=laagte(); vec3 warm=mix(vec3(1.10,1.0,.80),vec3(1.34,.88,.54),lg), koel=mix(vec3(.50,.50,.74),vec3(.44,.40,.70),lg);
     c=b*mix(koel,warm,zonk)*(.62+.42*t.a);
@@ -91,6 +92,10 @@ void main(){
     c+=vec3(1.,.55,.22)*cu.a*cu.a*cu.a*.10*uNacht;
     if(uGoud>.002&&uNacht<.998) c=mix(c,(mix(vec3(.84,.50,.33),vec3(1.06,.80,.44),clamp(.95-.75*vP.x/uMaat.x+.35*(fbm(vec2(vP.x*.35,vP.y*1.3)/uHaal*1.6+vec2(uTijd*.03,uTijd*.06))-.5),0.,1.))+vec3(1.,.9,.62)*smoothstep(.72,.86,vn(vec2(vP.x*3.,vP.y*11.)/uHaal+vec2(uTijd*.25,-uTijd*.4)))*smoothstep(.9,.1,vP.x/uMaat.x)*.28)*mix(.42,1.,mix(1.,schaduw(vP,0.),smoothstep(3.,1.5,u)))+vec3(1.,.9,.6)*pow(max(dot(R,L),0.),30.)*.4,uGoud*(1.-uNacht)*.82);
   }
+  // laag water: er valt een zandbank droog
+  if(uStrand.w>0.&&h<=uHaal*.02){ vec2 q=(vP-uStrand.xy)/uStrand.z; float rr=length(q)+(vn(vP*.9)-.5)*.3+(vn(vP*3.1)-.5)*.08, tij=1.12*uStrand.w; float droog=smoothstep(tij+.02,tij-.05,rr), nat=smoothstep(tij+.3,tij,rr); if(nat>0.){
+    vec3 zd=mix(vec3(.80,.72,.60),vec3(.97,.90,.72),smoothstep(tij-.02,tij-.4,rr))*(.94+.07*vn(vP*9.)+.05*sin(dot(q,vec2(3.,19.))+vn(vP*1.2)*5.)); vec4 st=texture(uStok,q*.5+.5); zd=mix(zd,vec3(.36,.26,.25),st.a*.9); zd*=mix(vec3(1.),vec3(1.12,.86,.68),laagte()); zd=mix(zd,zd*vec3(.2,.23,.42),uNacht);
+    c=mix(c,mix(c,vec3(.88,.90,.82),.5),nat*(1.-droog)); c=mix(c,zd,droog); c=mix(c,vec3(1),smoothstep(.05,.0,abs(rr-tij-.02))*.7*(1.-uNacht)); } }
   if(h>0.) c=mix(c,vec3(.13,.09,.17)+c*.16,uGoud*uKantel*(1.-uNacht)); c=nevel(c,vW); kleur=vec4(c,1.);
 }`;
 
@@ -166,6 +171,8 @@ export class Beeld {
     gl.bindBuffer(gl.ARRAY_BUFFER, d.inst); for (let i = 0; i < 2; i++) { gl.enableVertexAttribArray(3 + i); gl.vertexAttribPointer(3 + i, 4, gl.FLOAT, false, 32, i * 16); gl.vertexAttribDivisor(3 + i, 1); }
   }
   zet(naam, lijst) { const gl = this.gl, d = this.dingen[naam]; gl.bindBuffer(gl.ARRAY_BUFFER, d.inst); gl.bufferData(gl.ARRAY_BUFFER, lijst instanceof Float32Array ? lijst : new Float32Array(lijst), gl.DYNAMIC_DRAW); d.aantal = lijst.length / 8; }
+  // een plekje strand, met wat een kind erin getrokken heeft
+  zand(cv, x, y, r, a) { this.strand = [x, y, r, a]; if (!cv) return; const gl = this.gl; if (!this.tS) this.tS = gl.createTexture(); gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, this.tS); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, cv); for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v); gl.activeTexture(gl.TEXTURE0); }
   zetVonken(l) { const gl = this.gl; gl.bindBuffer(gl.ARRAY_BUFFER, this.vonken.buf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(l), gl.DYNAMIC_DRAW); this.vonken.n = l.length / 8; }
   land({ W, H, tex, haal, schets }) {
     const gl = this.gl, nieuw = this.W !== W || this.H !== H; Object.assign(this, { W, H, haal, tex, schets: !!schets, top: hoogst(tex) });
@@ -225,7 +232,7 @@ export class Beeld {
     const na = this.nacht, l = [.55 * (1 - na) + .035 * na, .71 * (1 - na) + .045 * na, .83 * (1 - na) + .14 * na], ho = [.98 * (1 - na) + .16 * na, .9 * (1 - na) + .17 * na, .8 * (1 - na) + .36 * na], m = .75; gl.clearColor(...l.map((v, i) => v * (1 - m) + ho[i] * m), 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     const alg = p => { gl.useProgram(p.p); const u = p.u, f = (n, v) => u[n] && gl.uniform1f(u[n], v); if (u.uVP) gl.uniformMatrix4fv(u.uVP, false, this.VP); if (u.uMaat) gl.uniform2f(u.uMaat, this.W, this.H); if (u.uZon) gl.uniform3fv(u.uZon, zon); if (u.uOog) gl.uniform3fv(u.uOog, this.oog); if (u.uBui) gl.uniform4fv(u.uBui, this.bui); if (u.uZing) gl.uniform4fv(u.uZing, this.zing); if (u.uBeef) gl.uniform4fv(u.uBeef, this.beef || [0, 0, 1, 0]); if (u.uPlons) gl.uniform3fv(u.uPlons, this.plons || [0, 0, 0]);
       f('uNacht', na); f('uGoud', this.goud || 0); f('uTijd', tijd); if (u.uSeiz) gl.uniform2fv(u.uSeiz, this.seiz || [0, 0]); f('uKantel', this.kantel); f('uMist', this.afst * 1.7 + this.W * 1.3 * this.kantel + this.haal * 9); f('uOud', this.oud); f('uRijs', this.rijs); f('uHaal', this.haal); f('uDetail', this.afst * Math.tan(this.fov / 2) * 2 / c.height); f('uSchets', this.schets ? 1 : 0); f('uGroei', this.groei); f('uPx', c.height / (2 * Math.tan(this.fov / 2)));
-      if (u.uH) { gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, this.tH); gl.uniform1i(u.uH, 0); } if (u.uCult) { gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, this.tC); gl.uniform1i(u.uCult, 1); gl.activeTexture(gl.TEXTURE0); } };
+      if (u.uStrand) { const s = this.tS && this.strand || [0, 0, 1, 0]; gl.uniform4f(u.uStrand, ...s); gl.uniform1i(u.uStok, 3); if (this.tS) { gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, this.tS); } } if (u.uH) { gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, this.tH); gl.uniform1i(u.uH, 0); } if (u.uCult) { gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, this.tC); gl.uniform1i(u.uCult, 1); gl.activeTexture(gl.TEXTURE0); } };
     alg(this.pLand); const U = this.pLand.u; gl.uniform3f(U.uPlek, 0, 0, 1); gl.uniform1f(U.uVer, 0); gl.uniform1f(U.uTop, this.top + .5); gl.bindVertexArray(this.mesh.vao); gl.drawElements(gl.TRIANGLES, this.mesh.n, gl.UNSIGNED_INT, 0);
     if (this.verre.length && !this.schets) { gl.uniform1f(U.uVer, 1); gl.uniform1f(U.uOud, 0); gl.uniform1f(U.uRijs, 1); for (const v of this.verre) { gl.uniform3f(U.uPlek, v.x, v.z, v.s); gl.uniform1f(U.uTop, hoogst(v.tex)); gl.uniform2f(U.uMaat, v.W, v.H); gl.uniform1f(U.uHaal, v.haal); gl.uniform1f(U.uDetail, this.afst * Math.tan(this.fov / 2) * 2 / c.height / v.s); gl.uniform1i(U.uCult, 2); gl.bindTexture(gl.TEXTURE_2D, v.t); gl.bindVertexArray(v.vao); gl.drawElements(gl.TRIANGLES, v.n, gl.UNSIGNED_INT, 0); } }
     if (!this.schets) { alg(this.pDing); for (const k in this.dingen) { const d = this.dingen[k]; if (d.aantal && !(k === 'schaap' && this.cam.zoom < .3)) { gl.bindVertexArray(d.vao); gl.drawArraysInstanced(gl.TRIANGLES, 0, d.n, d.aantal); } } }

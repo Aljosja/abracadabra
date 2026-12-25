@@ -134,4 +134,7 @@ Elke ronde bekeek een nieuwe, onafhankelijke beoordelaar (een sub-agent zonder v
 ## Ronde 41: foutenjager, derde keer
 **Beoordelaar:** vijftien fouten, gevonden door te proberen de rondes 37 tot 40 stuk te maken. Onder meer: "knikker" en "smartelijk" werden geweigerd en "kindermishandeling" juist niet; een verdronken letter kwam via de kist toch weer mee; inkt viel door nadat de kaart dicht was; kloppen in 902 verstoorde de stilte van 903; en een vlek kon op echt land vallen.
 **Veranderd:** alle vijftien gerepareerd. De laatste werd een verhaal: valt je vlek op een dorp, dan staat dat dorp eeuwenlang op geen enkele kaart en krijgt het beleefde brieven dat het niet bestaat. In 904 komt iedereen kijken. De soep staat klaar.
+## Ronde 42: animator, tweede keer
+**Beoordelaar (8/10, leven op de grond 4/10, "bevolkt, niet bewoond"):** mensen schaatsen, elke etappe duurt even lang, ze rusten midden in een muur, 's nachts loopt iedereen door, en wie lang stil blijft kijken krijgt juist een haperend beeld. Gewaagd: *het kind met de stok*.
+**Veranderd:** elke wandeling duurt zo lang als hij is, men draait eerst en zet dan af, staat bij de deur in plaats van erin, loopt en praat in paren, kijkt om, of keert terug voor iets vergetens. 's Nachts gaat men naar binnen. En wie een minuut niets aanraakt, ziet een kind naar het strand lopen en een letter in het zand trekken. Vlak voor de laatste haal komt er een golf. Eeuwen later doet een ander kind, in dezelfde verstelde jas, hetzelfde. Er staat niets over in de kroniek (`js/stok.js`).
 
