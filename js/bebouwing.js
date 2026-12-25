@@ -51,6 +51,7 @@ export class Bebouwing {
   // veerboten pendelen, elke route een eigen tempo
   varen(tijd, beeld) {
     const u = [], v = [], h = this.L.haal; this.boten.slice(0, 40).forEach((p, i) => { const l = p.length - 1, t = (tijd * .035 * 26 / Math.max(8, l) + i * .37) % 2, om = this.keer && this.keer.get(i), f = om ? 1 - (t > 1 ? 2 - t : t) : (t > 1 ? 2 - t : t), q = f * l, k = Math.min(l - 1, q | 0), a = q - k, x = p[k][0] * (1 - a) + p[k + 1][0] * a, y = p[k][1] * (1 - a) + p[k + 1][1] * a, dx = (p[k + 1][0] - p[k][0]) * ((t > 1) !== !!om ? -1 : 1), dy = (p[k + 1][1] - p[k][1]) * ((t > 1) !== !!om ? -1 : 1); u.push(x, y, h * .075, Math.atan2(dy, dx), 1, 1, 1, 2); v.push(x, h * .1, y, h * .35, 1, .65, .3, .8); });
+    const V = this.v.vlek; if (V && this.v.jaar > V.jaar + 130 && this.v.jaar < 957) { u.push(V.x, V.y, h * .1, .6 + Math.sin(tijd * .3) * .12, .9, .4, .3, 2); for (let i = 0; i < 2; i++) v.push(V.x, h * .2, V.y, h * (.3 + .25 * Math.max(0, Math.sin(tijd * 1.3))), 1, .8, .45, .9); }
     return { boten: u, lichten: v };
   }
 }
