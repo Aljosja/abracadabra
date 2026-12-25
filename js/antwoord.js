@@ -22,10 +22,14 @@ const RIJG = [
 // Wat je zegt en wat je dan terugkrijgt, als de letters het toelaten.
 const PAAR = Object.fromEntries(Object.entries({ kanker: 'anker', alleen: 'allen', psst: 'ssst', oorlog: 'los', moeder: 'eerder|mee|roem', liefde: 'leef|deel', heimwee: 'mee', sorry: 'roos', waarom: 'waar|waarom wij', kerst: 'eerst|ster', kerstmis: 'er is meer|kom mee', winter: 'we weten niet|wie weet', zomer: 'zo meer|zee', regen: 'nee nee', water: 'we eten', vrede: 'verder|eer', vrijheid: 'verder|hier', stilte: 'lees|stil', leven: 'even|veel', genade: 'en dan|daag', god: 'goed', hallo: 'hallo|ha', thuis: 'huis', huis: 'thuis', vriend: 'in vrede|verder', boek: 'koek', tijd: 'dit', droom: 'door|rood', nacht: 'acht', licht: 'licht', verdriet: 'verder|teder', troost: 'trots|soort', dankjewel: 'en jij|na jou', fiets: 'iets', bier: 'er bij', vogel: 'gevoel', hond: 'nood', schaap: 'ach', abracadabra: 'daar|raad', mama: 'mam', papa: 'pap', oma: 'mama', opa: 'pap', wonder: 'en door|worden', eenzaam: 'mee|neem mee', samen: 'een naam|mensen', muziek: 'zie', brood: 'door|droom', soep: 'poes', slaap: 'aap', angst: 'gast', verlangen: 'vergeven|leven', herinnering: 'ergens in', vergeten: 'geven|even', familie: 'lief', vader: 'daar|verder', broer: 'er ook', vakantie: 'kan niet', werk: 'er', maandag: 'ga dan maar|dan maar', toekomst: 'kom ook|toe kom', verleden: 'verder leven', nee: 'een' }).map(([k, v]) => [k, v.split('|')]));
 // Bij een paar woorden spoelt een letter aan die niemand bracht. Geen grap, geen verklaring. Aan het eind blijkt waarvoor.
-export const AANGESPOELD = { god: ['e', 'goed'], dood: ['r', 'door'], sterven: ['w', 'we treuren'], rouw: ['t', 'trouw'], verlies: ['f', 'liefs'], einde: ['v', 'vinden'], angst: ['z', 'zang'], jezus: ['l', 'lees'], alleen: ['g', 'genegen'], verdriet: ['h', 'dichterbij'], oorlog: ['e', 'geloof'] };
+export const AANGESPOELD = { god: ['e', 'goed'], dood: ['r', 'door'], sterven: ['w', 'we treuren'], rouw: ['t', 'trouw'], verlies: ['f', 'liefs'], einde: ['v', 'vinden'], angst: ['z', 'zang'], jezus: ['l', 'lees'], alleen: ['g', 'genegen'], verdriet: ['h', 'dichterbij'], schuld: ['t', 'lucht'], oorlog: ['e', 'geloof'] };
 for (const w in AANGESPOELD) { const [l, a] = AANGESPOELD[w], s = new Set(kaal(w) + l); if ([...kaal(a)].some(c => !s.has(c))) delete AANGESPOELD[w]; }
 // Hier houdt het spel op.
-export const NOOD = /zelfmoord|zelfdoding|suicid|euthanas|ikwildood|doodwillen/;
+export const NOOD = /zelfmoord|zelfdoding|suicid|euthanas|wildood|doodwil|nietmeerlev|nietmeerwil|wilnietmeer|eindaanmaken|maakereeneind|eindeaanma|vanhetlevenaf/;
+// Op deze woorden bouwen we niets. Er is geen antwoord op dat leuk mag zijn.
+export const GEWELD = /verkracht|aanrand|misbruik|incest|pedofi/, THUIS = /mishandel|huiselijkgeweld/, LIGGEN = /holocaust|shoah|auschwitz|sobibor|treblinka|birkenau|genocide|volkerenmoord|hitler|nazi$|nazis|kindermoord|martel(?!aar)|nikker|neger(?!en|ing|e)|kutjo|kankerjo/;
+// En bij deze zingen ze alleen terug wat er gezegd is.
+const ZACHT = /miskraam|stilgebor|doodgebor|overled|begraf|cremat|kanker|weduw|dementie|hospice|uitvaart/;
 const LIJST = [...G.flatMap((g, i) => g.split('|').map(t => ({ t: t.trim(), rang: i }))), ...RIJG.map(t => ({ t, rang: .6 })), ...Object.values(PAAR).flat().map(t => ({ t, rang: 1 }))];
 
 // Wat jij deed, telt mee in wat ze zeggen.
@@ -49,9 +53,10 @@ export function antwoorden(woord, stemming = '', erf = '') {
     .sort((a, b) => b.s - a.s);
 }
 export function kiesAntwoord(woord, eerder = [], stemming = '', erf = '') {
+  const zacht = ZACHT.test(kaal(woord));
   const A = AANGESPOELD[kaal(woord)]; if (A && erf.includes(A[0]) && !eerder.includes(A[1])) return { tekst: A[1], echo: false, kandidaten: [], strand: A[0] };
   const l = antwoorden(woord, stemming, erf).filter(a => !eerder.some(e => plat(e || '') === plat(a.t)));
-  if (l.length && kaal(l[0].t).length > 1) return { tekst: l[0].t, echo: false, kandidaten: l.slice(1, 5).map(a => a.t) };
+  if (!zacht && l.length && kaal(l[0].t).length > 1) return { tekst: l[0].t, echo: false, kandidaten: l.slice(1, 5).map(a => a.t) };
   const k = kaal(woord), kl = [...k].reverse().find(c => 'aeiouy'.includes(c)) || k[k.length - 1];
-  const i = k.lastIndexOf(kl); return { tekst: k.slice(0, i) + kl.repeat(4) + k.slice(i + 1), echo: true, kandidaten: [] };
+  const i = k.lastIndexOf(kl); return { tekst: k.slice(0, i) + kl.repeat(4) + k.slice(i + 1), echo: true, zacht, kandidaten: [] };
 }
