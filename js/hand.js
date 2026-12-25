@@ -29,6 +29,7 @@ export class Hand {
       752: () => { this.meld(`Opa zei als laatste: schrijf op dat het lekker ruikt buiten. Het ruikt lekker buiten.`, 3); v.volgend = Math.max(v.volgend, j + 10); },
       869: () => this.meld(`${h}, de zevende die dit doet. Ik heb eerst alles gelezen. Het is een raar gezelschap en ik mis ze.`, 3),
       906: () => this.meld(`Ik dacht dat wij dit voor later opschreven. Nu denk ik dat er al die tijd iemand meelas. Dan weet u dus ook van de boot, en van de groene jas. Dan zijn wij niet de enigen.`, 3),
+      909: () => this.meld(`Tussen de zeven handen zitten gaten. Eén keer meer dan een eeuw. Wat daar staat, hebben wij later ingevuld, en niet altijd eerlijk. U was erbij. Klopt het?`, 3),
       957: () => this.meld(`Er zijn nog drie lege bladzijden in het schrift. Ik laat ze leeg. Ze zijn van u.`, 2),
     }[j]; if (op) op();
   }

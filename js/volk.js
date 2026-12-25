@@ -154,7 +154,7 @@ export class Volk {
     }
     for (const i of this.ingrepen) if (i.jaar === j) this.verwerk(i, r);
     const doel = Math.min(this.land.plekken.length, 2 + Math.floor(j / 26));
-    if (this.leef.length < doel && j > 14 && r.kans(.16)) this.nieuwDorp(r);
+    if (this.leef.length < doel && j > 14 && !(j > 171 && j < 184) && r.kans(.16)) this.nieuwDorp(r);
     for (const d of this.leef) { const max = (120 + j * 2.6) * d.groei; d.inw += d.inw * .035 * (1 - d.inw / max); }
     while (this.boog.length && this.boog[0].jaar <= j) { const b = this.boog.shift(); const f = b.f(), L = Array.isArray(f) ? f : [f, null, {}]; this.meld(b.soort, L[0], b.gew, L[1], { ...(b.kant ? { kant: b.kant } : {}), ...L[2] }); this.volgend = Math.max(this.volgend, j + 6); }
     if (j === 21 && !this.regens) { const d = this.leef[0]; this.meld('dorst', `De put van ${this.naam(d)} staat droog. ${this.taal.persoon(r)} kijkt omhoog en zegt, tegen niemand in het bijzonder: "Als het nu eens regende."`, 3, d, { kant: 'Er stond dus wél iemand.' }); }
@@ -292,7 +292,7 @@ const VERTREK = [
   (o, n, Z, b) => `Twee geliefden uit ${o} mogen niet trouwen en bouwen een dorp waar het wel mag. Het heet ${n}, ${b}. De ouders komen er ook wonen, dat was niet de bedoeling.`,
   (o, n, Z, b) => `De koster van ${o} verkoopt per ongeluk een heuvel. De kopers noemen hem ${n}, ${b}, en gaan niet meer weg.`,
   (o, n, Z, b) => `${hoofd(Z)} gezinnen uit ${o} volgen een beek om te zien waar hij heen gaat. Naar ${n}, ${b}, blijkt.`,
-  (o, n, Z, b, p) => `${p} wijst op een vlek op de kaart en zegt: "Daar." Het is een vlek. Toch staat er een jaar later ${n}, ${b}.`,
+  (o, n, Z, b, p) => `${p} wijst op een vlek aan de horizon en zegt: "Daar." Het is een meeuw. Toch staat er een jaar later ${n}, ${b}.`,
   (o, n, Z, b) => `Om de drukte in ${o} te ontlopen bouwt iedereen tegelijk een buitenhuis op dezelfde plek. Het heet nu ${n}, ${b}.`,
   (o, n, Z, b) => `Uit ${o} komen mensen met een plan op papier. Het waait de eerste avond weg. Ze gaan bij elkaar zitten, en zo staan de huizen er nog: ${n}, ${b}.`,
 ];
