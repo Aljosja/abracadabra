@@ -7,6 +7,7 @@ import { Familie } from './familie.js';
 import { boek } from './aard.js';
 import { verhaal as weerzien, herhaald } from './eerder.js';
 import { versta, aanspraak } from './spreek.js';
+import { Hand } from './hand.js';
 import { tijdperken } from './klank.js';
 import { gebaar, rite, onthoud, knipper, geluisterd } from './gebaren.js';
 import { blik, dag, sage, noodlot } from './komeet.js';
@@ -31,13 +32,13 @@ export class Volk {
     this.gewesten = land.letters.map((l, i) => ({ letter: l.l, naam: hoofd(this.taal.wortel(r, 3, 5)), k: i }));
     const bk = boek(ALLEDAAGS, woord, r); this.verhalen = bk.rij; this.aard = bk.aard; this.vi = 0;
     this.erf = vorige && vorige.erfNu || ''; { const k = kaal(woord), a = AANGESPOELD[k]; if (a) this.strand = a[0]; if (new Set(k).size === 1) this.eenklank = k[0]; } this.antwoord = kiesAntwoord(woord, vorige ? [vorige.antwoord] : [], '', this.erf);
-    this.boog = this.maakBoog(r); this.vormen = new Vormen(this, toeval('vorm:' + zaad)); this.familie = new Familie(this, toeval('familie:' + zaad)); this.gehad = new Set();
+    this.boog = this.maakBoog(r); this.vormen = new Vormen(this, toeval('vorm:' + zaad)); this.familie = new Familie(this, toeval('familie:' + zaad)); this.gehad = new Set(); this.bij = {}; this.hand = new Hand(this);
     this.volgend = 9; this.wetI = 0;
   }
   // volgorde waarin de eilanden bewoond raken
   volgorde() { const L = this.land.letters, s = this.start; return L.map((l, i) => ({ i, d: Math.hypot(l.cx - L[s].cx, (l.cy - L[s].cy) * 1.2) })).sort((a, b) => a.d - b.d).map(o => o.i); }
 
-  meld(soort, tekst, gewicht = 1, dorp = null, extra = {}) { this.kroniek.push({ jaar: this.jaar, soort, tekst, g: gewicht, dorp: dorp ? dorp.id : null, ...extra }); }
+  meld(soort, tekst, gewicht = 1, dorp = null, extra = {}) { const hand = this.hand ? this.hand.nu : 0; if (soort === 'dag') tekst = this.hand.vorm(tekst); this.kroniek.push({ jaar: this.jaar, ...(hand ? { hand } : {}), soort, tekst, g: gewicht, dorp: dorp ? dorp.id : null, ...extra }); }
   naam(d, j = this.jaar) { // slijten twee namen naar elkaar toe, dan rekt het jongste dorp de zijne een beetje op
     if (this.eenklank) return hoofd(this.eenklank.repeat(2 + d.id)); if (j !== this.jaar || !this.leef || d.weg || this.leef.indexOf(d) < 0) return this.kaleNaam(d, j);
     const s = `${j}|${this.leef.length}|${(this.taal.dood || []).length}|${this.taal.stiploos}`; if (this._ns !== s) { this._ns = s; this._nm = new Map(); const al = new Set(), L = this.taal.letters; for (const e of this.leef) { let n = this.kaleNaam(e, j), q = 0; while (al.has(n) && q < 12) { n = n.slice(0, 8) + L[(e.id + q++) % L.length]; } al.add(n); this._nm.set(e, n); } } return this._nm.get(d) || this.kaleNaam(d, j);
@@ -87,7 +88,7 @@ export class Volk {
       if (s < bs) { bs = s; b = p; bu = d; }
     }
     const nieuwEiland = !bewoond.has(b.letter), d = this.sticht(b, bu, r), n = this.naam(d), o = this.naam(bu), G = this.gewesten[b.letter].naam;
-    if (!this.redenen || !this.redenen.length) this.redenen = r.schud(VERTREK); const Z = tel(3 + r.int(9)), bet = `"${d.a} ${d.b}"`;
+    if (!this.redenen || !this.redenen.length) this.redenen = r.schud(this.redenen ? KORT : VERTREK); const Z = tel(3 + r.int(9)), bet = `"${d.a} ${d.b}"`;
     if (nieuwEiland) this.meld('oversteek', `Een boot uit ${o} vaart verkeerd en blijft. Het eiland heet voortaan ${G}. Het eerste huis heet ${n}, "${d.a} ${d.b}", en 's avonds brandt er licht.`, 2, d);
     else this.meld('stichting', this.redenen.pop()(o, n, Z, bet, this.taal.persoon(r)), 1, d);
   }
@@ -153,7 +154,7 @@ export class Volk {
     if (j === 21 && !this.regens) { const d = this.leef[0]; this.meld('dorst', `De put van ${this.naam(d)} staat droog. ${this.taal.persoon(r)} kijkt omhoog en zegt, tegen niemand in het bijzonder: "Als het nu eens regende."`, 3, d, { kant: 'Er stond dus wél iemand.' }); }
     if (j === 47) this.meld('fles', `Voor de kust drijft iets van glas. Het is leeg. Nog wel.`, 2, this.leef[0], { kant: 'Wij dachten dat hij leeg was.' });
     if (this.erf && (j === 145 || j === 505 || j === 952)) this.meld('erfstuk', { 145: `De oudsten van ${this.naam(this.leef[0])} halen het erfstuk uit de doeken: ${[...this.erf].join(', ')}. Iedereen mag even kijken. Niemand weet hoe je het uitspreekt.`, 505: `Een geleerde likt aan het erfstuk uit het vorige land en noteert: "Vermoedelijk een klank."`, 952: `Het erfstuk wordt van de zolder gehaald. "Als we het ooit nodig hebben," zegt de oudste, "dan nu."` }[j], 2);
-    if (this.fles) this.flesVerhaal(j); if (this.zonk) this.zonkVerhaal(j); this.vormen.stap(j, toeval(`vorm|${this.zaad}|${j}`)); this.familie.stap(j); this.tijdperk(j); weerzien(this, j, r); rite(this, j); sage(this, j, toeval(`sage|${this.woord}|${j}`));
+    if (this.fles) this.flesVerhaal(j); if (this.zonk) this.zonkVerhaal(j); this.vormen.stap(j, toeval(`vorm|${this.zaad}|${j}`)); this.familie.stap(j); this.tijdperk(j); this.hand.stap(j); weerzien(this, j, r); rite(this, j); sage(this, j, toeval(`sage|${this.woord}|${j}`));
     if (this.dief && !this.dief.terug) { const f = this.dief, op = { 9: `${f.p} wordt vrijgesproken van diefstal wegens te korte armen. De rechter kijkt daarna een tijdje naar het plafond.`, 48: `De lege plek van "${f.stuk}" trekt meer bezoekers dan het stuk ooit deed. Er komt een lege plek bij.`, 160: `Er verschijnt een boek over de verdwijning. Conclusie: het is niet gestolen, het is geleend door iemand zonder adres.`, 340: `Kinderen leggen soms iets kleins op de lege plek. Een knoop, een schelp. "Voor als het terugkomt," zeggen ze, "dan is het niet alleen."` }[j - f.jaar]; if (op) this.meld('dief2', op, 2); }
     if (j === 957) this.antwoord = kiesAntwoord(this.rest, this.vorige ? this.vorige.al || [this.vorige.antwoord] : [], this.stemming(), this.erf + (this.strand || '')); if (j === 957 && this.vormen.los) this.antwoord = { ...this.antwoord, tekst: this.taal.stip(this.antwoord.tekst) }; if (j === 957 && this.lang) this.antwoord = { ...this.antwoord, kaal: this.antwoord.tekst, tekst: rek(this.antwoord.tekst, this.lang.l, this.lang.s) };
     const wet = this.taal.wetten[this.wetI];
@@ -168,9 +169,9 @@ export class Volk {
     if (j >= this.volgend && j < 975 && this.leef.length) {
       this.volgend = j + 6 + r.int(5);
       for (let k = 0; k < this.verhalen.length; k++) {
-        const v = this.verhalen[this.vi++ % this.verhalen.length]; if (v.van > j || v.tot < j || v.na && !this.gehad.has(v.na)) continue; if (v.id) this.gehad.add(v.id);
-        const d = r.kies(this.leef), a = this.leef.filter(x => x !== d), e = a.length ? r.kies(a) : null; if (v.twee && !e) continue;
-        const ctx = { d: this.naam(d), e: e && this.naam(e), p: this.tijdgenoot(r), q: this.taal.persoon(r), n: 2 + r.int(11), tel, G: this.gewest(d).naam, berg: (this.toppen[d.letter % this.toppen.length] || { naam: this.naam(d) }).naam, L: this.taal.letters.length, lex: this.lexNu(d.letter), r, woord: g => this.taal.lex[g], W: this.taal.woord, inw: this.inwoners() }; this.meld(v.s || 'dag', v.f(ctx), v.g || 1, d, v.k ? { kant: v.k(ctx) } : {});
+        const v = this.verhalen[this.vi++ % this.verhalen.length]; if (v.van > j || v.tot < j || v.na && !this.gehad.has(v.na)) continue; const eer = v.na && this.bij[v.na]; if (eer && v.wacht && j - eer.j < v.wacht) continue; if (v.id) this.gehad.add(v.id);
+        const d = eer && v.zelfde && !eer.d.weg ? eer.d : r.kies(this.leef), a = this.leef.filter(x => x !== d), e = a.length ? r.kies(a) : null; if (v.twee && !e) continue;
+        const ctx = { d: this.naam(d), e: e && this.naam(e), p: this.tijdgenoot(r), q: this.taal.persoon(r), n: 2 + r.int(11), tel, G: this.gewest(d).naam, berg: (this.toppen[d.letter % this.toppen.length] || { naam: this.naam(d) }).naam, L: this.taal.letters.length, lex: this.lexNu(d.letter), r, woord: g => this.taal.lex[g], W: this.taal.woord, inw: this.inwoners(), oud: eer && eer.p }; if (v.id) this.bij[v.id] = { d, j, p: ctx.p }; if (v.stil) this.volgend = j + v.stil; this.meld(v.s || 'dag', v.f(ctx), v.g || 1, d, v.k ? { kant: v.k(ctx) } : {});
         this.verhalen.splice((this.vi - 1) % this.verhalen.length, 1); break;
       }
     }
@@ -232,8 +233,16 @@ const REGEN = [
 // Wat de kroniekschrijver er na de lezing met een ander potlood bij zet.
 const KANT = {
   118: () => 'Wij schreven dus al. Met een heet ijzer, op een schaap.', 196: () => 'Meer eilandvormen waren er niet. Nu weten wij waarom.', 389: () => 'Nee.', 452: w => `Negenhonderd bladzijden. Het waren ${tel(w.length)} letters.`,
-  588: () => 'De kinderen hebben hun straf teruggekregen, in snoep.', 655: () => 'Ook nee. Wel een gezellige avond.', 731: () => 'Meer had er niet gezegd hoeven worden.', 792: () => 'De belasting is terugbetaald, met rente en een vlieger.',
+  588: () => 'De kinderen hebben hun straf teruggekregen, in snoep.', 731: () => 'Meer had er niet gezegd hoeven worden.', 792: () => 'De belasting is terugbetaald, met rente en een vlieger.',
 };
+const KORT = [ // als de goede redenen op zijn
+  (o, n, Z, b) => `${hoofd(Z)} gezinnen uit ${o} stichten ${n}, ${b}. Er is geen verhaal bij.`,
+  (o, n, Z, b) => `Een nieuw dorp: ${n}, ${b}. Het ligt op loopafstand van ${o}, en dat was de bedoeling.`,
+  (o, n, Z, b, p) => `${p} zet een hek om niets en noemt het ${n}, ${b}. In het voorjaar staat er een school.`,
+  (o, n, Z, b) => `${o} is vol tot aan het water. Wie nu trouwt, bouwt in ${n}, ${b}.`,
+  (o, n, Z, b) => `De kinderen van ${o} worden groot en gaan. Ze noemen het ${n}, ${b}, en schrijven elke week.`,
+  (o, n, Z, b) => `Waar eerst alleen wind was, ligt nu ${n}, ${b}. De wind is er ook nog.`,
+];
 const VERTREK = [
   (o, n, Z, b) => `${hoofd(Z)} gezinnen verlaten ${o} na een verhitte bijeenkomst over soep. Zij stichten ${n}, ${b}. Er wordt daar brood gegeten.`,
   (o, n, Z, b) => `In ${o} wordt het te vol. ${hoofd(Z)} gezinnen beginnen ${n}, ${b}. Daar is het nu ook vol.`,

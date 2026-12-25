@@ -28,7 +28,7 @@ export const DENKBEELDEN = [
 const s = (f, o = {}) => ({ f, van: 0, tot: 975, ...o });
 export const ALLEDAAGS = [
   s(c => `De nachtvissers van ${c.d} klagen over een onverklaarbaar rechte vangst. "De vis zwemt vannacht in rijtjes."`, { van: 240, g: 2, k: () => `Het waren de lantaarns, niet de vis.` }),
-  s(c => `Een visser uit ${c.d} merkt dat alle lantaarns op zee elke nacht op bijna dezelfde plek liggen. "Alsof we ergens aan toe zijn." Hij vangt drie schollen.`, { van: 420, g: 2 }),
+  s(c => `Een visser uit ${c.d} merkt dat alle lantaarns op zee elke nacht op bijna dezelfde plek liggen. "Alsof we ergens aan toe zijn."`, { van: 420, g: 2 }),
   s(c => `${c.p} uit ${c.d} vindt het wiel uit. De buren hadden er al een, maar zeiden niets.`, { van: 20, tot: 200 }),
   s(c => `${c.d} verklaart ${c.e} de oorlog. Halverwege blijkt er maar één boot te zijn. Men besluit om beurten te vechten en daarna niet meer.`, { twee: 1, van: 60 }),
   s(c => `Een schaap wordt met ruime meerderheid tot burgemeester van ${c.d} gekozen. Het bestuur is rustig.`, { van: 80 }),
@@ -45,7 +45,7 @@ export const ALLEDAAGS = [
   s(c => `${c.d} krijgt een klok. Voor het eerst is iemand te laat.`, { van: 300 }),
   s(c => `Een handelaar uit ${c.d} verkoopt gaten.`, { van: 160 }),
   s(c => `Het verdrag van ${c.d} wordt getekend. Niemand kan het handschrift lezen, dus er is vrede.`, { van: 290 }),
-  s(c => `Vanaf ${c.berg} ziet een herder ${c.tel(c.n)} zonsondergangen op één dag, door steeds een stukje hoger te gaan zitten.`, { k: () => `Hij zat op een letter. Hij wist het niet. Hij zat er goed.` }),
+  s(c => `Vanaf ${c.berg} ziet een herder ${c.tel(c.n)} zonsondergangen op één dag, door steeds een stukje hoger te gaan zitten.`, { k: () => `Hij zat op een letter.` }),
   s(c => `De bakker van ${c.d} vergeet het zout. Uit schaamte noemt hij het "stil brood". Het wordt een lekkernij.`),
   s(c => `Twee families in ${c.d} ruziën over een perenboom. De boom valt om, op de grens. De ruzie blijft staan.`, { id: 'peer' }),
   s(c => `${c.p} meet ${c.berg} op met een touw. De uitkomst is: één touw.`, { van: 100 }),
@@ -79,7 +79,7 @@ export const ALLEDAAGS = [
   s(c => `Een ballade over ${c.p} gaat rond. ${c.p.split(' ')[0]} hoort hem op de markt, corrigeert twee coupletten en wordt niet geloofd.`, { van: 170 }),
   s(c => `Sneeuw tot aan de dakrand in ${c.d}. De mensen graven gangen en besluiten er in het voorjaar een paar te houden.`),
   s(c => `${c.p} legt een tuin aan die alleen vanuit de lucht mooi is. Men vindt dat verspilling.`, { van: 360, g: 2, k: c => `Excuses aan ${c.p}.` }),
-  s(c => `Een blinde kaartenmaker in ${c.d} snijdt de kust in hout. Wie er met de vingers overheen gaat, wordt halverwege stil.`, { van: 540, tot: 840, g: 2, k: () => `Hij las. Wij stonden erbij.` }),
+  s(c => `Een blinde kaartenmaker in ${c.d} snijdt de kust in hout. Wie er met de vingers overheen gaat, wordt halverwege stil.`, { van: 540, tot: 840, g: 2, k: () => `Hij las.` }),
   s(c => `De eerste stoommachine. Zij doet niets, maar met enorme kracht.`, { van: 620 }),
   s(c => `Het eerste gemaskerde bal van ${c.d}. Iedereen komt als ${c.p}. ${c.p.split(' ')[0]} komt niet binnen.`, { van: 440 }),
   s(c => `Er komt een spoorlijn van ${c.d} naar iets verderop. Kaartjes zijn duur, het uitzicht is kort.`, { van: 700 }),
@@ -96,10 +96,10 @@ export const ALLEDAAGS = [
   s(c => c.lex.ver === c.lex.boven ? `Voor "ver" en voor "boven" gebruikt men op de eilanden hetzelfde woord: ${c.lex.ver}. Een taalkundige noemt dat slordig, kijkt lang naar het plafond en neemt het terug.` : `Er is een woord voor "ver" (${c.lex.ver}) en een voor "boven" (${c.lex.boven}), maar geen voor allebei tegelijk. Een taalkundige kijkt lang naar het plafond.`, { van: 500, g: 2 }),
   s(c => `De boomgaard van ${c.d} geeft dit jaar appels met een litteken. De kinderen eten eromheen. De ouderen niet.`),
 
-  s(c => `Een leerling in ${c.d} vraagt wie de letters verzonnen heeft. "De schapen," zegt de meester, en het is bijna waar.`, { van: 460, tot: 850, g: 2, k: () => `Het waren niet de schapen.` }),
+  s(c => `Een leerling in ${c.d} vraagt wie de letters verzonnen heeft. "De schapen," zegt de meester, en het is bijna waar.`, { van: 460, tot: 850, g: 2 }),
   // na 600 begint het land te wringen
   s(c => `Een schoolmeester in ${c.d} keurt een kustlijn af wegens slordig handschrift. Hij schrikt van zijn eigen opmerking.`, { van: 600, g: 2, k: () => `Handschrift was het woord. Hij kreeg er geen verhoging voor.` }),
-  s(c => `In ${c.d} slaapt niemand meer met de rug naar de bergen. Het lijkt onbeleefd.`, { van: 640, g: 2, k: () => `Dat was het ook.` }),
+  s(c => `In ${c.d} slaapt niemand meer met de rug naar de bergen. Het lijkt onbeleefd.`, { van: 640, g: 2 }),
   s(c => `${c.p} droomt dat het land wordt uitgesproken. Wakker geworden weet ${c.p.split(' ')[0]} alleen nog dat het in één adem ging.`, { van: 620, g: 2, k: () => `In één adem. Ja.` }),
   s(c => `De dienst Bruggen van ${c.d} klaagt dat elke weg die je recht trekt aan het eind toch een krul krijgt.`, { van: 610, k: () => `Dat zijn de schreven.` }),
   s(c => `Een wandelclub loopt heel ${c.G} rond. De voorzitter heeft het gevoel dat er iets is opgeschreven met zijn voeten.`, { van: 630, g: 2, k: () => `Er stond al iets. Hij trok het over.` }),

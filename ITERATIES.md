@@ -113,4 +113,7 @@ Elke ronde bekeek een nieuwe, onafhankelijke beoordelaar (een sub-agent zonder v
 ## Ronde 34: filmmaker
 **Beoordelaar (regie 5/10):** wie niets doet kijkt naar een stilstaand kader, het licht vertelt geen tijd, automatische vluchten pakken jouw kader af. Gewaagd: *duizend jaar is één dag, in één opname*.
 **Veranderd:** in jaar 0 is het dageraad, in 500 staat de zon op zijn hoogst, daarna zakt hij. Rond 806 valt de schaduw van de ene letter over de dorpen van de volgende ("de vroege avond"), in 874 trekt iemand de schaduwrand over met krijt: "Een berg heeft geen handschrift." In 903 stijgt de camera en zie je wat die schaduw wierp: jouw woord, donker op goud water. Laat je los, dan loopt de camera langzaam verder; kijk je zelf rond, dan blijft hij van jou.
+## Ronde 35: schrijver en redacteur
+**Beoordelaar (als proza 6/10):** de droge slotzin is een tic, verlies kost niets, stichtingen en één kanttekening keren woordelijk terug. Gewaagd: *de hand die schrijft*.
+**Veranderd:** de kroniek heeft nu zeven sterfelijke schrijvers, elk met een eigen handschrift en blinde vlek (`js/hand.js`). In 171 breekt een regel middenin een woord af, dan elf lege jaren, dan een andere hand: "Ik maak haar zin niet af." Een moeder verzwijgt een boot, haar kind verbetert het. Een verliefde schrijver wordt later doorgestreept en nog later toch voorgelezen. In 906 beseft de zevende dat er al die tijd iemand meelas. Verder: vervolgverhalen met een vaste plek (de lege stoel), stilte na een regel die mag nagalmen, minder grappen achteraf.
 
